@@ -280,7 +280,7 @@ function connect(){if(!S){showSetup();return}
  S.onUser(u=>{user=u;if(!u){started=false;showLogin();return}
   if(ALLOWED.length&&!ALLOWED.includes(u.email)){showDenied();return}startData()})}
 document.addEventListener('click',async e=>{const t=e.target;
- if(t.closest('#gLogin')){try{await S.signIn()}catch(er){const g=$('#gErr');if(g)g.textContent='Gagal masuk: '+(er.code||er.message)}return}
+ if(t.closest('#gLogin')){const g=$('#gErr');if(g)g.textContent='Membuka jendela login Google…';try{await S.signIn();if(g)g.textContent=''}catch(er){const c=er&&er.code||'';const M={'auth/popup-blocked':'Chrome memblokir jendela login. Ketuk ikon di kiri bilah alamat → Setelan situs → Pop-up dan pengalihan → Izinkan, lalu coba lagi.','auth/popup-closed-by-user':'Jendela login tertutup sebelum selesai. Coba lagi dan pilih akun sampai selesai.','auth/cancelled-popup-request':'Proses login sebelumnya belum selesai. Coba tekan sekali lagi.','auth/unauthorized-domain':'Alamat ini belum diizinkan di Firebase (Authorized domains).','auth/operation-not-allowed':'Login Google belum diaktifkan di Firebase (Sign-in method → Google).','auth/network-request-failed':'Koneksi internet bermasalah. Coba lagi.'};if(g)g.innerHTML='<b>Login gagal.</b> '+esc(M[c]||'')+' <span style="opacity:.7">(kode: '+esc(c||er.message)+')</span>'}return}
  if(t.closest('#gOut')||t.closest('#gOut2')){await S.signOut();location.reload();return}
  const c=t.closest('[data-claim]');if(c){claim(c.dataset.claim);return}
  if(t.closest('#gAddMe')){claimAfterAdd=true;form();return}});
