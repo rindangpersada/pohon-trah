@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Hanya email yang terdaftar di sini yang boleh membaca dan mengubah data.
+    function anggota() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['rindangp@gmail.com', 'almunakusuma.astuti@gmail.com'];
+    }
+    match /{document=**} {
+      allow read, write: if anggota();
+    }
+  }
+}
