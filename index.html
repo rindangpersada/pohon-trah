@@ -232,11 +232,11 @@ body.orgv #fNear,body.orgv #fAll{display:none}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796539546"></script>
-<script src="config.js?v=1796539546"></script>
-<script src="store-firebase.js?v=1796539546"></script>
-<script src="store-mock.js?v=1796539546"></script>
-<script src="kin.js?v=1796539546"></script>
+<script src="d3-hierarchy.min.js?v=1796540289"></script>
+<script src="config.js?v=1796540289"></script>
+<script src="store-firebase.js?v=1796540289"></script>
+<script src="store-mock.js?v=1796540289"></script>
+<script src="kin.js?v=1796540289"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -498,7 +498,7 @@ function unitForm(id,parent){const U=id?ORG[id]:{name:'',role:''};const isRoot=i
  ${isRoot?'':`<label for="opa">Di bawah unit</label><select id="opa">${unitOpts(id?U.parent:parent,id?oDescUnits(id):null)}</select>`}
  <p class="err" id="oer"></p><div class="acts"><button class="btn pri" type="submit">Simpan</button>${id&&!isRoot?'<button class="btn del" type="button" data-odelu="'+esc(id)+'">Hapus unit</button>':''}<button class="btn" type="button" data-x>Batal</button></div></form>`)}
 function personForm(doc,unit){const d=doc?ORGL.find(x=>x.id===doc)||{}:{u:unit};const meIn=Object.values(ODOC).includes('L_'+me);
- open(`<h3 style="margin:0 40px 4px 0">${doc?'Ubah data orang':'Tambah orang'}</h3><form class="fm" id="ofPer" data-id="${esc(doc||'')}">
+ open(`<h3 style="margin:0 40px 4px 0">${doc?'Ubah data orang':'Tambah orang ke '+esc(ORG.root.name)}</h3><form class="fm" id="ofPer" data-id="${esc(doc||'')}">
  ${doc?'':`<label for="owho">Siapa</label><select id="owho"><option value="new">Orang lain (isi nama di bawah)</option>${meIn?'':`<option value="me">Saya sendiri (${esc(pn(P[me]))})</option>`}</select>`}
  <div id="oNew"${d.link?' hidden':''}><label for="ok">Nama panggilan</label><input id="ok" value="${esc(d.p||'')}" autocomplete="off"><label for="ofn">Nama lengkap (kalau tahu)</label><input id="ofn" value="${esc(d.n&&d.n!==d.p?d.n:'')}" autocomplete="off">
  <label for="og">Jenis kelamin</label><select id="og"><option value="L"${d.g!=='P'?' selected':''}>Laki-laki</option><option value="P"${d.g==='P'?' selected':''}>Perempuan</option></select></div>
@@ -747,7 +747,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 $('#ego').addEventListener('change',e=>setEgo(e.target.value));
 $('#tb-tree').onclick=()=>tab('tree');$('#tb-list').onclick=()=>tab('list');
 $('#q').addEventListener('input',drawList);
-$('#addBtn').onclick=()=>form();
+$('#addBtn').onclick=()=>{const rad=document.body.classList.contains('vrad'),bl=bpath&&bpath.length?bpath[bpath.length-1]:'';if(ORG.root&&isAdm()&&(rad?bl.startsWith('ou:'):orgView)){personForm(null,rad?bl.slice(3):(HOME[oe()]||'root'));return}form()};
 $('#zi').onclick=()=>{zoom=Math.min(1.4,zoom+.15);$('#tree').style.zoom=zoom};
 $('#zo').onclick=()=>{zoom=Math.max(.4,zoom-.15);$('#tree').style.zoom=zoom};
 $('#zc').onclick=center;
