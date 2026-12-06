@@ -139,6 +139,15 @@ button,select,input{font:inherit;color:inherit}
 .vbox b{display:block}.vbox .mini{padding:0}
 .nd.sel{outline:3px solid var(--m);outline-offset:2px;background:light-dark(#e3e8f4,#25304a)}
 .nd.lk{border:2px dashed var(--line);background:transparent}
+.ou-box{display:inline-flex;flex-direction:column;align-items:center;padding:6px;border-radius:16px;border:1px solid var(--bd);background:light-dark(#efe7de,#2a2018)}
+.ou-n{font-weight:800;font-size:13px;padding:2px 8px 6px;max-width:230px;text-align:center;line-height:1.25}
+.ou-p{flex-wrap:wrap;justify-content:center;max-width:430px;background:transparent!important}
+.ovw{display:flex;gap:8px;align-items:center;margin:0 0 14px;font-size:14px;font-weight:700}.ovw select{max-width:250px;font-size:14px}
+.om-u{border-left:3px solid var(--line);padding:6px 0 10px 10px;margin-top:6px}.om-h small{display:block;color:var(--mut);font-size:13px}
+.om-p{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chip{border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px;color:inherit}
+.om-a{display:flex;flex-wrap:wrap;gap:6px}.om-a .btn{padding:6px 10px;font-size:13px;min-height:36px}
+.t-org{background:light-dark(#e3e8f4,#25304a);color:light-dark(#2d4372,#c9d6f2)}
+body.orgv #fNear,body.orgv #fAll{display:none}
 .more{border:2px dashed var(--line);background:var(--card);border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer;min-height:44px;max-width:130px;font-size:13px;line-height:1.25}
 .cht{display:flex;flex-direction:column;height:min(78vh,700px)}
 .mem{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
@@ -153,7 +162,7 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <section id="v-tree">
   <div class="strip" id="strip"></div>
-  <div class="tool"><div class="seg" role="group" aria-label="Bentuk beranda"><button id="vRad" aria-pressed="true">Gelembung</button><button id="vTree" aria-pressed="false">Pohon</button></div><div class="seg treeonly" role="group" aria-label="Tampilan pohon"><button id="fNear" aria-pressed="true">Terdekat</button><button id="fAll" aria-pressed="false">Semua</button></div><button class="btn" id="pickBtn">Buat grup pilih sendiri</button><button class="btn" id="privBtn">Privasi saya</button></div>
+  <div class="tool"><div class="seg" role="group" aria-label="Bentuk beranda"><button id="vRad" aria-pressed="true">Gelembung</button><button id="vTree" aria-pressed="false">Pohon</button></div><div class="seg treeonly" role="group" aria-label="Tampilan pohon"><button id="fNear" aria-pressed="true">Terdekat</button><button id="fAll" aria-pressed="false">Semua</button></div><button class="btn" id="pickBtn">Buat grup pilih sendiri</button><button class="btn" id="privBtn">Privasi saya</button><div class="seg treeonly" id="cmSeg" role="group" aria-label="Komunitas" hidden><button id="cmKel" aria-pressed="true">Keluarga</button><button id="cmOrg" aria-pressed="false">Organisasi</button></div><button class="btn" id="orgBtn" hidden>Atur organisasi</button></div>
   <div class="pick"><span id="pickN">Ketuk orang untuk dipilih</span><button class="btn pri" id="pickOk">Buat grup</button><button class="btn" id="pickNo">Batal</button></div>
   <div class="radwrap radonly"><nav class="crumb" id="crumb" aria-label="Posisi"></nav><div class="bacts" id="bacts"></div><div class="rad" id="rad"></div><p class="mini" id="bhint" style="text-align:center;padding-top:6px"></p></div>
   <div class="tw treeonly" id="tw"><div class="tree" id="tree"></div></div>
@@ -223,11 +232,11 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796536726"></script>
-<script src="config.js?v=1796536726"></script>
-<script src="store-firebase.js?v=1796536726"></script>
-<script src="store-mock.js?v=1796536726"></script>
-<script src="kin.js?v=1796536726"></script>
+<script src="d3-hierarchy.min.js?v=1796539546"></script>
+<script src="config.js?v=1796539546"></script>
+<script src="store-firebase.js?v=1796539546"></script>
+<script src="store-mock.js?v=1796539546"></script>
+<script src="kin.js?v=1796539546"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -290,6 +299,7 @@ function startData(){if(started)return;started=true;status('Memuat data…');let
  S.sub('accounts',list=>{ACC=list;got.accounts=1;if(got.people)afterData()},err);
  S.sub('msgs',list=>{MSGS=list;if(!me)return;buildMsg();drawStrip();drawTree();drawRad();refreshChat();if(curChat&&!$('#sh').hidden)markRead(curChat)},err);
  S.sub('groups',list=>{CG=list;if(!me)return;buildMsg();drawStrip()},err);
+ if(user&&isAdminEmail(user.email))S.sub('org',list=>{ORGL=list;if(me)render(false)},()=>{});
  S.sub('requests',list=>{REQS=list;if(!me)return;drawStrip();if(!$('#sh').hidden&&$('#shb h3')&&$('#shb h3').textContent.startsWith('Perlu konfirmasi'))verList()},()=>{})}
 let lastDir='';function syncDir(){const d={list:Object.values(P).filter(p=>!p.d).map(p=>({id:p.id,nm:pn(p),full:p.n!==pn(p)?p.n:'',cl:ACC.some(a=>a.pid===p.id)}))};const j=JSON.stringify(d);if(j!==lastDir){lastDir=j;S.set('directory','names',d).catch(()=>{})}}
 function connect(){if(!S){showSetup();return}
@@ -357,7 +367,7 @@ function unit(id,seen){const p=P[id];if(focus&&!expanded.has(id)&&![...subtree(i
  return `<li><div class="cp">${a.filter(Boolean).map(nd2).join('')}</div>${ks.length?`<ul>${ks.map(k=>unit(k.id,seen)).join('')}</ul>`:''}</li>`}
 function restTree(seen){let h='',g=0;for(;;){const L=Object.values(P).filter(p=>!seen.has(p.id)).sort(byAge);if(!L.length||g++>300)break;let x=L[0].id;const v=new Set([x]);for(;;){const q=P[x],up=[q.f,q.m].find(y=>y&&P[y]&&!seen.has(y)&&!v.has(y));if(!up)break;v.add(up);x=up}const n=seen.size;h+=unit(x,seen);if(seen.size===n)seen.add(x)}return h}
 function fixCycles(){let ch=false;const t=n=>parseInt(String(n).replace(/\D/g,''))||0;for(const p of Object.values(P))for(const k of['f','m'])if(p[k]&&(p[k]===p.s||exOf(p.id).includes(p[k]))){delete p[k];ch=true}for(let g=0;g<50;g++){let bad=null;for(const p of Object.values(P))for(const k of['f','m']){const x=p[k];if(x&&P[x]&&(x===p.id||ups(x).dist[p.id]!=null||(P[x].s&&P[P[x].s]&&ups(P[x].s).dist[p.id]!=null))&&(!bad||t(p.id)>t(bad[0].id)))bad=[p,k]}if(!bad)break;const[q,k]=bad,o=k==='f'?'m':'f',X=P[q[k]];if(q[o]&&X&&X.s===q[o])delete q[o];delete q[k];ch=true}return ch}
-function drawTree(){CLOSE=closeSet();const seen=new Set();const hasE=r=>subtree(r.id).has(ego)?1:0;const roots=Object.values(P).filter(p=>isRoot(p)).sort((a,b)=>hasE(b)-hasE(a)||byAge(a,b));
+function drawTree(){if(orgView&&ORG.root){drawOrgTree();return}CLOSE=closeSet();const seen=new Set();const hasE=r=>subtree(r.id).has(ego)?1:0;const roots=Object.values(P).filter(p=>isRoot(p)).sort((a,b)=>hasE(b)-hasE(a)||byAge(a,b));
  $('#tree').innerHTML=`<ul>${roots.filter(r=>!seen.has(r.id)&&!(r.s&&seen.has(r.s))).map(r=>seen.has(r.id)?'':unit(r.id,seen)).join('')}${restTree(seen)}</ul>`;
  if(zoom==null&&Object.keys(P).length){const w=$('#tree').scrollWidth,cw=$('#tw').clientWidth;zoom=Math.max(.55,Math.min(1,cw/w))}
  $('#tree').style.zoom=zoom||1}
@@ -368,7 +378,7 @@ function drawList(){const q=$('#q').value.trim().toLowerCase();G={};const groups
  const ks=Object.keys(groups).map(Number).sort((a,b)=>a-b);
  $('#list').innerHTML=ks.length?ks.map(g=>`<div class="gh">Generasi ke-${g+1}</div>`+groups[g].sort((a,b)=>byAge(a[0],b[0])).map(([p,t])=>`<button class="row" data-id="${esc(p.id)}"><span class="av ${p.g}">${esc(ini(p.n))}</span><span><span class="nm">${esc(addr(t.call,pn(p)))}${p.d?' (alm.)':''}</span><span class="rl">${esc(t.rel)}${p.b?' · '+esc(yrs(p)):''}</span></span></button>`).join('')).join(''):'<p class="empty">Tidak ada yang cocok.</p>'}
 function fillEgo(){G={};$('#ego').innerHTML=Object.values(P).sort((a,b)=>gen(a.id)-gen(b.id)||byAge(a,b)).map(p=>`<option value="${esc(p.id)}"${p.id===ego?' selected':''}>${esc(disp(p))}${p.p&&p.p!==p.n?' — '+esc(p.n):''}${p.b?' ('+p.b+')':''}</option>`).join('')}
-function render(c){if(Object.keys(P).length){const bf=snap();if(fixCycles()&&canWrite)commit(bf)}G={};fillEgo();drawStrip();drawTree();drawRad();drawList();if(c)requestAnimationFrame(center)}
+function render(c){rebuildOrg();if(Object.keys(P).length){const bf=snap();if(fixCycles()&&canWrite)commit(bf)}G={};fillEgo();drawStrip();drawTree();drawRad();drawList();if(c)requestAnimationFrame(center)}
 function setEgo(id){ego=id;expanded.clear();bpath=null;save();buildMsg();render(true)}
 function open(h){$('#shb').innerHTML=h;$('#sh').hidden=false;$('.pn .x').focus()}
 function close(){$('#sh').hidden=true;curChat=null}
@@ -444,15 +454,88 @@ const HOME={},UPAR={};Object.keys(ORG).forEach(u=>{HOME[ORG[u].head]=u;ORG[u].st
 const isOrgP=id=>typeof id==='string'&&id.startsWith('o_');
 const PX=id=>P[id]||OP[id];
 const uChain=u=>{const c=[];while(u){c.unshift(u);u=UPAR[u]}return c};
-const ouAll=u=>{const U=ORG[u];return[U.head,...U.staff,...U.kids.flatMap(ouAll)]};
+const ouAll=u=>{const U=ORG[u];return[U.head,...U.staff,...U.kids.flatMap(ouAll)].filter(Boolean)};
 const roleOf=id=>{const u=HOME[id];if(!u)return'';return ORG[u].head===id?ORG[u].role:'Staf '+ORG[u].name};
-function orgRel(id){const p=PX(id),hon=(p.g==='L'?'Pak ':'Bu ')+pn(p),eu=HOME[ego],ou=HOME[id];
+const ODOC={};
+let ORGL=[],orgView=false,OEGO=null;
+const oe=()=>OEGO&&PX(OEGO)&&HOME[OEGO]?OEGO:ego;
+function rebuildOrg(){for(const o of[ORG,OP,HOME,UPAR,ODOC])for(const k in o)delete o[k];
+ const U=ORGL.filter(d=>d.k==='unit'),M=ORGL.filter(d=>d.k==='person');
+ U.forEach(d=>ORG[d.id]={name:d.name||'Unit',role:d.role||('Kepala '+(d.name||'unit')),parent:d.parent||null,head:null,staff:[],kids:[]});
+ Object.keys(ORG).forEach(u=>{if(u==='root')return;let pa=ORG[u].parent;if(!pa||!ORG[pa]||pa===u)pa=ORG.root?'root':null;ORG[u].parent=pa;if(pa)ORG[pa].kids.push(u)});
+ M.forEach(d=>{const id=d.link?(P[d.link]?d.link:null):d.id;if(!id)return;if(!d.link)OP[id]={id,n:d.n||d.p||'?',p:d.p,g:d.g||'L',doc:d.id};ODOC[id]=d.id;const X=ORG[d.u];if(!X)return;if(d.lead&&!X.head)X.head=id;else X.staff.push(id)});
+ Object.keys(ORG).forEach(u=>{const X=ORG[u];X.kids.sort((a,b)=>ORG[a].name.localeCompare(ORG[b].name));X.staff.sort((a,b)=>pn(PX(a)).localeCompare(pn(PX(b))));if(X.head)HOME[X.head]=u;X.staff.forEach(s=>HOME[s]=u);X.kids.forEach(c=>UPAR[c]=u)});
+ // buang unit yatim yang membentuk lingkaran
+ Object.keys(UPAR).forEach(c=>{const seen=new Set();let x=c;while(x&&!seen.has(x)){seen.add(x);x=UPAR[x]}if(x){delete UPAR[c]}});
+ orgUI()}
+function isAdm(){return!!(user&&isAdminEmail(user.email))}
+function orgUI(){const b=$('#orgBtn'),sg=$('#cmSeg');if(b)b.hidden=!isAdm();if(sg)sg.hidden=!ORG.root;if(!ORG.root)orgView=false;if(sg){$('#cmKel').setAttribute('aria-pressed',!orgView);$('#cmOrg').setAttribute('aria-pressed',orgView)}
+ document.body.classList.toggle('orgv',orgView)}
+function onode(id){const p=PX(id);if(!p)return'';const isMe=id===oe(),lab=isMe?(id===ego?'Saya':'Sudut pandang'):orgRel(id).short;
+ return `<button class="nd ${p.g}${isMe?' me':''}" data-id="${esc(id)}"><span class="av">${esc(ini(p.n))}</span><b>${esc(pn(p))}</b><small>${esc(roleOf(id))}</small><em class="tag t-org">${esc(lab)}</em></button>`}
+function orgLi(u){const U=ORG[u];const ppl=[U.head,...U.staff].filter(Boolean);
+ return `<li><div class="ou-box"><div class="ou-n">${esc(U.name)}</div>${ppl.length?`<div class="cp ou-p">${ppl.map(onode).join('')}</div>`:'<p class="mini" style="padding:4px 8px">Belum ada orang</p>'}</div>${U.kids.length?`<ul>${U.kids.map(orgLi).join('')}</ul>`:''}</li>`}
+function drawOrgTree(){const opts=Object.keys(HOME).filter(x=>PX(x)).sort((a,b)=>pn(PX(a)).localeCompare(pn(PX(b))));
+ const sel=`<div class="ovw"><label for="oeg">Lihat sebagai</label><select id="oeg">${HOME[ego]?'':'<option value="">— Saya (belum masuk struktur) —</option>'}${opts.map(x=>`<option value="${esc(x)}"${x===oe()?' selected':''}>${esc(pn(PX(x)))} · ${esc(roleOf(x))}</option>`).join('')}</select></div>`;
+ $('#tree').innerHTML=sel+`<ul>${orgLi('root')}</ul>`;
+ if(zoom==null){const w=$('#tree').scrollWidth,cw=$('#tw').clientWidth;zoom=Math.max(.55,Math.min(1,cw/w))}$('#tree').style.zoom=zoom}
+addEventListener('change',e=>{if(e.target.id==='oeg'){OEGO=e.target.value||null;drawOrgTree();drawRad()}});
+function setOrgView(v){orgView=v&&!!ORG.root;zoom=null;orgUI();drawTree();requestAnimationFrame(center)}
+// ---- Pengelolaan struktur (pengurus) ----
+function oDescUnits(u){const s=new Set([u]);let ch=true;while(ch){ch=false;Object.keys(ORG).forEach(x=>{if(!s.has(x)&&s.has(ORG[x].parent)){s.add(x);ch=true}})}return s}
+function orgMgr(){if(!ORG.root){open(`<h3 style="margin:0 40px 4px 0">Buat struktur organisasi</h3><p class="rel">Uji coba: pakai nama samaran dulu. Hanya pengurus yang bisa melihat bagian ini.</p>
+ <form class="fm" id="ofRoot"><label for="on">Nama organisasi</label><input id="on" placeholder="Misal: Kantor Cabang Contoh" autocomplete="off"><label for="or">Jabatan pimpinannya</label><input id="or" placeholder="Misal: Pemimpin Cabang" autocomplete="off"><p class="err" id="oer"></p><div class="acts"><button class="btn pri" type="submit">Buat</button><button class="btn" type="button" data-x>Batal</button></div></form>`);return}
+ const row=(u,d)=>{const U=ORG[u],ppl=[U.head,...U.staff].filter(Boolean);
+  return `<div class="om-u" style="margin-left:${d*14}px"><div class="om-h"><b>${esc(U.name)}</b><small>${esc(U.role)}</small></div>
+  <div class="om-p">${ppl.map(x=>`<button class="chip" data-oper="${esc(ODOC[x]||'')}">${x===U.head?'★ ':''}${esc(pn(PX(x)))}</button>`).join('')||'<span class="mini" style="padding:0">Belum ada orang</span>'}</div>
+  <div class="om-a"><button class="btn" data-oadd="${esc(u)}">+ Orang</button><button class="btn" data-osub="${esc(u)}">+ Sub-unit</button><button class="btn" data-oued="${esc(u)}">Ubah unit</button></div></div>`+U.kids.map(k=>row(k,d+1)).join('')};
+ open(`<h3 style="margin:0 40px 4px 0">Struktur organisasi</h3><p class="rel">★ = kepala unit. Ketuk nama untuk mengubah atau memindahkan orang (mutasi).</p>${row('root',0)}`)}
+function unitOpts(sel,exclude){const ex=exclude||new Set();const out=[];const walk=(u,d)=>{if(ex.has(u))return;out.push(`<option value="${esc(u)}"${u===sel?' selected':''}>${'— '.repeat(d)}${esc(ORG[u].name)}</option>`);ORG[u].kids.forEach(k=>walk(k,d+1))};walk('root',0);return out.join('')}
+function unitForm(id,parent){const U=id?ORG[id]:{name:'',role:''};const isRoot=id==='root';
+ open(`<h3 style="margin:0 40px 4px 0">${id?'Ubah unit':'Tambah sub-unit'}</h3><form class="fm" id="ofUnit" data-id="${esc(id||'')}">
+ <label for="on">Nama unit</label><input id="on" value="${esc(U.name)}" placeholder="Misal: Bidang Pengadaan" autocomplete="off">
+ <label for="or">Jabatan kepala unit</label><input id="or" value="${esc(U.role)}" placeholder="Misal: Kepala Bidang Pengadaan" autocomplete="off">
+ ${isRoot?'':`<label for="opa">Di bawah unit</label><select id="opa">${unitOpts(id?U.parent:parent,id?oDescUnits(id):null)}</select>`}
+ <p class="err" id="oer"></p><div class="acts"><button class="btn pri" type="submit">Simpan</button>${id&&!isRoot?'<button class="btn del" type="button" data-odelu="'+esc(id)+'">Hapus unit</button>':''}<button class="btn" type="button" data-x>Batal</button></div></form>`)}
+function personForm(doc,unit){const d=doc?ORGL.find(x=>x.id===doc)||{}:{u:unit};const meIn=Object.values(ODOC).includes('L_'+me);
+ open(`<h3 style="margin:0 40px 4px 0">${doc?'Ubah data orang':'Tambah orang'}</h3><form class="fm" id="ofPer" data-id="${esc(doc||'')}">
+ ${doc?'':`<label for="owho">Siapa</label><select id="owho"><option value="new">Orang lain (isi nama di bawah)</option>${meIn?'':`<option value="me">Saya sendiri (${esc(pn(P[me]))})</option>`}</select>`}
+ <div id="oNew"${d.link?' hidden':''}><label for="ok">Nama panggilan</label><input id="ok" value="${esc(d.p||'')}" autocomplete="off"><label for="ofn">Nama lengkap (kalau tahu)</label><input id="ofn" value="${esc(d.n&&d.n!==d.p?d.n:'')}" autocomplete="off">
+ <label for="og">Jenis kelamin</label><select id="og"><option value="L"${d.g!=='P'?' selected':''}>Laki-laki</option><option value="P"${d.g==='P'?' selected':''}>Perempuan</option></select></div>
+ ${d.link?`<p class="rel">${esc(pn(P[d.link]||{n:'?'}))} (terhubung ke kartu di pohon keluarga)</p>`:''}
+ <label for="ou">Unit</label><select id="ou">${unitOpts(d.u||'root')}</select><p class="hint">Mutasi = ganti unit di sini.</p>
+ <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="checkbox" id="olead"${d.lead?' checked':''} style="width:22px;height:22px;flex:none;margin:0;padding:0"> Kepala unit ini</label>
+ <p class="err" id="oer"></p><div class="acts"><button class="btn pri" type="submit">Simpan</button>${doc?'<button class="btn del" type="button" data-odelp="'+esc(doc)+'">Keluarkan</button>':''}<button class="btn" type="button" data-x>Batal</button></div></form>`)}
+addEventListener('change',e=>{if(e.target.id==='owho')$('#oNew').hidden=e.target.value==='me'});
+async function oSave(id,doc){ORGL=ORGL.filter(x=>x.id!==id).concat([{...doc,id}]);render(false);try{await S.set('org',id,doc)}catch(er){status(errMsg(er))}}
+async function oDel(id){ORGL=ORGL.filter(x=>x.id!==id);render(false);try{await S.del('org',id)}catch(er){status(errMsg(er))}}
+document.addEventListener('submit',async e=>{const f=e.target;if(!['ofRoot','ofUnit','ofPer'].includes(f.id))return;e.preventDefault();const er=$('#oer');
+ if(f.id==='ofRoot'){const n=$('#on').value.trim();if(!n){er.textContent='Isi nama organisasi.';return}await oSave('root',{k:'unit',name:n,role:$('#or').value.trim()||'Pimpinan'});orgMgr();return}
+ if(f.id==='ofUnit'){const n=$('#on').value.trim();if(!n){er.textContent='Isi nama unit.';return}const id=f.dataset.id||('un'+Date.now());const doc={k:'unit',name:n,role:$('#or').value.trim()||('Kepala '+n)};if(id!=='root')doc.parent=$('#opa').value||'root';await oSave(id,doc);orgMgr();return}
+ if(f.id==='ofPer'){const id0=f.dataset.id,old=id0?ORGL.find(x=>x.id===id0):null,who=$('#owho')?$('#owho').value:'new',u=$('#ou').value,lead=$('#olead').checked;
+  let id,doc;if(who==='me'&&!id0){id='L_'+me;doc={k:'person',link:me,u,lead}}else if(old&&old.link){id=id0;doc={...old,u,lead};delete doc.id}
+  else{const k=$('#ok').value.trim(),n=$('#ofn').value.trim();if(!k&&!n){er.textContent='Isi nama panggilan atau nama lengkap.';return}id=id0||('o_'+Date.now());doc={k:'person',n:n||k,g:$('#og').value,u,lead};if(k&&k!==(n||k))doc.p=k;else if(k)doc.p=k}
+  if(lead){const cur=ORGL.find(x=>x.k==='person'&&x.u===u&&x.lead&&x.id!==id);if(cur){const c2={...cur};delete c2.id;c2.lead=false;await oSave(cur.id,c2)}}
+  await oSave(id,doc);orgMgr();return}});
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('#orgBtn')){orgMgr();return}
+ if(t.closest('#cmKel')){setOrgView(false);return}if(t.closest('#cmOrg')){setOrgView(true);return}
+ const a=t.closest('[data-oadd]');if(a){personForm(null,a.dataset.oadd);return}
+ const sb=t.closest('[data-osub]');if(sb){unitForm(null,sb.dataset.osub);return}
+ const ue=t.closest('[data-oued]');if(ue){unitForm(ue.dataset.oued);return}
+ const pe=t.closest('[data-oper]');if(pe&&pe.dataset.oper){personForm(pe.dataset.oper);return}
+ const du=t.closest('[data-odelu]');if(du){const u=du.dataset.odelu,U=ORG[u];if(U.kids.length||U.head||U.staff.length){$('#oer').textContent='Kosongkan dulu: pindahkan orang dan sub-unitnya ke unit lain.';return}oDel(u).then(orgMgr);return}
+ const dp=t.closest('[data-odelp]');if(dp){oDel(dp.dataset.odelp).then(orgMgr);return}
+ const ov=t.closest('[data-ovw]');if(ov){OEGO=ov.dataset.ovw;close();if(!orgView)setOrgView(true);else{drawOrgTree()}drawRad();return}
+ const oed=t.closest('[data-oedp]');if(oed){personForm(oed.dataset.oedp);return}});
+
+function orgRel(id){const p=PX(id),hon=(p.g==='L'?'Pak ':'Bu ')+pn(p),E=oe(),eu=HOME[E],ou=HOME[id];
  if(!eu)return{call:hon,short:roleOf(id),rel:roleOf(id)+' · '+ORG[ou].name};
- const ec=uChain(eu),eHead=ORG[eu].head===ego,sup=[];for(let i=ec.length-1-(eHead?1:0);i>=0;i--)sup.push(ORG[ec[i]].head);
+ const ec=uChain(eu),eHead=ORG[eu].head===E,sup=[];for(let i=ec.length-1-(eHead?1:0);i>=0;i--)if(ORG[ec[i]].head)sup.push(ORG[ec[i]].head);
  const ix=sup.indexOf(id);let s;
  if(ix===0)s='Atasan langsung';else if(ix===1)s='Atasan dari atasan';else if(ix>1)s='Pimpinan';
  else if(uChain(ou).includes(eu)&&eHead)s=(ou===eu||UPAR[ou]===eu&&ORG[ou].head===id)?'Bawahan langsung':'Bawahan';
- else if(ou===eu)s='Rekan satu tim';else if(UPAR[ou]&&UPAR[ou]===UPAR[eu])s='Rekan di '+ORG[UPAR[ou]].name;else{const oc=uChain(ou),lca=ec.filter(x=>oc.includes(x)).pop();s=lca&&lca!=='root'?'Satu direktorat':'Direktorat lain'}
+ else if(ou===eu)s='Rekan satu tim';else if(UPAR[ou]&&UPAR[ou]===UPAR[eu])s=(ORG[ou].head===id&&eHead)?'Rekan setingkat':'Rekan lintas unit';else{const oc=uChain(ou),lca=ec.filter(x=>oc.includes(x)).pop();s=lca&&lca!=='root'?'Satu induk unit':'Unit lain'}
  const boss=ix>=0||ORG[ou].head===id;return{call:boss?hon:pn(p),short:s,rel:s+' · '+roleOf(id)}}
 const callOf=id=>isOrgP(id)?orgRel(id).call:addr(term(ego,id).call,pn(P[id]));
 const relOf=id=>isOrgP(id)?orgRel(id).rel:term(ego,id).rel;
@@ -612,7 +695,7 @@ function ringFor(e,id,dp){if(id===e)return 0;const t=term(e,id);
 let radRO=null;
 let bpath=null;
 function rootUnits(){const out=[];Object.values(P).filter(p=>isRoot(p)).forEach(p=>{const c='u:'+canon(p.id);if(!out.includes(c))out.push(c)});if(ORG.root)out.push('ou:root');return out}
-function uKids(u){if(u.startsWith('ou:')){const U=ORG[u.slice(3)];return[{t:'p',id:U.head},...U.staff.map(id=>({t:'p',id})),...U.kids.map(k=>({t:'u',id:'ou:'+k}))]}const x=u.slice(2),p=P[x];if(!p)return[];const s=p.s&&P[p.s]?p.s:null;const out=[{t:'p',id:x}];if(s)out.push({t:'p',id:s});const sp=spsOf(x);sp.filter(y=>y!==s&&inMar(y)).forEach(y=>out.push({t:'p',id:y}));
+function uKids(u){if(u.startsWith('ou:')){const U=ORG[u.slice(3)];return[...(U.head?[{t:'p',id:U.head}]:[]),...U.staff.map(id=>({t:'p',id})),...U.kids.map(k=>({t:'u',id:'ou:'+k}))]}const x=u.slice(2),p=P[x];if(!p)return[];const s=p.s&&P[p.s]?p.s:null;const out=[{t:'p',id:x}];if(s)out.push({t:'p',id:s});const sp=spsOf(x);sp.filter(y=>y!==s&&inMar(y)).forEach(y=>out.push({t:'p',id:y}));
  kidsOf(x,...(sp.length?sp:['__'])).forEach(k=>out.push((k.s&&P[k.s])||kidsOf(k.id).length?{t:'u',id:'u:'+canon(k.id)}:{t:'p',id:k.id}));return out}
 const uMem=u=>u.startsWith('ou:')?ouAll(u.slice(3)):turunan(u.slice(2));
 const uName=(u,lvl)=>u.startsWith('ou:')?ORG[u.slice(3)].name:lvl===0?'Trah Mbah '+pn(P[u.slice(2)]):'Keluarga '+coupleN(u.slice(2));
@@ -654,8 +737,8 @@ const OCOL=['#2d4372','#1f8a8a','#7a5c2e','#8e44ad','#b8336a'];function OC(u){if
 function orgDetail(id){const p=OP[id],R2=orgRel(id),u=HOME[id];
  open(`<div class="dh"><span class="av ${p.g}">${esc(ini(p.n))}</span><div><h3>${esc(p.n)}</h3><p>${esc(roleOf(id))}</p></div></div>
  <div class="big">${esc(R2.short)}</div><p class="rel">${esc(uChain(u).map(x=>ORG[x].name).join(' › '))}</p>
- <div class="chacts"><button class="btn pri" data-chat="${esc(pairKey(ego,id))}">Chat pribadi dengan ${esc(R2.call)}</button>${grpBtn('g:'+u,ORG[u].name)}</div>
- <p class="mini" style="padding:0">Contoh fiktif. Di kantor, sebutan dihitung dari struktur organisasi: atasan langsung, rekan satu tim, bawahan, dan seterusnya.</p>`)}
+ <div class="chacts">${grpBtn('g:'+u,ORG[u].name)}<button class="btn" data-ovw="${esc(id)}">Lihat struktur dari sudut ${esc(pn(p))}</button>${isAdm()?`<button class="btn" data-oedp="${esc(ODOC[id]||'')}">Ubah data / pindah unit</button>`:''}</div>
+ <p class="mini" style="padding:0">Sebutan dihitung dari struktur organisasi: atasan langsung, rekan satu tim, bawahan, dan seterusnya. Chat pribadi tersedia setelah orangnya bergabung.</p>`)}
 function setView(rad){document.body.classList.toggle('vrad',rad);$('#vRad').setAttribute('aria-pressed',rad);$('#vTree').setAttribute('aria-pressed',!rad);try{localStorage.setItem(KEY+'-view',rad?'rad':'tree')}catch(e){}if(rad)drawRad();else{zoom=null;drawTree();requestAnimationFrame(center)}}
 $('#vRad').onclick=()=>setView(true);$('#vTree').onclick=()=>setView(false);
 {let v='rad';try{v=localStorage.getItem(KEY+'-view')||'rad'}catch(e){}document.body.classList.toggle('vrad',v==='rad');$('#vRad').setAttribute('aria-pressed',v==='rad');$('#vTree').setAttribute('aria-pressed',v!=='rad')}
