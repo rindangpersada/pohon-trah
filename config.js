@@ -16,4 +16,4 @@ window.ADMIN_EMAILS = [
 ];
 
 // Web client ID untuk tombol "Sign in with Google" resmi (kosongkan kalau belum ada).
-window.GOOGLE_CLIENT_ID = "";
+window.GOOGLE_CLIENT_ID = "501768248215-jqmbfn8rphtemh52mt8djg39ratspr05.apps.googleusercontent.com";
