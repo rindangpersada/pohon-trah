@@ -232,11 +232,11 @@ body.orgv #fNear,body.orgv #fAll{display:none}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796540468"></script>
-<script src="config.js?v=1796540468"></script>
-<script src="store-firebase.js?v=1796540468"></script>
-<script src="store-mock.js?v=1796540468"></script>
-<script src="kin.js?v=1796540468"></script>
+<script src="d3-hierarchy.min.js?v=1796576601"></script>
+<script src="config.js?v=1796576601"></script>
+<script src="store-firebase.js?v=1796576601"></script>
+<script src="store-mock.js?v=1796576601"></script>
+<script src="kin.js?v=1796576601"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -469,7 +469,8 @@ function rebuildOrg(){for(const o of[ORG,OP,HOME,UPAR,ODOC])for(const k in o)del
  Object.keys(UPAR).forEach(c=>{const seen=new Set();let x=c;while(x&&!seen.has(x)){seen.add(x);x=UPAR[x]}if(x){delete UPAR[c]}});
  orgUI()}
 function isAdm(){return!!(user&&isAdminEmail(user.email))}
-function orgUI(){const b=$('#orgBtn'),sg=$('#cmSeg');if(b)b.hidden=!isAdm();if(sg)sg.hidden=!ORG.root;if(!ORG.root)orgView=false;if(sg){$('#cmKel').setAttribute('aria-pressed',!orgView);$('#cmOrg').setAttribute('aria-pressed',orgView)}
+function inOrgCtx(){const rad=document.body.classList.contains('vrad'),bl=bpath&&bpath.length?bpath[bpath.length-1]:'';return!!ORG.root&&(rad?String(bl).startsWith('ou:'):orgView)}
+function orgUI(){const b=$('#orgBtn'),sg=$('#cmSeg');if(b){b.hidden=!isAdm()||(!!ORG.root&&!inOrgCtx());b.textContent=ORG.root?'Atur struktur':'+ Buat organisasi'}if(sg)sg.hidden=!ORG.root;if(!ORG.root)orgView=false;if(sg){$('#cmKel').setAttribute('aria-pressed',!orgView);$('#cmOrg').setAttribute('aria-pressed',orgView)}
  document.body.classList.toggle('orgv',orgView)}
 function onode(id){const p=PX(id);if(!p)return'';const isMe=id===oe(),inS=!!HOME[oe()],lab=isMe?(id===ego?'Saya':'Sudut pandang'):inS?orgRel(id).short:'';
  return `<button class="nd ${p.g}${isMe?' me':''}" data-id="${esc(id)}"><span class="av">${esc(ini(p.n))}</span><b>${esc(pn(p))}</b><small>${esc(roleOf(id))}</small>${lab?`<em class="tag t-org">${esc(lab)}</em>`:''}</button>`}
@@ -707,7 +708,7 @@ function pathToEgo(org){const R=rootUnits().filter(r=>org?r.startsWith('ou:'):!r
  for(const r of R){const x=dfs(r,[]);if(x)return x}return[]}
 function packXY(rs){if(window.d3&&d3.packSiblings){const cs=rs.map(r=>({r}));d3.packSiblings(cs);const e=d3.packEnclose(cs);return{cs:cs.map(c=>({x:c.x-e.x,y:c.y-e.y,r:c.r})),R:e.r}}
  const n=rs.length;if(n===1)return{cs:[{x:0,y:0,r:rs[0]}],R:rs[0]};const mx=Math.max(...rs),RR=mx/Math.sin(Math.PI/n)+0.1;return{cs:rs.map((r,i)=>({x:RR*Math.cos(-Math.PI/2+i*2*Math.PI/n),y:RR*Math.sin(-Math.PI/2+i*2*Math.PI/n),r})),R:RR+mx}}
-function drawRad(){const box=$('#rad');if(!box)return;if(!Object.keys(P).length||!P[ego]){box.innerHTML='';$('#crumb').innerHTML='';$('#bacts').innerHTML='';return}
+function drawRad(){if(typeof orgUI==='function')orgUI();const box=$('#rad');if(!box)return;if(!Object.keys(P).length||!P[ego]){box.innerHTML='';$('#crumb').innerHTML='';$('#bacts').innerHTML='';return}
  if(bpath===null)bpath=pathToEgo();bpath=bpath.filter(u=>u.startsWith('ou:')?ORG[u.slice(3)]:P[u.slice(2)]);
  const lvl=bpath.length,cur=lvl?bpath[lvl-1]:null,items=lvl?uKids(cur):rootUnits().map(id=>({t:'u',id}));
  const W=box.clientWidth||360,H=box.clientHeight||W;
