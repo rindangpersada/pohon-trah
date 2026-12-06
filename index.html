@@ -221,11 +221,11 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796535258"></script>
-<script src="config.js?v=1796535258"></script>
-<script src="store-firebase.js?v=1796535258"></script>
-<script src="store-mock.js?v=1796535258"></script>
-<script src="kin.js?v=1796535258"></script>
+<script src="d3-hierarchy.min.js?v=1796535653"></script>
+<script src="config.js?v=1796535653"></script>
+<script src="store-firebase.js?v=1796535653"></script>
+<script src="store-mock.js?v=1796535653"></script>
+<script src="kin.js?v=1796535653"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -354,7 +354,7 @@ function unit(id,seen){const p=P[id];if(focus&&!expanded.has(id)&&![...subtree(i
  const a=cpl();
  return `<li><div class="cp">${a.filter(Boolean).map(nd2).join('')}</div>${ks.length?`<ul>${ks.map(k=>unit(k.id,seen)).join('')}</ul>`:''}</li>`}
 function restTree(seen){let h='',g=0;for(;;){const L=Object.values(P).filter(p=>!seen.has(p.id)).sort(byAge);if(!L.length||g++>300)break;let x=L[0].id;const v=new Set([x]);for(;;){const q=P[x],up=[q.f,q.m].find(y=>y&&P[y]&&!seen.has(y)&&!v.has(y));if(!up)break;v.add(up);x=up}const n=seen.size;h+=unit(x,seen);if(seen.size===n)seen.add(x)}return h}
-function fixCycles(){let ch=false;const t=n=>parseInt(String(n).replace(/\D/g,''))||0;for(let g=0;g<50;g++){let bad=null;for(const p of Object.values(P))for(const k of['f','m']){const x=p[k];if(x&&P[x]&&(x===p.id||ups(x).dist[p.id]!=null||(P[x].s&&P[P[x].s]&&ups(P[x].s).dist[p.id]!=null))&&(!bad||t(p.id)>t(bad[0].id)))bad=[p,k]}if(!bad)break;const[q,k]=bad,o=k==='f'?'m':'f',X=P[q[k]];if(q[o]&&X&&X.s===q[o])delete q[o];delete q[k];ch=true}return ch}
+function fixCycles(){let ch=false;const t=n=>parseInt(String(n).replace(/\D/g,''))||0;for(const p of Object.values(P))for(const k of['f','m'])if(p[k]&&(p[k]===p.s||exOf(p.id).includes(p[k]))){delete p[k];ch=true}for(let g=0;g<50;g++){let bad=null;for(const p of Object.values(P))for(const k of['f','m']){const x=p[k];if(x&&P[x]&&(x===p.id||ups(x).dist[p.id]!=null||(P[x].s&&P[P[x].s]&&ups(P[x].s).dist[p.id]!=null))&&(!bad||t(p.id)>t(bad[0].id)))bad=[p,k]}if(!bad)break;const[q,k]=bad,o=k==='f'?'m':'f',X=P[q[k]];if(q[o]&&X&&X.s===q[o])delete q[o];delete q[k];ch=true}return ch}
 function drawTree(){CLOSE=closeSet();const seen=new Set();const hasE=r=>subtree(r.id).has(ego)?1:0;const roots=Object.values(P).filter(p=>isRoot(p)).sort((a,b)=>hasE(b)-hasE(a)||byAge(a,b));
  $('#tree').innerHTML=`<ul>${roots.filter(r=>!seen.has(r.id)&&!(r.s&&seen.has(r.s))).map(r=>seen.has(r.id)?'':unit(r.id,seen)).join('')}${restTree(seen)}</ul>`;
  if(zoom==null&&Object.keys(P).length){const w=$('#tree').scrollWidth,cw=$('#tw').clientWidth;zoom=Math.max(.55,Math.min(1,cw/w))}
@@ -414,13 +414,14 @@ addEventListener('change',e=>{if(e.target.id==='fp')fillP2(false)});
 function submit(e){e.preventDefault();const before=snap(),id=editing,n=$('#fn').value.trim(),nick=$('#fk').value.trim(),g=$('#fg').value,b=+$('#fb').value||0,o=+$('#fo').value||0,d=+$('#fd').value||undefined,par=$('#fp').value,sp=$('#fs').value,ch=$('#fc')?$('#fc').value:'',er=$('#er');
  if(!n&&!nick){er.textContent='Isi nama lengkap atau nama panggilan.';return}
  if(d&&b&&d<b){er.textContent='Tahun wafat lebih awal dari tahun lahir.';return}
- if(ch){const C=P[ch],slot=g==='L'?'f':'m';if(C[slot]&&P[C[slot]]&&C[slot]!==id){er.textContent=`${pn(C)} sudah tercatat punya ${g==='L'?'bapak':'ibu'}: ${pn(P[C[slot]])}.`;return}}
+ if(ch){const C=P[ch],slot=g==='L'?'f':'m';if(C[slot]&&P[C[slot]]&&C[slot]!==id){er.textContent=`${pn(C)} sudah tercatat punya ${g==='L'?'bapak':'ibu'}: ${pn(P[C[slot]])}. Kalau itu keliru (misalnya ${pn(P[C[slot]])} sebenarnya ${g==='L'?'bapak':'ibu'} sambung), tambahkan dulu orang ini tanpa mengisi kolom ini, lalu buka data ${pn(C)} dan ganti pilihan "${g==='L'?'Bapaknya':'Ibunya'} yang mana".`;return}}
  if(!par&&!sp&&!ch&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua atau pasangannya, supaya tersambung ke pohon.';return}
  if(ch&&par&&(par===ch||descOf(ch).has(par))){er.textContent=`"Anak dari" tidak boleh diisi ${pn(P[par])}, karena orang ini justru orang tua ${pn(P[ch])}. Kosongkan "Anak dari".`;return}
  if(sp&&P[sp].g===g){er.textContent='Jenis kelamin pasangan harus berbeda.';return}
  const fx=$('#fx')?$('#fx').value:'',keepEx=[...document.querySelectorAll('[data-exk]')].filter(c=>c.checked).map(c=>c.value),autoK=$('#fa')?$('#fa').checked:true;
  if(fx&&P[fx].g===g){er.textContent='Jenis kelamin pasangan terdahulu harus berbeda.';return}
  if(fx&&fx===sp){er.textContent='Orang yang sama tidak bisa jadi pasangan sekarang sekaligus terdahulu.';return}
+ if(ch&&(ch===sp||ch===fx||keepEx.includes(ch))){er.textContent=`${pn(P[ch])} tidak bisa jadi pasangan sekaligus anak orang ini. Kosongkan "Orang tua dari".`;return}
  if(b&&par&&P[par].b&&b<=P[par].b){er.textContent=`Tahun lahir harus setelah ${pn(P[par])} (${P[par].b}).`;return}
  const p=id?P[id]:{id:'u'+Date.now(),u:1};
  if(id&&p.g!==g)Object.values(P).forEach(c=>{if(c.f===id||c.m===id){const t=c.f;c.f=c.m;c.m=t}});
