@@ -221,11 +221,11 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796534633"></script>
-<script src="config.js?v=1796534633"></script>
-<script src="store-firebase.js?v=1796534633"></script>
-<script src="store-mock.js?v=1796534633"></script>
-<script src="kin.js?v=1796534633"></script>
+<script src="d3-hierarchy.min.js?v=1796535258"></script>
+<script src="config.js?v=1796535258"></script>
+<script src="store-firebase.js?v=1796535258"></script>
+<script src="store-mock.js?v=1796535258"></script>
+<script src="kin.js?v=1796535258"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -353,8 +353,10 @@ function unit(id,seen){const p=P[id];if(focus&&!expanded.has(id)&&![...subtree(i
   const a2=cpl();return `<li><div class="cp">${a2.filter(Boolean).map(nd2).join('')}</div><ul><li><button class="more" data-exp="${esc(id)}">Anak-cucu ${esc(pn(p))} · ${n} orang</button></li></ul></li>`}
  const a=cpl();
  return `<li><div class="cp">${a.filter(Boolean).map(nd2).join('')}</div>${ks.length?`<ul>${ks.map(k=>unit(k.id,seen)).join('')}</ul>`:''}</li>`}
+function restTree(seen){let h='',g=0;for(;;){const L=Object.values(P).filter(p=>!seen.has(p.id)).sort(byAge);if(!L.length||g++>300)break;let x=L[0].id;const v=new Set([x]);for(;;){const q=P[x],up=[q.f,q.m].find(y=>y&&P[y]&&!seen.has(y)&&!v.has(y));if(!up)break;v.add(up);x=up}const n=seen.size;h+=unit(x,seen);if(seen.size===n)seen.add(x)}return h}
+function fixCycles(){let ch=false;const t=n=>parseInt(String(n).replace(/\D/g,''))||0;for(let g=0;g<50;g++){let bad=null;for(const p of Object.values(P))for(const k of['f','m']){const x=p[k];if(x&&P[x]&&(x===p.id||ups(x).dist[p.id]!=null||(P[x].s&&P[P[x].s]&&ups(P[x].s).dist[p.id]!=null))&&(!bad||t(p.id)>t(bad[0].id)))bad=[p,k]}if(!bad)break;const[q,k]=bad,o=k==='f'?'m':'f',X=P[q[k]];if(q[o]&&X&&X.s===q[o])delete q[o];delete q[k];ch=true}return ch}
 function drawTree(){CLOSE=closeSet();const seen=new Set();const hasE=r=>subtree(r.id).has(ego)?1:0;const roots=Object.values(P).filter(p=>isRoot(p)).sort((a,b)=>hasE(b)-hasE(a)||byAge(a,b));
- $('#tree').innerHTML=`<ul>${roots.filter(r=>!seen.has(r.id)&&!(r.s&&seen.has(r.s))).map(r=>seen.has(r.id)?'':unit(r.id,seen)).join('')}</ul>`;
+ $('#tree').innerHTML=`<ul>${roots.filter(r=>!seen.has(r.id)&&!(r.s&&seen.has(r.s))).map(r=>seen.has(r.id)?'':unit(r.id,seen)).join('')}${restTree(seen)}</ul>`;
  if(zoom==null&&Object.keys(P).length){const w=$('#tree').scrollWidth,cw=$('#tw').clientWidth;zoom=Math.max(.55,Math.min(1,cw/w))}
  $('#tree').style.zoom=zoom||1}
 function center(){const el=$(`.nd[data-id="${CSS.escape(ego)}"]`),tw=$('#tw');if(!el)return;const r=el.getBoundingClientRect(),t=tw.getBoundingClientRect();
@@ -364,7 +366,7 @@ function drawList(){const q=$('#q').value.trim().toLowerCase();G={};const groups
  const ks=Object.keys(groups).map(Number).sort((a,b)=>a-b);
  $('#list').innerHTML=ks.length?ks.map(g=>`<div class="gh">Generasi ke-${g+1}</div>`+groups[g].sort((a,b)=>byAge(a[0],b[0])).map(([p,t])=>`<button class="row" data-id="${esc(p.id)}"><span class="av ${p.g}">${esc(ini(p.n))}</span><span><span class="nm">${esc(addr(t.call,pn(p)))}${p.d?' (alm.)':''}</span><span class="rl">${esc(t.rel)}${p.b?' · '+esc(yrs(p)):''}</span></span></button>`).join('')).join(''):'<p class="empty">Tidak ada yang cocok.</p>'}
 function fillEgo(){G={};$('#ego').innerHTML=Object.values(P).sort((a,b)=>gen(a.id)-gen(b.id)||byAge(a,b)).map(p=>`<option value="${esc(p.id)}"${p.id===ego?' selected':''}>${esc(disp(p))}${p.p&&p.p!==p.n?' — '+esc(p.n):''}${p.b?' ('+p.b+')':''}</option>`).join('')}
-function render(c){G={};fillEgo();drawStrip();drawTree();drawRad();drawList();if(c)requestAnimationFrame(center)}
+function render(c){if(Object.keys(P).length){const bf=snap();if(fixCycles()&&canWrite)commit(bf)}G={};fillEgo();drawStrip();drawTree();drawRad();drawList();if(c)requestAnimationFrame(center)}
 function setEgo(id){ego=id;expanded.clear();bpath=null;save();buildMsg();render(true)}
 function open(h){$('#shb').innerHTML=h;$('#sh').hidden=false;$('.pn .x').focus()}
 function close(){$('#sh').hidden=true;curChat=null}
@@ -414,6 +416,7 @@ function submit(e){e.preventDefault();const before=snap(),id=editing,n=$('#fn').
  if(d&&b&&d<b){er.textContent='Tahun wafat lebih awal dari tahun lahir.';return}
  if(ch){const C=P[ch],slot=g==='L'?'f':'m';if(C[slot]&&P[C[slot]]&&C[slot]!==id){er.textContent=`${pn(C)} sudah tercatat punya ${g==='L'?'bapak':'ibu'}: ${pn(P[C[slot]])}.`;return}}
  if(!par&&!sp&&!ch&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua atau pasangannya, supaya tersambung ke pohon.';return}
+ if(ch&&par&&(par===ch||descOf(ch).has(par))){er.textContent=`"Anak dari" tidak boleh diisi ${pn(P[par])}, karena orang ini justru orang tua ${pn(P[ch])}. Kosongkan "Anak dari".`;return}
  if(sp&&P[sp].g===g){er.textContent='Jenis kelamin pasangan harus berbeda.';return}
  const fx=$('#fx')?$('#fx').value:'',keepEx=[...document.querySelectorAll('[data-exk]')].filter(c=>c.checked).map(c=>c.value),autoK=$('#fa')?$('#fa').checked:true;
  if(fx&&P[fx].g===g){er.textContent='Jenis kelamin pasangan terdahulu harus berbeda.';return}
