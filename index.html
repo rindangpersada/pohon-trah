@@ -136,6 +136,7 @@ button,select,input{font:inherit;color:inherit}
 .vbox{border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin:10px 0}
 .vbox b{display:block}.vbox .mini{padding:0}
 .nd.sel{outline:3px solid var(--m);outline-offset:2px;background:light-dark(#e3e8f4,#25304a)}
+.nd.lk{border:2px dashed var(--line);background:transparent}
 .more{border:2px dashed var(--line);background:var(--card);border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer;min-height:44px;max-width:130px;font-size:13px;line-height:1.25}
 .cht{display:flex;flex-direction:column;height:min(78vh,700px)}
 .mem{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
@@ -220,11 +221,11 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796531436"></script>
-<script src="config.js?v=1796531436"></script>
-<script src="store-firebase.js?v=1796531436"></script>
-<script src="store-mock.js?v=1796531436"></script>
-<script src="kin.js?v=1796531436"></script>
+<script src="d3-hierarchy.min.js?v=1796534633"></script>
+<script src="config.js?v=1796534633"></script>
+<script src="store-firebase.js?v=1796534633"></script>
+<script src="store-mock.js?v=1796534633"></script>
+<script src="kin.js?v=1796534633"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -344,14 +345,15 @@ let focus=true,expanded=new Set(),CLOSE=new Set();
 function unit(id,seen){const p=P[id];if(focus&&!expanded.has(id)&&![...subtree(id)].some(x=>CLOSE.has(x))){const n=subtree(id).size;subtree(id).forEach(x=>seen.add(x));return `<li><button class="more" data-exp="${esc(id)}">Keluarga ${esc(pn(p))} · ${n} orang</button></li>`}
  seen.add(id);const sp=p.s&&P[p.s]&&!seen.has(p.s)&&!(P[p.s].f||P[p.s].m)?P[p.s]:null;if(sp)seen.add(sp.id);
  const exs=exOf(id).filter(y=>!seen.has(y)&&inMar(y)).map(y=>P[y]),sxs=sp?exOf(sp.id).filter(y=>y!==id&&!seen.has(y)&&inMar(y)).map(y=>P[y]):[];exs.concat(sxs).forEach(y=>seen.add(y.id));
- const cpl=()=>p.g==='L'?[...exs,p,sp,...sxs]:[...sxs,sp,p,...exs];
+ const lk=!sp&&p.s&&P[p.s]&&(P[p.s].f||P[p.s].m)?P[p.s]:null,s2=sp||lk,nd2=x=>x===lk?node(x).replace('class="nd ','class="nd lk '):node(x);
+ const cpl=()=>p.g==='L'?[...exs,p,s2,...sxs]:[...sxs,s2,p,...exs];
  const ks=kidsOf(id,...(sp?[sp.id]:[]),...exs.map(y=>y.id),...sxs.map(y=>y.id)).filter(k=>!seen.has(k.id));
  const far=k=>![...subtree(k.id)].some(x=>CLOSE.has(x));
  if(focus&&!expanded.has(id)&&ks.length&&ks.every(far)){let n=0;ks.forEach(k=>subtree(k.id).forEach(x=>{seen.add(x);n++}));
-  const a2=cpl();return `<li><div class="cp">${a2.filter(Boolean).map(node).join('')}</div><ul><li><button class="more" data-exp="${esc(id)}">Anak-cucu ${esc(pn(p))} · ${n} orang</button></li></ul></li>`}
+  const a2=cpl();return `<li><div class="cp">${a2.filter(Boolean).map(nd2).join('')}</div><ul><li><button class="more" data-exp="${esc(id)}">Anak-cucu ${esc(pn(p))} · ${n} orang</button></li></ul></li>`}
  const a=cpl();
- return `<li><div class="cp">${a.filter(Boolean).map(node).join('')}</div>${ks.length?`<ul>${ks.map(k=>unit(k.id,seen)).join('')}</ul>`:''}</li>`}
-function drawTree(){CLOSE=closeSet();const seen=new Set();const roots=Object.values(P).filter(p=>isRoot(p)).sort(byAge);
+ return `<li><div class="cp">${a.filter(Boolean).map(nd2).join('')}</div>${ks.length?`<ul>${ks.map(k=>unit(k.id,seen)).join('')}</ul>`:''}</li>`}
+function drawTree(){CLOSE=closeSet();const seen=new Set();const hasE=r=>subtree(r.id).has(ego)?1:0;const roots=Object.values(P).filter(p=>isRoot(p)).sort((a,b)=>hasE(b)-hasE(a)||byAge(a,b));
  $('#tree').innerHTML=`<ul>${roots.filter(r=>!seen.has(r.id)&&!(r.s&&seen.has(r.s))).map(r=>seen.has(r.id)?'':unit(r.id,seen)).join('')}</ul>`;
  if(zoom==null&&Object.keys(P).length){const w=$('#tree').scrollWidth,cw=$('#tw').clientWidth;zoom=Math.max(.55,Math.min(1,cw/w))}
  $('#tree').style.zoom=zoom||1}
