@@ -220,11 +220,11 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796529728"></script>
-<script src="config.js?v=1796529728"></script>
-<script src="store-firebase.js?v=1796529728"></script>
-<script src="store-mock.js?v=1796529728"></script>
-<script src="kin.js?v=1796529728"></script>
+<script src="d3-hierarchy.min.js?v=1796531436"></script>
+<script src="config.js?v=1796531436"></script>
+<script src="store-firebase.js?v=1796531436"></script>
+<script src="store-mock.js?v=1796531436"></script>
+<script src="kin.js?v=1796531436"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -238,7 +238,7 @@ let S=null;try{S=MOCK?makeMockStore():(CFG_OK?makeFirebaseStore(FIREBASE_CONFIG)
 const ADMINS=(window.ADMIN_EMAILS||window.ALLOWED_EMAILS||[]).map(x=>String(x).toLowerCase()).filter(x=>x&&!/^email\./.test(x));const isAdminEmail=e=>ADMINS.includes(String(e||'').toLowerCase());const CID=String(window.GOOGLE_CLIENT_ID||'').trim();
 let user=null,me=null,ACC=[],MSGS=[],firstEgo=true,first=true,started=false,claimAfterAdd=false,curChat=null;
 const ANN={};
-const clean=p=>{const o={};for(const k of['n','p','g','b','d','f','m','s','o'])if(p[k]!=null&&p[k]!=='')o[k]=p[k];return o};
+const clean=p=>{const o={};for(const k of['n','p','g','b','d','f','m','s','o'])if(p[k]!=null&&p[k]!=='')o[k]=p[k];if(p.ex&&p.ex.length)o.ex=[...p.ex].sort();return o};
 const snap=()=>{const m={};for(const k in P)m[k]=JSON.stringify(clean(P[k]));return m};
 function status(t){$('#st').textContent=t}
 function save(){try{localStorage.setItem(KEY+'-ego',ego)}catch(e){}}
@@ -332,21 +332,26 @@ const pn=p=>p.p||p.n;const disp=p=>(p.d?'Alm. ':'')+pn(p);const full=p=>(p.d?'Al
 const byAge=(a,b)=>(a.b||9999)-(b.b||9999)||a.n.localeCompare(b.n);
 const kidsOf=(...ids)=>Object.values(P).filter(c=>ids.includes(c.f)||ids.includes(c.m)).sort(byAge);
 function node(p){const t=term(ego,p.id),pk=pairKey(ego,p.id),u=p.id!==ego&&isMem(pk)?MSG[pk]?.u||0:0;return `<button class="nd ${p.g} v-${vs(p.id)}${p.id===ego?' me':''}${picking&&picking.has(p.id)?' sel':''}" data-id="${esc(p.id)}">${u?`<em class="bdg">${u}</em>`:''}<span class="av">${esc(ini(p.n))}${vmark(p.id)}</span><b>${esc(disp(p))}</b><small>${esc(yrs(p))}</small><em class="tag t-${t.cat}">${esc(t.call)}</em></button>`}
-function subtree(id){const out=new Set(),q=[id];while(q.length){const x=q.shift();if(out.has(x))continue;out.add(x);const s=P[x].s;if(s&&P[s]&&!(P[s].f||P[s].m))out.add(s);kidsOf(x,s&&P[s]?s:'__').forEach(k=>q.push(k.id))}return out}
+const inMar=y=>y&&P[y]&&!(P[y].f||P[y].m);
+function spsOf(x){const s=P[x].s&&P[P[x].s]?P[x].s:null;return[...(s?[s]:[]),...exOf(x),...(s?exOf(s).filter(y=>y!==x):[])]}
+function subtree(id,noEx){const out=new Set(),q=[id];while(q.length){const x=q.shift();if(out.has(x))continue;out.add(x);const s=P[x].s;if(s&&P[s]&&!(P[s].f||P[s].m))out.add(s);const sp=spsOf(x);if(!noEx)sp.forEach(y=>{if(inMar(y))out.add(y)});kidsOf(x,...(sp.length?sp:['__'])).forEach(k=>q.push(k.id))}return out}
+function isRoot(p){if(p.f||p.m)return false;if(p.s&&P[p.s]&&(P[p.s].f||P[p.s].m))return false;if(!(p.s&&P[p.s])&&exOf(p.id).some(x=>(P[x].s&&P[P[x].s])||P[x].f||P[x].m||exOf(x).length>1))return false;return true}
 function closeSet(){return closeOf(ego)}
 function closeOf(me){const C=new Set();if(!P[me])return C;const base=[me];const E=P[me];if(E.s&&P[E.s]){C.add(E.s);if(!(E.f||E.m))base.push(E.s)}
- base.forEach(b=>{C.add(b);const U=ups(b);Object.keys(U.dist).forEach(k=>{C.add(k);if(U.dist[k]>=1&&U.dist[k]<=2)kidsOf(k).forEach(c=>{C.add(c.id);if(U.dist[k]===1)kidsOf(c.id).forEach(g=>C.add(g.id))})});subtree(b).forEach(x=>C.add(x))});
+ base.forEach(b=>{C.add(b);const U=ups(b);Object.keys(U.dist).forEach(k=>{C.add(k);if(U.dist[k]>=1&&U.dist[k]<=2)kidsOf(k,...(U.dist[k]===1?spsOf(k):[])).forEach(c=>{C.add(c.id);if(U.dist[k]===1)kidsOf(c.id).forEach(g=>C.add(g.id))})});subtree(b).forEach(x=>C.add(x))});
  Object.keys(P).forEach(k=>{const s=P[k].s;if(C.has(k)&&s)C.add(s)});return C}
 let focus=true,expanded=new Set(),CLOSE=new Set();
 function unit(id,seen){const p=P[id];if(focus&&!expanded.has(id)&&![...subtree(id)].some(x=>CLOSE.has(x))){const n=subtree(id).size;subtree(id).forEach(x=>seen.add(x));return `<li><button class="more" data-exp="${esc(id)}">Keluarga ${esc(pn(p))} · ${n} orang</button></li>`}
  seen.add(id);const sp=p.s&&P[p.s]&&!seen.has(p.s)&&!(P[p.s].f||P[p.s].m)?P[p.s]:null;if(sp)seen.add(sp.id);
- const ks=kidsOf(id,sp?sp.id:'__').filter(k=>!seen.has(k.id));
+ const exs=exOf(id).filter(y=>!seen.has(y)&&inMar(y)).map(y=>P[y]),sxs=sp?exOf(sp.id).filter(y=>y!==id&&!seen.has(y)&&inMar(y)).map(y=>P[y]):[];exs.concat(sxs).forEach(y=>seen.add(y.id));
+ const cpl=()=>p.g==='L'?[...exs,p,sp,...sxs]:[...sxs,sp,p,...exs];
+ const ks=kidsOf(id,...(sp?[sp.id]:[]),...exs.map(y=>y.id),...sxs.map(y=>y.id)).filter(k=>!seen.has(k.id));
  const far=k=>![...subtree(k.id)].some(x=>CLOSE.has(x));
  if(focus&&!expanded.has(id)&&ks.length&&ks.every(far)){let n=0;ks.forEach(k=>subtree(k.id).forEach(x=>{seen.add(x);n++}));
-  const a2=p.g==='L'||!sp?[p,sp]:[sp,p];return `<li><div class="cp">${a2.filter(Boolean).map(node).join('')}</div><ul><li><button class="more" data-exp="${esc(id)}">Anak-cucu ${esc(pn(p))} · ${n} orang</button></li></ul></li>`}
- const a=p.g==='L'||!sp?[p,sp]:[sp,p];
+  const a2=cpl();return `<li><div class="cp">${a2.filter(Boolean).map(node).join('')}</div><ul><li><button class="more" data-exp="${esc(id)}">Anak-cucu ${esc(pn(p))} · ${n} orang</button></li></ul></li>`}
+ const a=cpl();
  return `<li><div class="cp">${a.filter(Boolean).map(node).join('')}</div>${ks.length?`<ul>${ks.map(k=>unit(k.id,seen)).join('')}</ul>`:''}</li>`}
-function drawTree(){CLOSE=closeSet();const seen=new Set();const roots=Object.values(P).filter(p=>!p.f&&!p.m&&!(p.s&&P[p.s]&&(P[p.s].f||P[p.s].m))).sort(byAge);
+function drawTree(){CLOSE=closeSet();const seen=new Set();const roots=Object.values(P).filter(p=>isRoot(p)).sort(byAge);
  $('#tree').innerHTML=`<ul>${roots.filter(r=>!seen.has(r.id)&&!(r.s&&seen.has(r.s))).map(r=>seen.has(r.id)?'':unit(r.id,seen)).join('')}</ul>`;
  if(zoom==null&&Object.keys(P).length){const w=$('#tree').scrollWidth,cw=$('#tw').clientWidth;zoom=Math.max(.55,Math.min(1,cw/w))}
  $('#tree').style.zoom=zoom||1}
@@ -369,7 +374,7 @@ function detail(id){if(isOrgP(id)){orgDetail(id);return}const p=P[id],t=term(ego
  ${vbox(id)}
  <div class="chacts">${chatBtns(id)}</div>
  ${path.length?`<h4>Jalur dari ${esc(pn(P[ego]))}</h4><ol class="path">${path.map(([x,l])=>`<li>${esc(l)}: <b>${esc(disp(P[x]))}</b></li>`).join('')}</ol>`:''}
- <h4>Data keluarga</h4><dl>${rel(p.f,'Bapak')}${rel(p.m,'Ibu')}${rel(p.s,p.g==='L'?'Istri':'Suami')}${ks.length?`<dt>Anak</dt><dd>${ks.map(k=>esc(pn(k))).join(', ')}</dd>`:''}</dl>
+ <h4>Data keluarga</h4><dl>${rel(p.f,'Bapak')}${rel(p.m,'Ibu')}${rel(p.s,p.g==='L'?'Istri':'Suami')}${exOf(id).map(x=>rel(x,(p.g==='L'?'Istri':'Suami')+' terdahulu')).join('')}${ks.length?`<dt>Anak</dt><dd>${ks.map(k=>esc(pn(k))).join(', ')}</dd>`:''}</dl>
  <div class="acts"><button class="btn" data-ed="${esc(id)}">Ubah data</button>${id!==ego?`<button class="btn" data-be="${esc(id)}">Lihat sebagai ${esc(pn(p))}</button>`:''}${ks.length?'':`<button class="btn del" data-del="${esc(id)}">Hapus</button>`}</div>${ks.length?'<p class="hint" style="font-size:13px;color:var(--mut)">Orang yang punya anak tidak bisa dihapus; pindahkan atau hapus anaknya dulu.</p>':''}`)}
 function descOf(id){const s=new Set(),q=[id];while(q.length){const x=q.shift();Object.values(P).forEach(c=>{if((c.f===x||c.m===x)&&!s.has(c.id)){s.add(c.id);q.push(c.id)}})}return s}
 let editing=null;
@@ -380,7 +385,8 @@ function form(id){editing=id||null;const p=id?P[id]:{};const ds=id?descOf(id):ne
  const parOpts=list.filter(x=>!ds.has(x.id)).map(x=>o(x,x.id===curPar)).join('');
  const anc=id?Object.keys(ups(id).dist):[];const chOpts=list.filter(x=>!anc.includes(x.id)&&x.id!==p.s).map(x=>o(x,false)).join('');
  const spOpts=list.filter(x=>!ds.has(x.id)&&x.id!==p.f&&x.id!==p.m&&(!x.s||x.s===id||!P[x.s])).map(x=>o(x,x.id===p.s)).join('');
- const ks=id?kidsOf(id):[];
+ const ks=id?kidsOf(id):[];const myEx=id?exOf(id):[];
+ const exOpts=list.filter(x=>!ds.has(x.id)&&x.id!==p.f&&x.id!==p.m&&x.id!==p.s&&!myEx.includes(x.id)).map(x=>o(x,false)).join('');
  open(`<h3 style="margin:0 40px 4px 0;font-size:22px">${id?'Ubah data '+esc(pn(p)):'Tambah anggota'}</h3><p class="rel">Tahun lahir atau urutan anak dipakai untuk menentukan Mas/Mbak/Dhik dan Pakdhe/Paklik. Kalau dua-duanya kosong, sebutan itu bisa keliru.</p>
  <form class="fm" id="fm"><label for="fn">Nama lengkap (kalau tahu)</label><input id="fn" autocomplete="off" value="${esc(p.p&&p.n===p.p?'':p.n||'')}">
  <label for="fk">Nama panggilan (tampil di pohon)</label><p class="hint" style="margin:0 0 4px">Cukup isi salah satu: nama lengkap atau nama panggilan.</p><input id="fk" autocomplete="off" placeholder="Misal: Sri, Mamik, Gendhuk" value="${esc(p.p||'')}">
@@ -388,28 +394,39 @@ function form(id){editing=id||null;const p=id?P[id]:{};const ds=id?descOf(id):ne
  <label for="fb">Tahun lahir (boleh perkiraan, boleh kosong)</label><input id="fb" type="number" inputmode="numeric" min="1850" max="2026" value="${esc(p.b||'')}">
  <label for="fo">Anak ke- (urutan lahir di antara saudara kandung)</label><input id="fo" type="number" inputmode="numeric" min="1" max="30" value="${esc(p.o||'')}"><p class="hint">Cukup isi salah satu: tahun lahir <b>atau</b> anak ke-. Untuk menantu, boleh dikosongkan dua-duanya.</p>
  <label for="fd">Tahun wafat (kosongkan jika masih hidup)</label><input id="fd" type="number" inputmode="numeric" min="1850" max="2026" value="${esc(p.d||'')}">
- <label for="fp">Anak dari (cabang pohon)</label><select id="fp"><option value="">— Bukan anak siapa pun di trah ini —</option>${parOpts}</select>
+ <label for="fp">Anak dari (cabang pohon)</label><select id="fp" data-cur="${esc(p.f===curPar?(p.m||''):(p.f||''))}"><option value="">— Bukan anak siapa pun di trah ini —</option>${parOpts}</select>
+ <div id="fp2w" hidden><label for="fp2" id="fp2l">Ibunya yang mana</label><select id="fp2"></select></div>
  <p class="hint">Pilih bapak atau ibunya; pasangannya ikut tercatat. Pindah cabang = ganti pilihan ini. Kosongkan untuk menantu yang masuk lewat pernikahan.</p>
- <label for="fs">Suami/istri</label><select id="fs"><option value="">— Belum/tidak ada —</option>${spOpts}</select>
+ <label for="fs">Suami/istri sekarang</label><select id="fs"><option value="">— Belum/tidak ada —</option>${spOpts}</select>
+ <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" id="fa" ${id?'':'checked'} style="width:22px;height:22px;flex:none;margin:2px 0 0;padding:0"> Anak-anak pasangan ini yang belum tercatat ${p.g==='P'?'bapaknya':'bapak/ibunya'} juga anak saya</label><p class="hint">Hapus centang untuk <b>ibu/bapak sambung</b> (menikah dengan orang tua yang sudah punya anak).</p>
+ <label>Suami/istri terdahulu (sudah wafat atau berpisah)</label>${myEx.map(x=>`<label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="checkbox" data-exk value="${esc(x)}" checked style="width:22px;height:22px;flex:none;margin:2px 0 0;padding:0"> ${esc(disp(P[x]))}</label>`).join('')}<select id="fx"><option value="">— ${myEx.length?'Tambah lagi':'Tidak ada'} —</option>${exOpts}</select><p class="hint">Contoh: ibu kandung yang sudah wafat, lalu bapak menikah lagi — isi di data bapak.</p>
  <label for="fc">Orang tua dari (opsional)</label><select id="fc"><option value="">— Tidak dipakai —</option>${chOpts}</select><p class="hint">Untuk menambahkan <b>orang tua</b> dari anggota yang sudah ada (misalnya mertua): pilih anaknya di sini. Isi "Anak dari" dan "Suami/istri" boleh dikosongkan.</p>
  ${ks.length?`<p class="hint">Anak tercatat: ${ks.map(k=>esc(pn(k))).join(', ')} — ikut pindah bersama orang ini.</p>`:''}
- <p class="err" id="er"></p><div class="acts"><button class="btn pri" type="submit">Simpan</button><button class="btn" type="button" data-x>Batal</button></div></form>`)}
+ <p class="err" id="er"></p><div class="acts"><button class="btn pri" type="submit">Simpan</button><button class="btn" type="button" data-x>Batal</button></div></form>`);fillP2(true)}
+function fillP2(first){const f=$('#fp'),w=$('#fp2w');if(!f||!w)return;const X=P[f.value];const opts=X?[...(X.s&&P[X.s]?[X.s]:[]),...exOf(X.id)].filter(y=>y!==editing):[];
+ if(!X||!opts.length){w.hidden=true;return}const cur=first?f.dataset.cur:'';const pick=opts.includes(cur)?cur:opts[0];
+ $('#fp2l').textContent=X.g==='L'?'Ibunya yang mana':'Bapaknya yang mana';$('#fp2').innerHTML=opts.map(y=>`<option value="${esc(y)}"${y===pick?' selected':''}>${esc(disp(P[y]))}${y===X.s?'':' (terdahulu)'}</option>`).join('')+'<option value="">— Bukan dari pasangan ini / tidak tercatat —</option>';w.hidden=false}
+addEventListener('change',e=>{if(e.target.id==='fp')fillP2(false)});
 function submit(e){e.preventDefault();const before=snap(),id=editing,n=$('#fn').value.trim(),nick=$('#fk').value.trim(),g=$('#fg').value,b=+$('#fb').value||0,o=+$('#fo').value||0,d=+$('#fd').value||undefined,par=$('#fp').value,sp=$('#fs').value,ch=$('#fc')?$('#fc').value:'',er=$('#er');
  if(!n&&!nick){er.textContent='Isi nama lengkap atau nama panggilan.';return}
  if(d&&b&&d<b){er.textContent='Tahun wafat lebih awal dari tahun lahir.';return}
  if(ch){const C=P[ch],slot=g==='L'?'f':'m';if(C[slot]&&P[C[slot]]&&C[slot]!==id){er.textContent=`${pn(C)} sudah tercatat punya ${g==='L'?'bapak':'ibu'}: ${pn(P[C[slot]])}.`;return}}
  if(!par&&!sp&&!ch&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua atau pasangannya, supaya tersambung ke pohon.';return}
  if(sp&&P[sp].g===g){er.textContent='Jenis kelamin pasangan harus berbeda.';return}
+ const fx=$('#fx')?$('#fx').value:'',keepEx=[...document.querySelectorAll('[data-exk]')].filter(c=>c.checked).map(c=>c.value),autoK=$('#fa')?$('#fa').checked:true;
+ if(fx&&P[fx].g===g){er.textContent='Jenis kelamin pasangan terdahulu harus berbeda.';return}
+ if(fx&&fx===sp){er.textContent='Orang yang sama tidak bisa jadi pasangan sekarang sekaligus terdahulu.';return}
  if(b&&par&&P[par].b&&b<=P[par].b){er.textContent=`Tahun lahir harus setelah ${pn(P[par])} (${P[par].b}).`;return}
  const p=id?P[id]:{id:'u'+Date.now(),u:1};
  if(id&&p.g!==g)Object.values(P).forEach(c=>{if(c.f===id||c.m===id){const t=c.f;c.f=c.m;c.m=t}});
  Object.assign(p,{n:n||nick,g});if(b)p.b=b;else delete p.b;if(o)p.o=o;else delete p.o;if(nick&&n&&nick!==n)p.p=nick;else delete p.p;if(d)p.d=d;else delete p.d;
- delete p.f;delete p.m;if(par){const X=P[par];const o=X.s&&X.s!==p.id&&P[X.s]?X.s:null;if(X.g==='L'){p.f=X.id;if(o)p.m=o}else{p.m=X.id;if(o)p.f=o}}
+ delete p.f;delete p.m;if(par){const X=P[par];const w2=$('#fp2w'),o2=w2&&!w2.hidden?($('#fp2').value||null):(X.s&&P[X.s]?X.s:null);const o=o2&&o2!==p.id&&P[o2]?o2:null;if(X.g==='L'){p.f=X.id;if(o)p.m=o}else{p.m=X.id;if(o)p.f=o}}
  if(p.s&&p.s!==sp&&P[p.s])delete P[p.s].s;
- if(sp){if(P[sp].s&&P[P[sp].s])delete P[P[sp].s].s;p.s=sp;P[sp].s=p.id;const sl=g==='L'?'f':'m';Object.values(P).forEach(c=>{if((c.f===sp||c.m===sp)&&!c[sl])c[sl]=p.id})}else delete p.s;
- if(ch){const C=P[ch],sl=g==='L'?'f':'m',ot=g==='L'?'m':'f';C[sl]=p.id;const O=C[ot]&&P[C[ot]];if(O&&!p.s&&(!O.s||!P[O.s])){p.s=O.id;O.s=p.id}}
+ if(sp){if(P[sp].s&&P[P[sp].s])delete P[P[sp].s].s;p.s=sp;P[sp].s=p.id;const sl=g==='L'?'f':'m';if(autoK)Object.values(P).forEach(c=>{if((c.f===sp||c.m===sp)&&!c[sl])c[sl]=p.id})}else delete p.s;
+ {const oldEx=exOf(p.id),nx=[...new Set([...keepEx,...(fx?[fx]:[])])].filter(x=>P[x]&&x!==p.s&&x!==p.id);oldEx.filter(x=>!nx.includes(x)).forEach(x=>{const X=P[x];X.ex=(X.ex||[]).filter(y=>y!==p.id);if(!X.ex.length)delete X.ex});nx.forEach(x=>{const X=P[x];X.ex=X.ex||[];if(!X.ex.includes(p.id))X.ex.push(p.id)});if(nx.length)p.ex=nx;else delete p.ex}
+ if(ch){const C=P[ch],sl=g==='L'?'f':'m',ot=g==='L'?'m':'f';C[sl]=p.id;const O=C[ot]&&P[C[ot]];if(O&&!p.s&&(!O.s||!P[O.s])){p.s=O.id;O.s=p.id}else if(O&&O.s!==p.id&&!exOf(p.id).includes(O.id)){p.ex=[...(p.ex||[]),O.id];O.ex=[...(O.ex||[]),p.id]}}
  P[p.id]=p;if(!P[ego])ego=p.id;commit(before);close();const wasClaim=claimAfterAdd;if(claimAfterAdd){claimAfterAdd=false;busy.then(()=>claim(p.id))}zoom=null;render(true);if(!id&&!wasClaim)setTimeout(()=>detail(p.id),50)}
-function del(id){if(kidsOf(id).length)return;const before=snap();Object.values(P).forEach(p=>{if(p.s===id)delete p.s});delete P[id];if(ego===id)ego=Object.keys(P)[0];commit(before);save();close();render(false)}
+function del(id){if(kidsOf(id).length)return;const before=snap();Object.values(P).forEach(p=>{if(p.s===id)delete p.s;if(p.ex){p.ex=p.ex.filter(x=>x!==id);if(!p.ex.length)delete p.ex}});delete P[id];if(ego===id)ego=Object.keys(P)[0];commit(before);save();close();render(false)}
 function tab(which){const t=which==='tree';$('#tb-tree').setAttribute('aria-selected',t);$('#tb-list').setAttribute('aria-selected',!t);$('#v-tree').hidden=!t;$('#v-list').hidden=t;if(t)requestAnimationFrame(center)}
 
 const ORG={};
@@ -491,7 +508,7 @@ function allowed(s,r){if(s===r)return true;if((BLK[r]||[]).includes(s))return fa
 function st(k,m){const R=REQ[k];if(!R||m===R.from)return'ok';if(!R.st[m])R.st[m]=allowed(R.from,m)?'ok':'pending';return R.st[m]}
 function canon(id){const p=P[id],s=p.s&&P[p.s]?P[p.s]:null;if(!s)return id;const bp=x=>!!(x.f||x.m);if(bp(p)&&!bp(s))return id;if(bp(s)&&!bp(p))return s.id;return p.g==='L'?id:s.id}
 function inti(x){const p=P[x],s=p.s&&P[p.s]?p.s:null;return[x,...(s?[s]:[]),...kidsOf(x,s||'__').map(k=>k.id)]}
-function turunan(x){const S=subtree(x);[...S].forEach(k=>{const s=P[k].s;if(s&&P[s])S.add(s)});return[...S]}
+function turunan(x){const S=subtree(x,true);[...S].forEach(k=>{const s=P[k].s;if(s&&P[s])S.add(s)});return[...S]}
 const coupleN=x=>{const p=P[x],s=p.s&&P[p.s]?P[p.s]:null;return pn(p)+(s?' & '+pn(s):'')};
 function info(key){const t=key.slice(0,1),x=key.slice(2);
  if(t==='d'){const[a1,b1]=x.split('~');if(!PX(a1)||!PX(b1))return null;const o=a1===ego?b1:b1===ego?a1:a1;return{name:callOf(o),mem:[a1,b1],av:ini(PX(o).n),g:PX(o).g,dm:1,other:o}}
@@ -586,9 +603,9 @@ function ringFor(e,id,dp){if(id===e)return 0;const t=term(e,id);
  if(((t.cat==='anc'||t.cat==='desc')&&t.d===2)||t.cat==='up1'||t.cat==='ipar'||/^(Mantu|Pakdhe|Budhe|Paklik|Bulik|Mbah Kakung|Mbah Putri)$/.test(t.call)||/ipar/.test(t.call))return 2;return 3}
 let radRO=null;
 let bpath=null;
-function rootUnits(){const out=[];Object.values(P).filter(p=>!p.f&&!p.m&&!(p.s&&P[p.s]&&(P[p.s].f||P[p.s].m))).forEach(p=>{const c='u:'+canon(p.id);if(!out.includes(c))out.push(c)});if(ORG.root)out.push('ou:root');return out}
-function uKids(u){if(u.startsWith('ou:')){const U=ORG[u.slice(3)];return[{t:'p',id:U.head},...U.staff.map(id=>({t:'p',id})),...U.kids.map(k=>({t:'u',id:'ou:'+k}))]}const x=u.slice(2),p=P[x];if(!p)return[];const s=p.s&&P[p.s]?p.s:null;const out=[{t:'p',id:x}];if(s)out.push({t:'p',id:s});
- kidsOf(x,s||'__').forEach(k=>out.push((k.s&&P[k.s])||kidsOf(k.id).length?{t:'u',id:'u:'+canon(k.id)}:{t:'p',id:k.id}));return out}
+function rootUnits(){const out=[];Object.values(P).filter(p=>isRoot(p)).forEach(p=>{const c='u:'+canon(p.id);if(!out.includes(c))out.push(c)});if(ORG.root)out.push('ou:root');return out}
+function uKids(u){if(u.startsWith('ou:')){const U=ORG[u.slice(3)];return[{t:'p',id:U.head},...U.staff.map(id=>({t:'p',id})),...U.kids.map(k=>({t:'u',id:'ou:'+k}))]}const x=u.slice(2),p=P[x];if(!p)return[];const s=p.s&&P[p.s]?p.s:null;const out=[{t:'p',id:x}];if(s)out.push({t:'p',id:s});const sp=spsOf(x);sp.filter(y=>y!==s&&inMar(y)).forEach(y=>out.push({t:'p',id:y}));
+ kidsOf(x,...(sp.length?sp:['__'])).forEach(k=>out.push((k.s&&P[k.s])||kidsOf(k.id).length?{t:'u',id:'u:'+canon(k.id)}:{t:'p',id:k.id}));return out}
 const uMem=u=>u.startsWith('ou:')?ouAll(u.slice(3)):turunan(u.slice(2));
 const uName=(u,lvl)=>u.startsWith('ou:')?ORG[u.slice(3)].name:lvl===0?'Trah Mbah '+pn(P[u.slice(2)]):'Keluarga '+coupleN(u.slice(2));
 function uUnread(u){const M=new Set(uMem(u));let n=0;M.forEach(x=>{const k=pairKey(ego,x);if(x!==ego&&isMem(k))n+=MSG[k]?.u||0});
