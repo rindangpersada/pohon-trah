@@ -223,11 +223,11 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796536064"></script>
-<script src="config.js?v=1796536064"></script>
-<script src="store-firebase.js?v=1796536064"></script>
-<script src="store-mock.js?v=1796536064"></script>
-<script src="kin.js?v=1796536064"></script>
+<script src="d3-hierarchy.min.js?v=1796536726"></script>
+<script src="config.js?v=1796536726"></script>
+<script src="store-firebase.js?v=1796536726"></script>
+<script src="store-mock.js?v=1796536726"></script>
+<script src="kin.js?v=1796536726"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -349,7 +349,7 @@ function unit(id,seen){const p=P[id];if(focus&&!expanded.has(id)&&![...subtree(i
  const exs=exOf(id).filter(y=>!seen.has(y)&&inMar(y)).map(y=>P[y]),sxs=sp?exOf(sp.id).filter(y=>y!==id&&!seen.has(y)&&inMar(y)).map(y=>P[y]):[];exs.concat(sxs).forEach(y=>seen.add(y.id));
  const lk=!sp&&p.s&&P[p.s]&&(P[p.s].f||P[p.s].m)?P[p.s]:null,s2=sp||lk,nd2=x=>x===lk?node(x).replace('class="nd ','class="nd lk '):node(x);
  const cpl=()=>p.g==='L'?[...exs,p,s2,...sxs]:[...sxs,s2,p,...exs];
- const ks=kidsOf(id,...(sp?[sp.id]:[]),...exs.map(y=>y.id),...sxs.map(y=>y.id)).filter(k=>!seen.has(k.id));
+ const ks=kidsOf(id,...(sp?[sp.id]:[]),...exs.map(y=>y.id),...sxs.map(y=>y.id)).filter(k=>!seen.has(k.id));if(exs.length||sxs.length){const grp=k=>{const pr=[k.f,k.m];const e=exs.findIndex(y=>pr.includes(y.id));if(e>=0)return e;if(pr.includes(id))return exs.length;if(sp&&pr.includes(sp.id))return exs.length+1;return exs.length+2},sgn=p.g==='L'?1:-1;ks.sort((a,b)=>sgn*(grp(a)-grp(b))||byAge(a,b))}
  const far=k=>![...subtree(k.id)].some(x=>CLOSE.has(x));
  if(focus&&!expanded.has(id)&&ks.length&&ks.every(far)){let n=0;ks.forEach(k=>subtree(k.id).forEach(x=>{seen.add(x);n++}));
   const a2=cpl();return `<li><div class="cp">${a2.filter(Boolean).map(nd2).join('')}</div><ul><li><button class="more" data-exp="${esc(id)}">Anak-cucu ${esc(pn(p))} · ${n} orang</button></li></ul></li>`}
