@@ -29,7 +29,7 @@ let G={};
 function gen(id,seen){seen=seen||new Set();if(G[id]!=null)return G[id];if(seen.has(id))return 0;seen.add(id);const p=P[id];let v;
  if((p.f&&P[p.f])||(p.m&&P[p.m]))v=Math.max(p.f&&P[p.f]?gen(p.f,seen):-1,p.m&&P[p.m]?gen(p.m,seen):-1)+1;
  else if(p.s&&P[p.s]&&(P[p.s].f||P[p.s].m))v=gen(p.s,seen);else v=0;return G[id]=v}
-function isOlder(a,b){const A=P[a],B=P[b];if(A.o&&B.o&&A.f===B.f&&A.m===B.m)return A.o<B.o;const x=A.b||9999,y=B.b||9999;return x<y||(x===y&&A.n<B.n)}
+function isOlder(a,b){const A=P[a],B=P[b];const sib=A.f===B.f&&A.m===B.m;if(sib&&A.o&&B.o&&A.o!==B.o)return A.o<B.o;if(A.b&&B.b&&A.b!==B.b)return A.b<B.b;if(A.o&&B.o&&A.o!==B.o)return A.o<B.o;const x=A.b||9999,y=B.b||9999;return x<y||(x===y&&A.n<B.n)}
 function ups(id){const dist={[id]:0},prev={},q=[id];while(q.length){const x=q.shift(),p=P[x];for(const k of[p.f,p.m])if(k&&P[k]&&!(k in dist)){dist[k]=dist[x]+1;prev[k]=x;q.push(k)}}return{dist,prev}}
 function chain(U,k){const a=[k];let x=k;while(U.prev[x]!==undefined){x=U.prev[x];a.push(x)}return a}
 function blood(e,t){const A=ups(e),B=ups(t);let best=null;for(const k in A.dist)if(k in B.dist){const s=A.dist[k]+B.dist[k];if(!best||s<best.s)best={k,s}}

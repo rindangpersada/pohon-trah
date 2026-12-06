@@ -220,11 +220,11 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796515560"></script>
-<script src="config.js?v=1796515560"></script>
-<script src="store-firebase.js?v=1796515560"></script>
-<script src="store-mock.js?v=1796515560"></script>
-<script src="kin.js?v=1796515560"></script>
+<script src="d3-hierarchy.min.js?v=1796524817"></script>
+<script src="config.js?v=1796524817"></script>
+<script src="store-firebase.js?v=1796524817"></script>
+<script src="store-mock.js?v=1796524817"></script>
+<script src="kin.js?v=1796524817"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -347,26 +347,27 @@ function form(id){editing=id||null;const p=id?P[id]:{};const ds=id?descOf(id):ne
  const parOpts=list.filter(x=>!ds.has(x.id)).map(x=>o(x,x.id===curPar)).join('');
  const spOpts=list.filter(x=>!ds.has(x.id)&&x.id!==p.f&&x.id!==p.m&&(!x.s||x.s===id||!P[x.s])).map(x=>o(x,x.id===p.s)).join('');
  const ks=id?kidsOf(id):[];
- open(`<h3 style="margin:0 40px 4px 0;font-size:22px">${id?'Ubah data '+esc(pn(p)):'Tambah anggota'}</h3><p class="rel">Tahun lahir penting: dipakai untuk menentukan Mas/Mbak/Dhik dan Pakdhe/Paklik.</p>
+ open(`<h3 style="margin:0 40px 4px 0;font-size:22px">${id?'Ubah data '+esc(pn(p)):'Tambah anggota'}</h3><p class="rel">Tahun lahir atau urutan anak dipakai untuk menentukan Mas/Mbak/Dhik dan Pakdhe/Paklik. Kalau dua-duanya kosong, sebutan itu bisa keliru.</p>
  <form class="fm" id="fm"><label for="fn">Nama lengkap</label><input id="fn" required autocomplete="off" value="${esc(p.n||'')}">
  <label for="fk">Nama panggilan (tampil di pohon)</label><input id="fk" autocomplete="off" placeholder="Misal: Sri, Mamik, Gendhuk" value="${esc(p.p||'')}">
  <label for="fg">Jenis kelamin</label><select id="fg"><option value="L"${p.g==='L'?' selected':''}>Laki-laki</option><option value="P"${p.g==='P'?' selected':''}>Perempuan</option></select>
- <label for="fb">Tahun lahir</label><input id="fb" type="number" inputmode="numeric" min="1850" max="2026" required value="${esc(p.b||'')}">
+ <label for="fb">Tahun lahir (boleh perkiraan, boleh kosong)</label><input id="fb" type="number" inputmode="numeric" min="1850" max="2026" value="${esc(p.b||'')}">
+ <label for="fo">Anak ke- (urutan lahir di antara saudara kandung)</label><input id="fo" type="number" inputmode="numeric" min="1" max="30" value="${esc(p.o||'')}"><p class="hint">Cukup isi salah satu: tahun lahir <b>atau</b> anak ke-. Untuk menantu, boleh dikosongkan dua-duanya.</p>
  <label for="fd">Tahun wafat (kosongkan jika masih hidup)</label><input id="fd" type="number" inputmode="numeric" min="1850" max="2026" value="${esc(p.d||'')}">
  <label for="fp">Anak dari (cabang pohon)</label><select id="fp"><option value="">— Bukan anak siapa pun di trah ini —</option>${parOpts}</select>
  <p class="hint">Pilih bapak atau ibunya; pasangannya ikut tercatat. Pindah cabang = ganti pilihan ini. Kosongkan untuk menantu yang masuk lewat pernikahan.</p>
  <label for="fs">Suami/istri</label><select id="fs"><option value="">— Belum/tidak ada —</option>${spOpts}</select>
  ${ks.length?`<p class="hint">Anak tercatat: ${ks.map(k=>esc(pn(k))).join(', ')} — ikut pindah bersama orang ini.</p>`:''}
  <p class="err" id="er"></p><div class="acts"><button class="btn pri" type="submit">Simpan</button><button class="btn" type="button" data-x>Batal</button></div></form>`)}
-function submit(e){e.preventDefault();const before=snap(),id=editing,n=$('#fn').value.trim(),nick=$('#fk').value.trim(),g=$('#fg').value,b=+$('#fb').value,d=+$('#fd').value||undefined,par=$('#fp').value,sp=$('#fs').value,er=$('#er');
- if(!n){er.textContent='Nama lengkap belum diisi.';return}if(!b){er.textContent='Tahun lahir belum diisi.';return}
- if(d&&d<b){er.textContent='Tahun wafat lebih awal dari tahun lahir.';return}
+function submit(e){e.preventDefault();const before=snap(),id=editing,n=$('#fn').value.trim(),nick=$('#fk').value.trim(),g=$('#fg').value,b=+$('#fb').value||0,o=+$('#fo').value||0,d=+$('#fd').value||undefined,par=$('#fp').value,sp=$('#fs').value,er=$('#er');
+ if(!n){er.textContent='Nama lengkap belum diisi.';return}
+ if(d&&b&&d<b){er.textContent='Tahun wafat lebih awal dari tahun lahir.';return}
  if(!par&&!sp&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua atau pasangannya, supaya tersambung ke pohon.';return}
  if(sp&&P[sp].g===g){er.textContent='Jenis kelamin pasangan harus berbeda.';return}
- if(par&&P[par].b&&b<=P[par].b){er.textContent=`Tahun lahir harus setelah ${pn(P[par])} (${P[par].b}).`;return}
+ if(b&&par&&P[par].b&&b<=P[par].b){er.textContent=`Tahun lahir harus setelah ${pn(P[par])} (${P[par].b}).`;return}
  const p=id?P[id]:{id:'u'+Date.now(),u:1};
  if(id&&p.g!==g)Object.values(P).forEach(c=>{if(c.f===id||c.m===id){const t=c.f;c.f=c.m;c.m=t}});
- Object.assign(p,{n,g,b});if(nick&&nick!==n)p.p=nick;else delete p.p;if(d)p.d=d;else delete p.d;
+ Object.assign(p,{n,g});if(b)p.b=b;else delete p.b;if(o)p.o=o;else delete p.o;if(nick&&nick!==n)p.p=nick;else delete p.p;if(d)p.d=d;else delete p.d;
  delete p.f;delete p.m;if(par){const X=P[par];const o=X.s&&X.s!==p.id&&P[X.s]?X.s:null;if(X.g==='L'){p.f=X.id;if(o)p.m=o}else{p.m=X.id;if(o)p.f=o}}
  if(p.s&&p.s!==sp&&P[p.s])delete P[p.s].s;
  if(sp){if(P[sp].s&&P[P[sp].s])delete P[P[sp].s].s;p.s=sp;P[sp].s=p.id}else delete p.s;
