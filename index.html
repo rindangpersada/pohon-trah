@@ -141,7 +141,7 @@ button,select,input{font:inherit;color:inherit}
 .nd.lk{border:2px dashed var(--line);background:transparent}
 .ou-box{display:inline-flex;flex-direction:column;align-items:center;padding:6px;border-radius:16px;border:1px solid var(--bd);background:light-dark(#efe7de,#2a2018)}
 .ou-n{font-weight:800;font-size:13px;padding:2px 8px 6px;max-width:230px;text-align:center;line-height:1.25}
-.ou-p{flex-wrap:wrap;justify-content:center;max-width:430px;background:transparent!important}
+.ou-box>ul{padding-top:0!important}.ou-box>ul::before{display:none!important}.ou-box>ul>li::before,.ou-box>ul>li::after{display:none}
 .ovw{display:flex;gap:8px;align-items:center;margin:0 0 14px;font-size:14px;font-weight:700}.ovw select{max-width:250px;font-size:14px}
 .om-u{border-left:3px solid var(--line);padding:6px 0 10px 10px;margin-top:6px}.om-h small{display:block;color:var(--mut);font-size:13px}
 .om-p{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chip{border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px;color:inherit}
@@ -232,11 +232,11 @@ body.orgv #fNear,body.orgv #fAll{display:none}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796540289"></script>
-<script src="config.js?v=1796540289"></script>
-<script src="store-firebase.js?v=1796540289"></script>
-<script src="store-mock.js?v=1796540289"></script>
-<script src="kin.js?v=1796540289"></script>
+<script src="d3-hierarchy.min.js?v=1796540468"></script>
+<script src="config.js?v=1796540468"></script>
+<script src="store-firebase.js?v=1796540468"></script>
+<script src="store-mock.js?v=1796540468"></script>
+<script src="kin.js?v=1796540468"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -471,10 +471,11 @@ function rebuildOrg(){for(const o of[ORG,OP,HOME,UPAR,ODOC])for(const k in o)del
 function isAdm(){return!!(user&&isAdminEmail(user.email))}
 function orgUI(){const b=$('#orgBtn'),sg=$('#cmSeg');if(b)b.hidden=!isAdm();if(sg)sg.hidden=!ORG.root;if(!ORG.root)orgView=false;if(sg){$('#cmKel').setAttribute('aria-pressed',!orgView);$('#cmOrg').setAttribute('aria-pressed',orgView)}
  document.body.classList.toggle('orgv',orgView)}
-function onode(id){const p=PX(id);if(!p)return'';const isMe=id===oe(),lab=isMe?(id===ego?'Saya':'Sudut pandang'):orgRel(id).short;
- return `<button class="nd ${p.g}${isMe?' me':''}" data-id="${esc(id)}"><span class="av">${esc(ini(p.n))}</span><b>${esc(pn(p))}</b><small>${esc(roleOf(id))}</small><em class="tag t-org">${esc(lab)}</em></button>`}
-function orgLi(u){const U=ORG[u];const ppl=[U.head,...U.staff].filter(Boolean);
- return `<li><div class="ou-box"><div class="ou-n">${esc(U.name)}</div>${ppl.length?`<div class="cp ou-p">${ppl.map(onode).join('')}</div>`:'<p class="mini" style="padding:4px 8px">Belum ada orang</p>'}</div>${U.kids.length?`<ul>${U.kids.map(orgLi).join('')}</ul>`:''}</li>`}
+function onode(id){const p=PX(id);if(!p)return'';const isMe=id===oe(),inS=!!HOME[oe()],lab=isMe?(id===ego?'Saya':'Sudut pandang'):inS?orgRel(id).short:'';
+ return `<button class="nd ${p.g}${isMe?' me':''}" data-id="${esc(id)}"><span class="av">${esc(ini(p.n))}</span><b>${esc(pn(p))}</b><small>${esc(roleOf(id))}</small>${lab?`<em class="tag t-org">${esc(lab)}</em>`:''}</button>`}
+function orgLi(u){const U=ORG[u];const st=U.staff.length?`<ul>${U.staff.map(x=>`<li>${onode(x)}</li>`).join('')}</ul>`:'';
+ const inner=U.head?`<ul><li>${onode(U.head)}${st}</li></ul>`:st?st:'<p class="mini" style="padding:4px 8px">Belum ada orang</p>';
+ return `<li><div class="ou-box"><div class="ou-n">${esc(U.name)}</div>${inner}</div>${U.kids.length?`<ul>${U.kids.map(orgLi).join('')}</ul>`:''}</li>`}
 function drawOrgTree(){const opts=Object.keys(HOME).filter(x=>PX(x)).sort((a,b)=>pn(PX(a)).localeCompare(pn(PX(b))));
  const sel=`<div class="ovw"><label for="oeg">Lihat sebagai</label><select id="oeg">${HOME[ego]?'':'<option value="">— Saya (belum masuk struktur) —</option>'}${opts.map(x=>`<option value="${esc(x)}"${x===oe()?' selected':''}>${esc(pn(PX(x)))} · ${esc(roleOf(x))}</option>`).join('')}</select></div>`;
  $('#tree').innerHTML=sel+`<ul>${orgLi('root')}</ul>`;
@@ -502,7 +503,7 @@ function personForm(doc,unit){const d=doc?ORGL.find(x=>x.id===doc)||{}:{u:unit};
  ${doc?'':`<label for="owho">Siapa</label><select id="owho"><option value="new">Orang lain (isi nama di bawah)</option>${meIn?'':`<option value="me">Saya sendiri (${esc(pn(P[me]))})</option>`}</select>`}
  <div id="oNew"${d.link?' hidden':''}><label for="ok">Nama panggilan</label><input id="ok" value="${esc(d.p||'')}" autocomplete="off"><label for="ofn">Nama lengkap (kalau tahu)</label><input id="ofn" value="${esc(d.n&&d.n!==d.p?d.n:'')}" autocomplete="off">
  <label for="og">Jenis kelamin</label><select id="og"><option value="L"${d.g!=='P'?' selected':''}>Laki-laki</option><option value="P"${d.g==='P'?' selected':''}>Perempuan</option></select></div>
- ${d.link?`<p class="rel">${esc(pn(P[d.link]||{n:'?'}))} (terhubung ke kartu di pohon keluarga)</p>`:''}
+ ${d.link?`<p class="rel">${esc(pn(P[d.link]||{n:'?'}))} (terhubung ke kartu di pohon keluarga)</p>`:(doc&&!meIn?`<label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="checkbox" id="oisme" style="width:22px;height:22px;flex:none;margin:0;padding:0"> Ini saya (${esc(pn(P[me]))}) — sambungkan ke kartu saya</label>`:'')}
  <label for="ou">Unit</label><select id="ou">${unitOpts(d.u||'root')}</select><p class="hint">Mutasi = ganti unit di sini.</p>
  <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="checkbox" id="olead"${d.lead?' checked':''} style="width:22px;height:22px;flex:none;margin:0;padding:0"> Kepala unit ini</label>
  <p class="err" id="oer"></p><div class="acts"><button class="btn pri" type="submit">Simpan</button>${doc?'<button class="btn del" type="button" data-odelp="'+esc(doc)+'">Keluarkan</button>':''}<button class="btn" type="button" data-x>Batal</button></div></form>`)}
@@ -513,7 +514,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!['ofRoot','ofU
  if(f.id==='ofRoot'){const n=$('#on').value.trim();if(!n){er.textContent='Isi nama organisasi.';return}await oSave('root',{k:'unit',name:n,role:$('#or').value.trim()||'Pimpinan'});orgMgr();return}
  if(f.id==='ofUnit'){const n=$('#on').value.trim();if(!n){er.textContent='Isi nama unit.';return}const id=f.dataset.id||('un'+Date.now());const doc={k:'unit',name:n,role:$('#or').value.trim()||('Kepala '+n)};if(id!=='root')doc.parent=$('#opa').value||'root';await oSave(id,doc);orgMgr();return}
  if(f.id==='ofPer'){const id0=f.dataset.id,old=id0?ORGL.find(x=>x.id===id0):null,who=$('#owho')?$('#owho').value:'new',u=$('#ou').value,lead=$('#olead').checked;
-  let id,doc;if(who==='me'&&!id0){id='L_'+me;doc={k:'person',link:me,u,lead}}else if(old&&old.link){id=id0;doc={...old,u,lead};delete doc.id}
+  let id,doc;const isMe=$('#oisme')&&$('#oisme').checked;if((who==='me'&&!id0)||isMe){id='L_'+me;doc={k:'person',link:me,u,lead};if(isMe&&id0)await oDel(id0)}else if(old&&old.link){id=id0;doc={...old,u,lead};delete doc.id}
   else{const k=$('#ok').value.trim(),n=$('#ofn').value.trim();if(!k&&!n){er.textContent='Isi nama panggilan atau nama lengkap.';return}id=id0||('o_'+Date.now());doc={k:'person',n:n||k,g:$('#og').value,u,lead};if(k&&k!==(n||k))doc.p=k;else if(k)doc.p=k}
   if(lead){const cur=ORGL.find(x=>x.k==='person'&&x.u===u&&x.lead&&x.id!==id);if(cur){const c2={...cur};delete c2.id;c2.lead=false;await oSave(cur.id,c2)}}
   await oSave(id,doc);orgMgr();return}});
