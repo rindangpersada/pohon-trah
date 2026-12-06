@@ -21,6 +21,8 @@ window.makeMockStore = function () {
     savedEmail() { return localStorage.getItem('pt-email') || ''; },
     async finishLink(e) { localStorage.setItem('mock-in-' + email, '1'); ucb && ucb(me); },
     async signOut() { localStorage.removeItem('mock-in-' + email); ucb && ucb(null); },
+    subDoc(c, id, cb) { this.sub(c, list => cb(list.find(x => x.id === id) || null)); return () => {}; },
+    async signInIdToken() { localStorage.setItem('mock-in-' + email, '1'); ucb && ucb(me); },
     sub(c, cb) { subs.push([c, cb]); setTimeout(fire, 5); return () => {}; },
     async set(c, id, v) { const d = read(); (d[c] = d[c] || {})[id] = v; write(d); },
     async merge(c, id, v) {

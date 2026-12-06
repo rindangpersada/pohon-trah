@@ -1,14 +1,32 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Hanya email yang terdaftar di sini yang boleh membaca dan mengubah data.
-    function anggota() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in ['rindangp@gmail.com', 'almunakusuma.astuti@gmail.com'];
-    }
+    function masuk() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email() { return request.auth.token.email.lower(); }
+    // Pengurus: langsung jadi anggota.
+    function pengurus() { return masuk() && email() in ['rindangp@gmail.com', 'almunakusuma.astuti@gmail.com']; }
+    // Anggota: pengurus, atau sudah disetujui 2 saksi (tercatat di koleksi members).
+    function anggota() { return pengurus() || (masuk() && exists(/databases/$(database)/documents/members/$(email()))); }
+
+    // Anggota boleh membaca dan mengubah semua data keluarga.
     match /{document=**} {
       allow read, write: if anggota();
+    }
+    // Pendaftar boleh mengecek status keanggotaannya sendiri.
+    match /members/{e} {
+      allow read: if masuk() && e == email();
+    }
+    // Pendaftar boleh mengajukan diri, melihat, dan membatalkan pengajuannya sendiri.
+    match /requests/{uid} {
+      allow read, delete: if masuk() && request.auth.uid == uid;
+      allow create: if masuk() && request.auth.uid == uid
+        && request.resource.data.email == email()
+        && request.resource.data.status == 'wait'
+        && request.resource.data.wit.size() == 0;
+    }
+    // Daftar nama (tanpa data lain) untuk memilih hubungan saat mendaftar.
+    match /directory/names {
+      allow read: if masuk();
     }
   }
 }

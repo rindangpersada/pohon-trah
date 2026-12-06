@@ -220,11 +220,11 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796526829"></script>
-<script src="config.js?v=1796526829"></script>
-<script src="store-firebase.js?v=1796526829"></script>
-<script src="store-mock.js?v=1796526829"></script>
-<script src="kin.js?v=1796526829"></script>
+<script src="d3-hierarchy.min.js?v=1796528276"></script>
+<script src="config.js?v=1796528276"></script>
+<script src="store-firebase.js?v=1796528276"></script>
+<script src="store-mock.js?v=1796528276"></script>
+<script src="kin.js?v=1796528276"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -235,7 +235,7 @@ let mode='loading',canWrite=true,busy=Promise.resolve();
 const MOCK=new URLSearchParams(location.search).has('mock');
 const CFG_OK=!!(window.FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey&&!/^ISI/.test(FIREBASE_CONFIG.apiKey));
 let S=null;try{S=MOCK?makeMockStore():(CFG_OK?makeFirebaseStore(FIREBASE_CONFIG):null)}catch(e){S=null}
-const ALLOWED=(window.ALLOWED_EMAILS||[]).map(x=>String(x).toLowerCase()).filter(x=>x&&!/^email\./.test(x));
+const ADMINS=(window.ADMIN_EMAILS||window.ALLOWED_EMAILS||[]).map(x=>String(x).toLowerCase()).filter(x=>x&&!/^email\./.test(x));const isAdminEmail=e=>ADMINS.includes(String(e||'').toLowerCase());const CID=String(window.GOOGLE_CLIENT_ID||'').trim();
 let user=null,me=null,ACC=[],MSGS=[],firstEgo=true,first=true,started=false,claimAfterAdd=false,curChat=null;
 const ANN={};
 const clean=p=>{const o={};for(const k of['n','p','g','b','d','f','m','s','o'])if(p[k]!=null&&p[k]!=='')o[k]=p[k];return o};
@@ -256,10 +256,12 @@ function showLogin(){const em=(S&&S.savedEmail&&S.savedEmail())||'';
  gateShow(`<h2>Pohon Trah Keluarga</h2><p>Silsilah dan chat keluarga, dengan sebutan yang dihitung dari sudut pandang Anda.</p>
  <form id="gLinkF"><label class="mini" style="padding:0" for="gEm">Alamat Gmail Anda</label><input class="srch" id="gEm" type="email" autocomplete="email" value="${esc(em)}" placeholder="nama@gmail.com" required><button class="btn pri gbig" type="submit">Kirim tautan masuk ke email</button></form>
  <p class="mini" style="padding:0;margin-top:12px" id="gErr"></p>
- <p class="mini" style="padding:0;margin-top:14px">Atau <button class="btn" id="gLogin" style="min-height:36px">Masuk dengan Google</button> (bisa gagal di sebagian browser HP).</p>`)}
+ <p class="mini" style="padding:0;margin-top:14px">${CID?'':'Atau <button class="btn" id="gLogin" style="min-height:36px">Masuk dengan Google</button> (bisa gagal di sebagian browser HP).'}</p>`);if(CID)gsi()}
+function gsi(){const host=$('#gateC');if(!host||$('#gsiBox'))return;const box=document.createElement('div');box.id='gsiBox';box.style.cssText='margin:6px 0 18px;min-height:44px';box.innerHTML='<div id="gsiBtn"></div><p class="mini" style="padding:0;margin-top:10px">atau lewat tautan email:</p>';const f=$('#gLinkF');f.parentNode.insertBefore(box,f);
+ const go=()=>{try{google.accounts.id.initialize({client_id:CID,callback:async r=>{const g=$('#gErr');try{await S.signInIdToken(r.credential)}catch(er){if(g)g.textContent='Login gagal: '+(er.code||er.message)}},use_fedcm_for_prompt:true,use_fedcm_for_button:true});google.accounts.id.renderButton($('#gsiBtn'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'id',width:Math.min(360,($('#gsiBtn').clientWidth||300))})}catch(e){}};
+ if(window.google&&google.accounts&&google.accounts.id)go();else{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=go;document.head.appendChild(s)}}
 async function finishLink(email){const g=$('#gErr');if(g)g.textContent='Memeriksa tautan…';try{await S.finishLink(email.trim().toLowerCase())}catch(er){const c=er&&er.code||'';if(g)g.innerHTML='<b>Gagal masuk.</b> '+(c==='auth/invalid-action-code'||c==='auth/expired-action-code'?'Tautan sudah kedaluwarsa atau sudah dipakai. Minta tautan baru.':c==='auth/invalid-email'?'Alamat email tidak cocok dengan email penerima tautan.':'')+' <span style="opacity:.7">(kode: '+esc(c||er.message)+')</span>'}}
 document.addEventListener('submit',async e=>{if(e.target.id==='gLinkF'){e.preventDefault();const em=$('#gEm').value.trim().toLowerCase(),g=$('#gErr');
-  if(ALLOWED.length&&!ALLOWED.includes(em)){g.innerHTML='<b>Email ini belum terdaftar</b> untuk uji coba.';return}
   g.textContent='Mengirim…';try{await S.sendLink(em);g.innerHTML='<b>Tautan terkirim ke '+esc(em)+'.</b> Buka Gmail di HP ini (cek juga folder Spam), lalu ketuk tautan "Sign in to …" dari Pohon Keluarga. Anda akan langsung masuk.'}catch(er){const c=er&&er.code||'';g.innerHTML='<b>Gagal mengirim.</b> '+(c==='auth/operation-not-allowed'?'Login lewat tautan email belum diaktifkan di Firebase.':'')+' <span style="opacity:.7">(kode: '+esc(c||er.message)+')</span>'}}
  if(e.target.id==='gFin'){e.preventDefault();finishLink($('#gEm').value)}});
 function showDenied(){gateShow(`<h2>Email belum terdaftar</h2><p>Akun <b>${esc(user&&user.email)}</b> belum diizinkan masuk selama uji coba. Minta pengurus menambahkannya, atau masuk dengan akun lain.</p><button class="btn gbig" id="gOut">Masuk dengan akun lain</button>`)}
@@ -276,7 +278,7 @@ function markRead(k){if(!user||ego!==me||!MSG[k]||!MSG[k].m.length)return;const 
 function refreshChat(){if(curChat&&!$('#sh').hidden&&$('#sendF')){const v=$('#sendI').value,f=document.activeElement===$('#sendI');openChat(curChat);$('#sendI').value=v;if(f)$('#sendI').focus()}else if(curChat&&!$('#sh').hidden&&$('#msgs'))openChat(curChat)}
 function afterData(){if(!user)return;const a=ACC.find(x=>x.id===user.uid);me=a&&P[a.pid]?a.pid:null;
  if(!me){if(!$('#sh').hidden&&claimAfterAdd)return;showClaim();return}
- gateHide();egoFix();buildMsg();render(first);first=false;
+ ADMIN.length=0;ACC.filter(x=>isAdminEmail(x.email)).forEach(x=>ADMIN.push(x.pid));gateHide();egoFix();buildMsg();render(first);first=false;syncDir();
  $('#acct').innerHTML=`· ${esc(user.email)} <button id="gOut2">Keluar</button>`;
  status(Object.keys(P).length?'Tersambung · perubahan langsung terlihat di HP keluarga':'Pohon masih kosong. Tekan + Anggota untuk mulai.')}
 function startData(){if(started)return;started=true;status('Memuat data…');let got={people:0,accounts:0};
@@ -284,10 +286,41 @@ function startData(){if(started)return;started=true;status('Memuat data…');let
  S.sub('people',list=>{load(list);got.people=1;if(got.accounts)afterData()},err);
  S.sub('accounts',list=>{ACC=list;got.accounts=1;if(got.people)afterData()},err);
  S.sub('msgs',list=>{MSGS=list;if(!me)return;buildMsg();drawStrip();drawTree();drawRad();refreshChat();if(curChat&&!$('#sh').hidden)markRead(curChat)},err);
- S.sub('groups',list=>{CG=list;if(!me)return;buildMsg();drawStrip()},err)}
+ S.sub('groups',list=>{CG=list;if(!me)return;buildMsg();drawStrip()},err);
+ S.sub('requests',list=>{REQS=list;if(!me)return;drawStrip();if(!$('#sh').hidden&&$('#shb h3')&&$('#shb h3').textContent.startsWith('Perlu konfirmasi'))verList()},()=>{})}
+let lastDir='';function syncDir(){const d={list:Object.values(P).filter(p=>!p.d).map(p=>({id:p.id,nm:pn(p),full:p.n!==pn(p)?p.n:'',cl:ACC.some(a=>a.pid===p.id)}))};const j=JSON.stringify(d);if(j!==lastDir){lastDir=j;S.set('directory','names',d).catch(()=>{})}}
 function connect(){if(!S){showSetup();return}
  S.onUser(u=>{user=u;if(!u){started=false;showLogin();return}
-  if(ALLOWED.length&&!ALLOWED.includes(u.email)){showDenied();return}startData()})}
+  if(isAdminEmail(u.email)){startData();return}watchMember()})}
+let memWatch=false,REQ_ME=undefined,DIR=null,pendWatch=false,REQS=[];
+function watchMember(){if(memWatch)return;memWatch=true;gateShow('<h2>Memeriksa keanggotaan…</h2>');
+ S.subDoc('members',user.email,d=>{if(d){startData()}else pendingFlow()},()=>pendingFlow())}
+function pendingFlow(){if(started)return;if(!pendWatch){pendWatch=true;
+  S.subDoc('requests',user.uid,d=>{REQ_ME=d;showPending()},()=>{REQ_ME=null;showPending()});
+  S.subDoc('directory','names',d=>{DIR=d;showPending()},()=>{DIR=null;showPending()})}showPending()}
+const RELN={klaim:'Nama saya sudah ada di pohon',anak:'Saya anak dari…',pasangan:'Saya suami/istri dari…',ortu:'Saya orang tua dari…'};
+function showPending(){if(started)return;if(REQ_ME===undefined){gateShow('<h2>Memuat…</h2>');return}
+ const out=`<p class="mini" style="padding:0;margin-top:14px">Masuk sebagai ${esc(user.email)} · <button class="btn" id="gOut" style="min-height:36px">Keluar</button></p>`;
+ if(REQ_ME){const r=REQ_ME,an=(DIR&&DIR.list||[]).find(x=>x.id===(r.claim||r.anchor));
+  const what=r.rel==='klaim'?`mengaku sebagai <b>${esc(an?an.nm:'kartu yang ada')}</b>`:`<b>${esc(r.nick||r.name)}</b>, ${{anak:'anak dari',pasangan:'suami/istri dari',ortu:'orang tua dari'}[r.rel]} <b>${esc(an?an.nm:'…')}</b>`;
+  if(r.status==='rejected'){gateShow(`<h2>Pengajuan belum disetujui</h2><p>Keluarga belum dapat mengonfirmasi pengajuan Anda (${what}). Hubungi anggota keluarga Anda, lalu ajukan ulang.</p><button class="btn pri gbig" id="rqDel">Ajukan ulang</button>${out}`);return}
+  gateShow(`<h2>Menunggu konfirmasi keluarga</h2><p>Pengajuan Anda: ${what}.</p><div class="vbox"><b>${(r.wit||[]).length}/2 saksi</b><p class="mini">${r.status==='hold'?'Ada keluarga yang meragukan pengajuan ini; sedang ditinjau pengurus.':'Dua anggota yang sudah terverifikasi (minimal satu keluarga dekat) perlu menyetujui. Halaman ini akan terbuka otomatis setelah disetujui.'}</p></div><p class="mini" style="padding:0">Minta keluarga membuka aplikasi dan mengetuk <b>Perlu konfirmasi</b>.</p><button class="btn" id="rqDel" style="margin-top:10px">Batalkan pengajuan</button>${out}`);return}
+ const L=(DIR&&DIR.list||[]).slice().sort((a,b)=>a.nm.localeCompare(b.nm));
+ const opt=(free)=>L.filter(x=>!free||!x.cl).map(x=>`<option value="${esc(x.id)}">${esc(x.nm)}${x.full?' — '+esc(x.full):''}</option>`).join('');
+ gateShow(`<h2>Daftar ke Pohon Trah</h2><p>Ceritakan siapa Anda. Dua anggota keluarga akan mengonfirmasi sebelum Anda bisa melihat pohon dan chat.</p>
+ ${L.length?`<form class="fm" id="rqF"><label for="rqRel">Hubungan Anda</label><select id="rqRel">${Object.entries(RELN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+ <label for="rqA" id="rqAL">Kartu Anda</label><select id="rqA" data-all="${esc(opt(false))}" data-free="${esc(opt(true))}">${opt(true)}</select>
+ <div id="rqNew" hidden><label for="rqK">Nama panggilan</label><input id="rqK" autocomplete="off"><label for="rqN">Nama lengkap (kalau mau)</label><input id="rqN" autocomplete="off">
+ <label for="rqG">Jenis kelamin</label><select id="rqG"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
+ <label for="rqB">Tahun lahir (boleh kosong)</label><input id="rqB" type="number" inputmode="numeric" min="1850" max="2026"><label for="rqO">Anak ke- (boleh kosong)</label><input id="rqO" type="number" inputmode="numeric" min="1" max="30"></div>
+ <p class="err" id="rqE"></p><button class="btn pri gbig" type="submit">Kirim pengajuan</button></form>`:'<p>Daftar nama keluarga belum tersedia. Minta anggota keluarga membuka aplikasinya sekali, lalu muat ulang halaman ini.</p>'}${out}`)}
+document.addEventListener('change',e=>{if(e.target.id==='rqRel'){const k=e.target.value==='klaim',s=$('#rqA');$('#rqNew').hidden=k;$('#rqAL').textContent=k?'Kartu Anda':'Nama anggota';s.innerHTML=k?s.dataset.free:s.dataset.all}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='rqF')return;e.preventDefault();const rel=$('#rqRel').value,a=$('#rqA').value,E=$('#rqE');
+ if(!a){E.textContent='Pilih nama dulu.';return}
+ const r={uid:user.uid,email:user.email,rel,status:'wait',wit:[],no:[],at:Date.now()};
+ if(rel==='klaim')r.claim=a;else{r.anchor=a;r.nick=$('#rqK').value.trim();r.name=$('#rqN').value.trim();r.g=$('#rqG').value;const b=+$('#rqB').value,o=+$('#rqO').value;if(b)r.b=b;if(o)r.o=o;if(!r.nick&&!r.name){E.textContent='Isi nama panggilan atau nama lengkap.';return}}
+ E.textContent='Mengirim…';try{await S.set('requests',user.uid,r)}catch(er){E.textContent=errMsg(er)}});
+document.addEventListener('click',async e=>{if(e.target.closest('#rqDel')){try{await S.del('requests',user.uid)}catch(er){}}});
 document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('#gLogin')){const g=$('#gErr');if(g)g.textContent='Membuka jendela login Google…';try{await S.signIn();if(g)g.textContent=''}catch(er){const c=er&&er.code||'';const M={'auth/popup-blocked':'Chrome memblokir jendela login. Ketuk ikon di kiri bilah alamat → Setelan situs → Pop-up dan pengalihan → Izinkan, lalu coba lagi.','auth/popup-closed-by-user':'Jendela login tertutup sebelum selesai. Coba lagi dan pilih akun sampai selesai.','auth/cancelled-popup-request':'Proses login sebelumnya belum selesai. Coba tekan sekali lagi.','auth/unauthorized-domain':'Alamat ini belum diizinkan di Firebase (Authorized domains).','auth/operation-not-allowed':'Login Google belum diaktifkan di Firebase (Sign-in method → Google).','auth/network-request-failed':'Koneksi internet bermasalah. Coba lagi.'};if(g)g.innerHTML='<b>Login gagal.</b> '+esc(M[c]||'')+' <span style="opacity:.7">(kode: '+esc(c||er.message)+')</span>'}return}
  if(t.closest('#gOut')||t.closest('#gOut2')){await S.signOut();location.reload();return}
@@ -410,10 +443,24 @@ function vs(id){if(isOrgP(id))return'ok';const p=P[id];if(!p)return'none';if(p.d
 const VL={ok:'Terverifikasi',wait:'Menunggu konfirmasi',hold:'Ditinjau pengurus',none:'Belum bergabung',kid:'Dikelola orang tua',alm:'Almarhum/almarhumah'};
 const vmark=id=>{const s=vs(id);return s==='ok'||s==='wait'||s==='hold'?`<i class="vb v-${s}" title="${VL[s]}"></i>`:''};
 const eligible=(w,c)=>vs(w)==='ok'&&w!==c&&P[c]&&(ADMIN.includes(w)||closeOf(c).has(w));
-function verifTodo(){return Object.keys(P).filter(c=>{const s=vs(c),v=VER[c];if(s==='wait')return eligible(ego,c)&&!v.wit.includes(ego)&&!v.no.includes(ego);return s==='hold'&&ADMIN.includes(ego)})}
-const RULE='Aturan: perlu 2 saksi yang sudah terverifikasi, minimal satu keluarga dekat orang tersebut. Pengurus trah boleh menjadi salah satu saksi, tapi tidak bisa sendirian. Kalau satu keluarga dekat menyatakan "bukan dia", status ditahan dan ditinjau pengurus.';
+const anchorClose=r=>{const a=r.claim||r.anchor,s=P[a]?closeOf(a):new Set();s.add(a);return s};
+const eligibleReq=(w,r)=>!!w&&ACC.some(x=>x.pid===w)&&(ADMIN.includes(w)||anchorClose(r).has(w));
+function verifTodo(){if(!me)return[];return REQS.filter(r=>(r.status==='wait'&&eligibleReq(me,r)&&!(r.wit||[]).includes(me)&&!(r.no||[]).includes(me))||(r.status==='hold'&&ADMIN.includes(me)))}
+function relTxt(r){const a=P[r.claim||r.anchor],an=a?who(a.id):'(anggota tidak ditemukan)';return r.rel==='klaim'?`mengaku sebagai ${an} (kartu yang sudah ada)`:`${r.nick||r.name} — ${{anak:'anak dari',pasangan:'suami/istri dari',ortu:'orang tua dari'}[r.rel]} ${an}`}
+async function finalize(r,wit){const before=snap();let pid=r.claim;
+ if(!pid){const X=P[r.anchor];if(!X){status('Anggota acuan tidak ditemukan.');return}
+  pid='u'+Date.now();const p={id:pid,n:r.name||r.nick,g:r.g||'L'};if(r.nick&&r.name&&r.nick!==r.name)p.p=r.nick;if(r.b)p.b=r.b;if(r.o)p.o=r.o;
+  if(r.rel==='anak'){if(X.g==='L'){p.f=X.id;if(X.s&&P[X.s])p.m=X.s}else{p.m=X.id;if(X.s&&P[X.s])p.f=X.s}}
+  if(r.rel==='pasangan'){if(X.s&&P[X.s]){status(pn(X)+' sudah tercatat punya pasangan; tinjau dulu.');S.merge('requests',r.uid,{status:'hold',wit}).catch(()=>{});return}p.s=X.id;X.s=pid;const sl=p.g==='L'?'f':'m';Object.values(P).forEach(c=>{if((c.f===X.id||c.m===X.id)&&!c[sl])c[sl]=pid})}
+  if(r.rel==='ortu'){const sl=p.g==='L'?'f':'m',ot=p.g==='L'?'m':'f';if(X[sl]&&P[X[sl]]){status(pn(X)+' sudah tercatat punya '+(p.g==='L'?'bapak':'ibu')+'; tinjau dulu.');S.merge('requests',r.uid,{status:'hold',wit}).catch(()=>{});return}X[sl]=pid;const O=X[ot]&&P[X[ot]];if(O&&(!O.s||!P[O.s])){p.s=O.id;O.s=pid}}
+  P[pid]=p;commit(before)}
+ busy=busy.then(async()=>{try{await S.set('accounts',r.uid,{email:r.email,pid,read:{}});await S.set('members',r.email,{uid:r.uid,pid,wit,at:Date.now()});await S.merge('requests',r.uid,{status:'ok',wit,pid});status(pn(P[pid])+' resmi bergabung.')}catch(e){status(errMsg(e))}})}
+async function witnessReq(uid,yes){const r=REQS.find(x=>x.uid===uid||x.id===uid);if(!r)return;
+ if(yes){const wit=[...new Set([...(r.wit||[]),me])];if(wit.length>=2&&wit.some(w=>anchorClose(r).has(w)))await finalize(r,wit);else await S.merge('requests',r.id,{wit}).catch(er=>status(errMsg(er)))}
+ else await S.merge('requests',r.id,{no:[...new Set([...(r.no||[]),me])],status:'hold'}).catch(er=>status(errMsg(er)))}
+const RULE='Aturan: perlu 2 saksi yang sudah bergabung, minimal satu keluarga dekat orang tersebut. Pengurus boleh menjadi salah satu saksi. Kalau ada yang menyatakan ragu, pengajuan ditahan dan ditinjau pengurus.';
 function vbox(id){const s=vs(id),v=VER[id],p=P[id];if(s==='alm')return'';
- if(s==='ok')return`<div class="vbox"><b>✓ Sudah bergabung</b><p class="mini">${esc(pn(p))} sudah masuk ke aplikasi. (Selama uji coba, verifikasi 2 saksi belum diaktifkan.)</p></div>`;
+ if(s==='ok')return`<div class="vbox"><b>✓ Sudah bergabung</b><p class="mini">${esc(pn(p))} sudah masuk ke aplikasi. </p></div>`;
  if(s==='kid')return`<div class="vbox"><b>Dikelola orang tua</b><p class="mini">Anak di bawah umur. Datanya diisi dan dikelola orang tuanya; tidak ada akun sendiri.</p></div>`;
  if(s==='none')return`<div class="vbox"><b>Belum bergabung</b><p class="mini">Masih tercatat di silsilah, tapi belum punya akun.</p><div class="acts" style="margin-top:8px"><button class="btn pri" data-inv="${esc(id)}">Undang lewat WhatsApp</button></div></div>`;
  const names=v.wit.map(w=>esc(who(w))).join(', ')||'belum ada';
@@ -423,12 +470,16 @@ function vbox(id){const s=vs(id),v=VER[id],p=P[id];if(s==='alm')return'';
  ${can?`<div class="acts" style="margin-top:8px"><button class="btn pri" data-wy="${esc(id)}">Ya, ini benar ${esc(pn(p))}</button><button class="btn" data-wn="${esc(id)}">Bukan dia</button></div>`:`<p class="mini" style="margin-top:6px">${v.wit.includes(ego)?'Anda sudah menjadi saksi.':v.no.includes(ego)?'Anda menyatakan bukan dia.':'Hanya keluarga dekat '+esc(pn(p))+' atau pengurus trah yang bisa menjadi saksi.'}</p>`}
  <p class="mini" style="margin-top:6px">${RULE}</p></div>`}
 function witness(c,yes){const v=VER[c];if(typeof v!=='object')return;if(yes){if(!v.wit.includes(ego))v.wit.push(ego);if(v.wit.length>=2&&v.wit.some(x=>closeOf(c).has(x)))VER[c]='ok'}else if(!v.no.includes(ego))v.no.push(ego)}
-function verList(){const L=verifTodo();open(`<h3 style="margin:0 40px 4px 0;font-size:22px">Perlu konfirmasi Anda</h3><p class="rel">Anda diminta menjadi saksi karena termasuk keluarga dekat${ADMIN.includes(ego)?' atau pengurus trah':''}.</p>
- ${L.length?L.map(c=>`<div class="vbox"><b>${esc(who(c))}</b><p class="mini">${esc(relOf(c))}</p><div class="acts" style="margin-top:8px">${vs(c)==='hold'?`<button class="btn pri" data-wa="${esc(c)}">Setujui setelah ditinjau</button><button class="btn del" data-wr="${esc(c)}">Tolak</button>`:`<button class="btn pri" data-wy="${esc(c)}">Ya, ini benar ${esc(pn(P[c]))}</button><button class="btn" data-wn="${esc(c)}">Bukan dia</button>`}</div></div>`).join(''):'<p class="mini" style="padding:0">Tidak ada yang perlu dikonfirmasi.</p>'}
+function verList(){const L=verifTodo();open(`<h3 style="margin:0 40px 4px 0;font-size:22px">Perlu konfirmasi Anda</h3><p class="rel">Orang yang ingin bergabung ke pohon. Setujui hanya kalau Anda yakin orangnya benar.</p>
+ ${L.length?L.map(r=>`<div class="vbox"><b>${esc(r.nick||r.name||r.email)}</b><p class="mini">${esc(r.email)}</p><p style="margin:6px 0">${esc(relTxt(r))}</p><p class="mini">Saksi: ${(r.wit||[]).length}/2${(r.wit||[]).length?' ('+(r.wit||[]).map(w=>esc(who(w))).join(', ')+')':''}</p><div class="acts" style="margin-top:8px">${r.status==='hold'?`<button class="btn pri" data-ra="${esc(r.id)}">Setujui setelah ditinjau</button><button class="btn del" data-rr="${esc(r.id)}">Tolak</button>`:`<button class="btn pri" data-ry="${esc(r.id)}">Ya, saya kenal dan benar</button><button class="btn" data-rn="${esc(r.id)}">Bukan / ragu</button>`}</div></div>`).join(''):'<p class="mini" style="padding:0">Tidak ada yang perlu dikonfirmasi.</p>'}
  <p class="mini" style="padding:0">${RULE}</p>`)}
 function afterVer(id,fromList){drawStrip();drawTree();drawRad();fromList?verList():detail(id)}
 document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#verBtn')){verList();return}
+ const ry=t.closest('[data-ry]');if(ry){ry.disabled=true;witnessReq(ry.dataset.ry,true).then(()=>setTimeout(verList,300));return}
+ const rn=t.closest('[data-rn]');if(rn){witnessReq(rn.dataset.rn,false).then(()=>setTimeout(verList,300));return}
+ const ra=t.closest('[data-ra]');if(ra){const r=REQS.find(x=>x.id===ra.dataset.ra);if(r)finalize(r,[...new Set([...(r.wit||[]),me])]).then(()=>setTimeout(verList,300));return}
+ const rr=t.closest('[data-rr]');if(rr){S.merge('requests',rr.dataset.rr,{status:'rejected'}).then(()=>setTimeout(verList,300));return}
  const inList=!!t.closest('.pn')&&!!$('#shb h3')&&$('#shb h3').textContent.startsWith('Perlu konfirmasi');
  const y=t.closest('[data-wy]');if(y){witness(y.dataset.wy,true);afterVer(y.dataset.wy,inList);return}
  const n=t.closest('[data-wn]');if(n){witness(n.dataset.wn,false);afterVer(n.dataset.wn,inList);return}

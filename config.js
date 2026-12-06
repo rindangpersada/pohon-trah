@@ -8,8 +8,12 @@ window.FIREBASE_CONFIG = {
   appId: "1:501768248215:web:46a6b82b8c3c12060b02d2"
 };
 
-// Email Google yang boleh masuk (huruf kecil semua). Harus sama dengan daftar di firestore.rules.
-window.ALLOWED_EMAILS = [
+// Pengurus: langsung jadi anggota tanpa verifikasi (huruf kecil). Harus sama dengan daftar di firestore.rules.
+// Orang lain boleh masuk dan mengajukan diri; baru jadi anggota setelah 2 saksi menyetujui.
+window.ADMIN_EMAILS = [
   "rindangp@gmail.com",
   "almunakusuma.astuti@gmail.com"
 ];
+
+// Web client ID untuk tombol "Sign in with Google" resmi (kosongkan kalau belum ada).
+window.GOOGLE_CLIENT_ID = "";
