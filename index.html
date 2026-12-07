@@ -164,7 +164,7 @@ body.orgv .seg:has(#fNear){display:none}
 </style>
 <section id="v-tree">
   <div class="strip" id="strip"></div>
-  <div class="tool"><div class="seg" role="group" aria-label="Bentuk beranda"><button id="vRad" aria-pressed="true" aria-label="Gelembung" title="Gelembung" class="ico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="5"/><circle cx="17" cy="7" r="3"/><circle cx="16" cy="17" r="4"/></svg></button><button id="vTree" aria-pressed="false" aria-label="Pohon" title="Pohon" class="ico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="5" rx="1.5"/><rect x="2.5" y="16.5" width="6" height="5" rx="1.5"/><rect x="15.5" y="16.5" width="6" height="5" rx="1.5"/><path d="M12 7.5v4.5M5.5 16.5V12h13v4.5"/></svg></button></div><div class="seg" id="cmSeg" role="group" aria-label="Komunitas" hidden><button id="cmKel" aria-pressed="true">Keluarga</button><button id="cmOrg" aria-pressed="false">Organisasi</button></div><div class="seg treeonly" role="group" aria-label="Tampilan pohon"><button id="fNear" aria-pressed="true">Terdekat</button><button id="fAll" aria-pressed="false">Semua</button></div><button class="btn" id="pickBtn">Buat grup pilih sendiri</button><button class="btn" id="privBtn">Privasi saya</button><button class="btn" id="orgBtn" hidden>Atur organisasi</button></div>
+  <div class="tool"><div class="seg" role="group" aria-label="Bentuk beranda"><button id="vRad" aria-pressed="true" aria-label="Gelembung" title="Gelembung" class="ico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="5"/><circle cx="17" cy="7" r="3"/><circle cx="16" cy="17" r="4"/></svg></button><button id="vTree" aria-pressed="false" aria-label="Pohon" title="Pohon" class="ico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="5" rx="1.5"/><rect x="2.5" y="16.5" width="6" height="5" rx="1.5"/><rect x="15.5" y="16.5" width="6" height="5" rx="1.5"/><path d="M12 7.5v4.5M5.5 16.5V12h13v4.5"/></svg></button></div><div class="seg" id="cmSeg" role="group" aria-label="Komunitas" hidden><button id="cmKel" aria-pressed="true">Keluarga</button><button id="cmOrg" aria-pressed="false">Organisasi</button></div><div style="display:none"><button id="fNear" aria-pressed="true">Terdekat</button><button id="fAll" aria-pressed="false">Semua</button></div><button class="btn" id="pickBtn">Buat grup pilih sendiri</button><button class="btn" id="privBtn">Privasi saya</button><button class="btn ico" id="setBtn" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="btn" id="orgBtn" hidden>Atur organisasi</button></div>
   <div class="pick"><span id="pickN">Ketuk orang untuk dipilih</span><button class="btn pri" id="pickOk">Buat grup</button><button class="btn" id="pickNo">Batal</button></div>
   <div class="radwrap radonly"><nav class="crumb" id="crumb" aria-label="Posisi"></nav><div class="bacts" id="bacts"></div><div class="rad" id="rad"></div><p class="mini" id="bhint" style="text-align:center;padding-top:6px"></p></div>
   <div class="tw treeonly" id="tw"><div class="tree" id="tree"></div></div>
@@ -234,11 +234,11 @@ body.orgv .seg:has(#fNear){display:none}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796645991"></script>
-<script src="config.js?v=1796645991"></script>
-<script src="store-firebase.js?v=1796645991"></script>
-<script src="store-mock.js?v=1796645991"></script>
-<script src="kin.js?v=1796645991"></script>
+<script src="d3-hierarchy.min.js?v=1796648773"></script>
+<script src="config.js?v=1796648773"></script>
+<script src="store-firebase.js?v=1796648773"></script>
+<script src="store-mock.js?v=1796648773"></script>
+<script src="kin.js?v=1796648773"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -355,7 +355,7 @@ function closeSet(){return closeOf(ego)}
 function closeOf(me){const C=new Set();if(!P[me])return C;const base=[me];const E=P[me];if(E.s&&P[E.s]){C.add(E.s);if(!(E.f||E.m))base.push(E.s)}
  base.forEach(b=>{C.add(b);const U=ups(b);Object.keys(U.dist).forEach(k=>{C.add(k);if(U.dist[k]>=1&&U.dist[k]<=2)kidsOf(k,...(U.dist[k]===1?spsOf(k):[])).forEach(c=>{C.add(c.id);if(U.dist[k]===1)kidsOf(c.id).forEach(g=>C.add(g.id))})});subtree(b).forEach(x=>C.add(x))});
  Object.keys(P).forEach(k=>{const s=P[k].s;if(C.has(k)&&s)C.add(s)});return C}
-let focus=true,expanded=new Set(),CLOSE=new Set();
+let focus=(()=>{try{return localStorage.getItem('pt-focus')!=='all'}catch(e){return true}})(),expanded=new Set(),CLOSE=new Set();
 function unit(id,seen){const p=P[id];if(focus&&!expanded.has(id)&&![...subtree(id)].some(x=>CLOSE.has(x))){const n=subtree(id).size;subtree(id).forEach(x=>seen.add(x));return `<li><button class="more" data-exp="${esc(id)}">Keluarga ${esc(pn(p))} · ${n} orang</button></li>`}
  seen.add(id);const sp=p.s&&P[p.s]&&!seen.has(p.s)&&!(P[p.s].f||P[p.s].m)?P[p.s]:null;if(sp)seen.add(sp.id);
  const exs=exOf(id).filter(y=>!seen.has(y)&&inMar(y)).map(y=>P[y]),sxs=sp?exOf(sp.id).filter(y=>y!==id&&!seen.has(y)&&inMar(y)).map(y=>P[y]):[];exs.concat(sxs).forEach(y=>seen.add(y.id));
@@ -668,6 +668,13 @@ function openChat(key){const i=info(key);if(!i)return;curChat=key;
  <div class="msgs" id="msgs">${ms.map(([s,t])=>`<div class="msg${s===ego?' me':''}">${s===ego?'':`<span class="who">${esc(who(s))}</span>`}${esc(t)}</div>`).join('')||`<p class="mini" style="padding:0">${i.dm?'Belum ada pesan. Sapa '+esc(i.name)+' duluan.':i.room?'Room ini baru terbentuk saat pesan pertama dikirim.':'Belum ada pesan.'}</p>`}</div>
  ${wait}${ego!==me?`<p class="mini" style="padding:0">Anda sedang melihat sebagai ${esc(pn(P[ego]))}. Kembali ke diri sendiri untuk mengirim pesan.</p>`:''}${canSend?`<form class="send" id="sendF" data-k="${esc(key)}"><input id="sendI" placeholder="Tulis pesan…" autocomplete="off" aria-label="Tulis pesan"><button class="btn pri" type="submit">Kirim</button></form>`:(W?'':`<p class="mini" style="padding:0">Room ini hanya untuk pengumuman dari ${esc(pn(PX(i.sid)))}.</p>`)}</div>`);
  const m=$('#msgs');m.scrollTop=m.scrollHeight}
+function settings(){open(`<h3 style="margin:0 40px 4px 0">Pengaturan</h3><form class="fm" onsubmit="return false"><label>Pohon keluarga menampilkan</label>
+ <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="radio" name="sfoc" value="near" ${focus?'checked':''} style="width:22px;height:22px;flex:none;margin:0"> Keluarga terdekat saja (disarankan)</label>
+ <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="radio" name="sfoc" value="all" ${focus?'':'checked'} style="width:22px;height:22px;flex:none;margin:0"> Semua anggota trah</label>
+ <p class="hint">Keluarga yang jauh tetap bisa dibuka dengan mengetuk kotak bergaris di pohon.</p>
+ <div class="acts"><button class="btn" type="button" id="setPriv">Privasi saya</button><button class="btn pri" type="button" data-x>Selesai</button></div></form>`)}
+addEventListener('change',e=>{if(e.target.name==='sfoc'){const f=e.target.value==='near';try{localStorage.setItem('pt-focus',f?'near':'all')}catch(er){}setFocus(f)}});
+document.addEventListener('click',e=>{if(e.target.closest('#setBtn')){settings();return}if(e.target.closest('#setPriv')){privacy()}});
 function setFocus(f){focus=f;expanded.clear();$('#fNear').setAttribute('aria-pressed',f);$('#fAll').setAttribute('aria-pressed',!f);zoom=null;drawTree();requestAnimationFrame(center)}
 function startPick(){picking=new Set();document.body.classList.add('picking');$('#pickN').textContent='Ketuk orang di pohon untuk dipilih';setFocus(false);tab('tree')}
 function endPick(){picking=null;document.body.classList.remove('picking');drawTree();drawRad()}
@@ -765,7 +772,8 @@ document.addEventListener('click',e=>{const pk=e.target.closest('.nd,.rn,.bpn');
  const bk=e.target.closest('[data-bk]');if(bk){bubTo(+bk.dataset.bk);return}
  const bp=e.target.closest('.bpn');if(bp){const id=bp.dataset.id;id===ego||vs(id)!=='ok'?detail(id):openChat(pairKey(ego,id));return}
  const pf=e.target.closest('[data-prof]');if(pf){detail(pf.dataset.prof);return}
- const n=e.target.closest('.nd,.row,.rn');if(n&&n.dataset.id){detail(n.dataset.id);return}
+ const nd=e.target.closest('.nd');if(nd&&nd.dataset.id){const id=nd.dataset.id;P[id]&&id!==ego&&vs(id)==='ok'?openChat(pairKey(ego,id)):detail(id);return}
+ const n=e.target.closest('.row,.rn');if(n&&n.dataset.id){detail(n.dataset.id);return}
  if(e.target.closest('.rmore')){setView(false);setFocus(false);return}
  const ct=e.target.closest('[data-chat]');if(ct){openChat(ct.dataset.chat);return}
  const ex=e.target.closest('[data-exp]');if(ex){subtree(ex.dataset.exp).forEach(x=>expanded.add(x));drawTree();return}

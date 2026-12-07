@@ -38,4 +38,11 @@ with sync_playwright() as p:
     print('A live chat now:',A.inner_text('#msgs').replace('\n',' / '))
     Bp.keyboard.press('Escape');Bp.wait_for_timeout(300);print('B strip after read:',[x.inner_text().replace('\n',' ') for x in Bp.locator('#strip .ch').all()])
     Bp.screenshot(path='/tmp/r1.png')
+    # Ketuk kartu di Pohon langsung membuka chat; kartu sendiri membuka detail
+    A.keyboard.press('Escape');A.wait_for_timeout(200);A.click('#vTree');A.wait_for_timeout(300)
+    A.click('#tree .nd[data-id="%s"]'%sid);A.wait_for_timeout(300);print('pohon->chat:',A.locator('#msgs').count()==1)
+    A.keyboard.press('Escape');A.wait_for_timeout(200);A.click('#tree .nd[data-id="%s"]'%aid);A.wait_for_timeout(300);print('pohon diri sendiri->detail:',A.locator('#msgs').count()==0 and A.is_visible('#shb'))
+    A.keyboard.press('Escape');A.wait_for_timeout(200);print('tuas Terdekat tersembunyi:',not A.is_visible('#fNear'))
+    A.click('#setBtn');A.wait_for_timeout(200);A.check('input[name=sfoc][value=all]');A.wait_for_timeout(300);print('pengaturan Semua tersimpan:',A.evaluate("localStorage.getItem('pt-focus')"))
+    A.keyboard.press('Escape');A.reload();A.wait_for_timeout(1200);A.click('#setBtn');A.wait_for_timeout(200);print('setelah muat ulang pilihan Semua tetap:',A.is_checked('input[name=sfoc][value=all]'))
     print('errors',errs);br.close()

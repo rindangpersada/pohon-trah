@@ -59,6 +59,8 @@ Perlindungan data yang sudah ada di aplikasi:
 - Pasangan yang punya orang tua di pohon lain tampil sebagai **kartu penghubung bergaris putus-putus**; keluarga sendiri digambar paling kiri; antar-keluarga (besan) tidak diberi garis.
 - Organisasi: kepala unit di atas, staf di bawahnya; satu label jabatan; label hubungan (Atasan langsung, Rekan satu tim, dst.) relatif ke penonton. "Periksa sudut pandang" ada di dalam **Atur struktur**, bukan di bagan. Tombol **+ Anggota** mengikuti konteks (keluarga vs organisasi). Tombol Atur struktur hanya di konteks organisasi.
 - Tuas Gelembung/Pohon berupa **ikon** (bukan teks). Tuas **Keluarga | Organisasi** tampil di kedua tampilan: di Gelembung ia melompat ke gelembung keluarga/tim saya; di Pohon ia mengganti bagan.
+- Pilihan Terdekat/Semua tidak ada di beranda; default **Terdekat**, diubah lewat tombol **Pengaturan** (ikon roda gigi), tersimpan di perangkat (`localStorage pt-focus`).
+- Ketuk kartu orang di **Pohon** sama seperti di Gelembung: langsung chat pribadi kalau orangnya sudah bergabung; kartu sendiri atau orang yang belum bergabung membuka detail. Detail tetap bisa dibuka dari tombol profil di dalam chat dan dari tab Daftar.
 
 ## Pekerjaan berikutnya (belum dikerjakan)
 
