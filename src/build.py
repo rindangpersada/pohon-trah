@@ -375,6 +375,21 @@ rep("function setEgo(id){ego=id;","function setEgo(id){if(me&&P[me])id=me;ego=id
 rep("${id!==ego?`<button class=\"btn\" data-be=\"${esc(id)}\">Lihat sebagai ${esc(pn(p))}</button>`:''}","")
 rep("<li><b>Lihat sebagai</b> di bagian atas mengganti sudut pandang, untuk melihat sebutan dari mata orang lain. Pesan tetap hanya bisa dikirim sebagai diri sendiri.</li>\n","")
 rep('<button class="btn" data-ovw="${esc(id)}">Lihat struktur dari sudut ${esc(pn(p))}</button>','')
+# ===== Mode edit (ganti tombol Atur struktur): tombol Edit, tahan lama, goyang =====
+EDITMOD=open(os.path.join(SRC,'edit_mod.js')).read()
+rep("render(false);setTimeout(connect,0);",EDITMOD+"\nrender(false);setTimeout(connect,0);")
+rep('<div class="radwrap radonly">','<div class="edbar"><p id="edHint"></p><button class="btn" id="editBtn" hidden aria-pressed="false"></button></div>\n  <div class="radwrap radonly">')
+rep("\n if(!radRO){radRO=","\n if(typeof edUI==='function')edUI();\n if(!radRO){radRO=")
+rep("\n.more{bord","""\n.edbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:8px max(5vw,16px) 0}.edbar p{margin:0;flex:1;font-size:13px;color:var(--mut)}
+#editBtn{display:inline-flex;gap:6px;align-items:center;min-height:40px;padding:6px 14px}body.editing #editBtn{background:var(--acc);border-color:var(--acc);color:#1b1206;font-weight:800}
+.nd,.bpn,.bu,.ou-n{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@keyframes wig{from{rotate:-1.6deg}to{rotate:1.6deg}}
+body.editing .nd,body.editing .bpn,body.editing .ou-n{animation:wig .2s ease-in-out infinite alternate}
+body.editing li:nth-child(2n)>.nd,body.editing .bpn:nth-child(2n),body.editing .cp>.nd:nth-child(2n){animation-delay:-.1s}
+body.editing .ou-n{cursor:pointer;text-decoration:underline dotted}
+@media (prefers-reduced-motion:reduce){body.editing .nd,body.editing .bpn,body.editing .ou-n{animation:none;outline:2px dashed var(--acc);outline-offset:3px}}
+.more{bord""")
+rep("render(true);if(!id&&!wasClaim)setTimeout(()=>detail(p.id),50)}","render(true);if(!id&&!wasClaim&&!(typeof EDIT!=='undefined'&&EDIT))setTimeout(()=>detail(p.id),50)}")
 import time as _t
 a=a.replace('__V__',str(int(_t.time())))
 open(os.path.join(ROOT,'index.html'),'w').write(a)

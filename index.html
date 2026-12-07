@@ -153,6 +153,14 @@ body.orgv .seg:has(#fNear){display:none}
 .crumb{flex-wrap:nowrap;gap:12px;min-height:52px}.crumb .bback{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:inherit;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:0}
 .crumb .btit{min-width:0}.crumb .btit b{display:block;padding:0;font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crumb .btit small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [hidden]{display:none!important}
+.edbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:8px max(5vw,16px) 0}.edbar p{margin:0;flex:1;font-size:13px;color:var(--mut)}
+#editBtn{display:inline-flex;gap:6px;align-items:center;min-height:40px;padding:6px 14px}body.editing #editBtn{background:var(--acc);border-color:var(--acc);color:#1b1206;font-weight:800}
+.nd,.bpn,.bu,.ou-n{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@keyframes wig{from{rotate:-1.6deg}to{rotate:1.6deg}}
+body.editing .nd,body.editing .bpn,body.editing .ou-n{animation:wig .2s ease-in-out infinite alternate}
+body.editing li:nth-child(2n)>.nd,body.editing .bpn:nth-child(2n),body.editing .cp>.nd:nth-child(2n){animation-delay:-.1s}
+body.editing .ou-n{cursor:pointer;text-decoration:underline dotted}
+@media (prefers-reduced-motion:reduce){body.editing .nd,body.editing .bpn,body.editing .ou-n{animation:none;outline:2px dashed var(--acc);outline-offset:3px}}
 .more{border:2px dashed var(--line);background:var(--card);border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer;min-height:44px;max-width:130px;font-size:13px;line-height:1.25}
 .cht{display:flex;flex-direction:column;height:min(78vh,700px)}
 .mem{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
@@ -169,6 +177,7 @@ body.orgv .seg:has(#fNear){display:none}
   <div class="strip" id="strip"></div>
   <div class="tool"><div class="seg" role="group" aria-label="Bentuk beranda"><button id="vRad" aria-pressed="true" aria-label="Gelembung" title="Gelembung" class="ico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="5"/><circle cx="17" cy="7" r="3"/><circle cx="16" cy="17" r="4"/></svg></button><button id="vTree" aria-pressed="false" aria-label="Pohon" title="Pohon" class="ico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="5" rx="1.5"/><rect x="2.5" y="16.5" width="6" height="5" rx="1.5"/><rect x="15.5" y="16.5" width="6" height="5" rx="1.5"/><path d="M12 7.5v4.5M5.5 16.5V12h13v4.5"/></svg></button></div><div class="seg" id="cmSeg" role="group" aria-label="Komunitas" hidden><button id="cmKel" aria-pressed="true">Keluarga</button><button id="cmOrg" aria-pressed="false">Organisasi</button></div><div style="display:none"><button id="fNear" aria-pressed="true">Terdekat</button><button id="fAll" aria-pressed="false">Semua</button></div><button class="btn" id="pickBtn">Buat grup pilih sendiri</button><button class="btn ico" id="setBtn" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="btn" id="orgBtn" hidden>Atur organisasi</button></div>
   <div class="pick"><span id="pickN">Ketuk orang untuk dipilih</span><button class="btn pri" id="pickOk">Buat grup</button><button class="btn" id="pickNo">Batal</button></div>
+  <div class="edbar"><p id="edHint"></p><button class="btn" id="editBtn" hidden aria-pressed="false"></button></div>
   <div class="radwrap radonly"><nav class="crumb" id="crumb" aria-label="Posisi"></nav><div class="bacts" id="bacts"></div><div class="rad" id="rad"></div><p class="mini" id="bhint" style="text-align:center;padding-top:6px"></p></div>
   <div class="tw treeonly" id="tw"><div class="tree" id="tree"></div></div>
   <div class="zm treeonly" style="position:relative;left:0;bottom:0;margin:10px max(5vw,16px)">
@@ -236,11 +245,11 @@ body.orgv .seg:has(#fNear){display:none}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796650481"></script>
-<script src="config.js?v=1796650481"></script>
-<script src="store-firebase.js?v=1796650481"></script>
-<script src="store-mock.js?v=1796650481"></script>
-<script src="kin.js?v=1796650481"></script>
+<script src="d3-hierarchy.min.js?v=1796651615"></script>
+<script src="config.js?v=1796651615"></script>
+<script src="store-firebase.js?v=1796651615"></script>
+<script src="store-mock.js?v=1796651615"></script>
+<script src="kin.js?v=1796651615"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -447,7 +456,7 @@ function submit(e){e.preventDefault();const before=snap(),id=editing,n=$('#fn').
  if(sp){if(P[sp].s&&P[P[sp].s])delete P[P[sp].s].s;p.s=sp;P[sp].s=p.id;const sl=g==='L'?'f':'m';if(autoK)Object.values(P).forEach(c=>{if((c.f===sp||c.m===sp)&&!c[sl])c[sl]=p.id})}else delete p.s;
  {const oldEx=exOf(p.id),nx=[...new Set([...keepEx,...(fx?[fx]:[])])].filter(x=>P[x]&&x!==p.s&&x!==p.id);oldEx.filter(x=>!nx.includes(x)).forEach(x=>{const X=P[x];X.ex=(X.ex||[]).filter(y=>y!==p.id);if(!X.ex.length)delete X.ex});nx.forEach(x=>{const X=P[x];X.ex=X.ex||[];if(!X.ex.includes(p.id))X.ex.push(p.id)});if(nx.length)p.ex=nx;else delete p.ex}
  if(ch){const C=P[ch],sl=g==='L'?'f':'m',ot=g==='L'?'m':'f';C[sl]=p.id;const O=C[ot]&&P[C[ot]];if(O&&!p.s&&(!O.s||!P[O.s])){p.s=O.id;O.s=p.id}else if(O&&O.s!==p.id&&!exOf(p.id).includes(O.id)){p.ex=[...(p.ex||[]),O.id];O.ex=[...(O.ex||[]),p.id]}}
- P[p.id]=p;if(!P[ego])ego=p.id;commit(before);close();const wasClaim=claimAfterAdd;if(claimAfterAdd){claimAfterAdd=false;busy.then(()=>claim(p.id))}zoom=null;render(true);if(!id&&!wasClaim)setTimeout(()=>detail(p.id),50)}
+ P[p.id]=p;if(!P[ego])ego=p.id;commit(before);close();const wasClaim=claimAfterAdd;if(claimAfterAdd){claimAfterAdd=false;busy.then(()=>claim(p.id))}zoom=null;render(true);if(!id&&!wasClaim&&!(typeof EDIT!=='undefined'&&EDIT))setTimeout(()=>detail(p.id),50)}
 function del(id){if(kidsOf(id).length)return;const before=snap();Object.values(P).forEach(p=>{if(p.s===id)delete p.s;if(p.ex){p.ex=p.ex.filter(x=>x!==id);if(!p.ex.length)delete p.ex}});delete P[id];if(ego===id)ego=Object.keys(P)[0];commit(before);save();close();render(false)}
 function tab(which){const t=which==='tree';$('#tb-tree').setAttribute('aria-selected',t);$('#tb-list').setAttribute('aria-selected',!t);$('#v-tree').hidden=!t;$('#v-list').hidden=t;if(t)requestAnimationFrame(center)}
 
@@ -461,7 +470,7 @@ const uChain=u=>{const c=[];while(u){c.unshift(u);u=UPAR[u]}return c};
 const ouAll=u=>{const U=ORG[u];return[U.head,...U.staff,...U.kids.flatMap(ouAll)].filter(Boolean)};
 const roleOf=id=>{const u=HOME[id];if(!u)return'';return ORG[u].head===id?ORG[u].role:'Staf '+ORG[u].name};
 const ODOC={};
-let ORGL=[],orgView=false,OEGO=null;
+let ORGL=[],orgView=false,OEGO=null,omFrom=false;
 const oe=()=>OEGO&&PX(OEGO)&&HOME[OEGO]?OEGO:ego;
 function rebuildOrg(){for(const o of[ORG,OP,HOME,UPAR,ODOC])for(const k in o)delete o[k];
  const U=ORGL.filter(d=>d.k==='unit'),M=ORGL.filter(d=>d.k==='person');
@@ -474,13 +483,13 @@ function rebuildOrg(){for(const o of[ORG,OP,HOME,UPAR,ODOC])for(const k in o)del
  orgUI()}
 function isAdm(){return!!(user&&isAdminEmail(user.email))}
 function inOrgCtx(){const rad=document.body.classList.contains('vrad'),bl=bpath&&bpath.length?bpath[bpath.length-1]:'';return!!ORG.root&&(rad?String(bl).startsWith('ou:'):orgView)}
-function orgUI(){const b=$('#orgBtn'),sg=$('#cmSeg');if(b){b.hidden=!isAdm()||(!!ORG.root&&!inOrgCtx());b.textContent=ORG.root?'Atur struktur':'+ Buat organisasi'}if(sg)sg.hidden=!ORG.root;if(!ORG.root)orgView=false;if(sg){const o=document.body.classList.contains('vrad')?inOrgCtx():orgView;$('#cmKel').setAttribute('aria-pressed',!o);$('#cmOrg').setAttribute('aria-pressed',o)}
- document.body.classList.toggle('orgv',orgView)}
+function orgUI(){const b=$('#orgBtn'),sg=$('#cmSeg');if(b){b.hidden=!isAdm()||!!ORG.root;b.textContent=ORG.root?'Atur struktur':'+ Buat organisasi'}if(sg)sg.hidden=!ORG.root;if(!ORG.root)orgView=false;if(sg){const o=document.body.classList.contains('vrad')?inOrgCtx():orgView;$('#cmKel').setAttribute('aria-pressed',!o);$('#cmOrg').setAttribute('aria-pressed',o)}
+ document.body.classList.toggle('orgv',orgView);if(typeof edUI==='function')edUI()}
 function onode(id){const p=PX(id);if(!p)return'';const isMe=id===oe(),inS=!!HOME[oe()],lab=isMe?(id===ego?'Saya':'Sudut pandang'):inS?orgRel(id).short:'';
  return `<button class="nd ${p.g}${isMe?' me':''}" data-id="${esc(id)}"><span class="av">${esc(ini(p.n))}</span><b>${esc(pn(p))}</b><small>${esc(roleOf(id))}</small>${lab?`<em class="tag t-org">${esc(lab)}</em>`:''}</button>`}
 function orgLi(u){const U=ORG[u];const st=U.staff.length?`<ul>${U.staff.map(x=>`<li>${onode(x)}</li>`).join('')}</ul>`:'';
  const inner=U.head?`<ul><li>${onode(U.head)}${st}</li></ul>`:st?st:'<p class="mini" style="padding:4px 8px">Belum ada orang</p>';
- return `<li><div class="ou-box"><div class="ou-n">${esc(U.name)}</div>${inner}</div>${U.kids.length?`<ul>${U.kids.map(orgLi).join('')}</ul>`:''}</li>`}
+ return `<li><div class="ou-box"><div class="ou-n" data-u="${esc(u)}">${esc(U.name)}</div>${inner}</div>${U.kids.length?`<ul>${U.kids.map(orgLi).join('')}</ul>`:''}</li>`}
 function oegSel(){const opts=Object.keys(HOME).filter(x=>PX(x)).sort((a,b)=>pn(PX(a)).localeCompare(pn(PX(b))));
  return `<select id="oeg">${HOME[ego]?'':'<option value="">— Saya (belum masuk struktur) —</option>'}${opts.map(x=>`<option value="${esc(x)}"${x===oe()?' selected':''}>${esc(pn(PX(x)))} · ${esc(roleOf(x))}</option>`).join('')}</select>`}
 function drawOrgTree(){const o=oe();
@@ -491,7 +500,7 @@ addEventListener('change',e=>{if(e.target.id==='oeg'){OEGO=e.target.value||null;
 function setOrgView(v){orgView=v&&!!ORG.root;zoom=null;if(document.body.classList.contains('vrad')){const p=pathToEgo(orgView?1:0);bpath=p.length?p:(orgView?['ou:root']:null);drawRad()}orgUI();drawTree();requestAnimationFrame(center)}
 // ---- Pengelolaan struktur (pengurus) ----
 function oDescUnits(u){const s=new Set([u]);let ch=true;while(ch){ch=false;Object.keys(ORG).forEach(x=>{if(!s.has(x)&&s.has(ORG[x].parent)){s.add(x);ch=true}})}return s}
-function orgMgr(){if(!ORG.root){open(`<h3 style="margin:0 40px 4px 0">Buat struktur organisasi</h3><p class="rel">Uji coba: pakai nama samaran dulu. Hanya pengurus yang bisa melihat bagian ini.</p>
+function orgMgr(){omFrom=true;if(!ORG.root){open(`<h3 style="margin:0 40px 4px 0">Buat struktur organisasi</h3><p class="rel">Uji coba: pakai nama samaran dulu. Hanya pengurus yang bisa melihat bagian ini.</p>
  <form class="fm" id="ofRoot"><label for="on">Nama organisasi</label><input id="on" placeholder="Misal: Kantor Cabang Contoh" autocomplete="off"><label for="or">Jabatan pimpinannya</label><input id="or" placeholder="Misal: Pemimpin Cabang" autocomplete="off"><p class="err" id="oer"></p><div class="acts"><button class="btn pri" type="submit">Buat</button><button class="btn" type="button" data-x>Batal</button></div></form>`);return}
  const row=(u,d)=>{const U=ORG[u],ppl=[U.head,...U.staff].filter(Boolean);
   return `<div class="om-u" style="margin-left:${d*14}px"><div class="om-h"><b>${esc(U.name)}</b><small>${esc(U.role)}</small></div>
@@ -518,13 +527,13 @@ addEventListener('change',e=>{if(e.target.id==='owho')$('#oNew').hidden=e.target
 async function oSave(id,doc){ORGL=ORGL.filter(x=>x.id!==id).concat([{...doc,id}]);render(false);try{await S.set('org',id,doc)}catch(er){status(errMsg(er))}}
 async function oDel(id){ORGL=ORGL.filter(x=>x.id!==id);render(false);try{await S.del('org',id)}catch(er){status(errMsg(er))}}
 document.addEventListener('submit',async e=>{const f=e.target;if(!['ofRoot','ofUnit','ofPer'].includes(f.id))return;e.preventDefault();const er=$('#oer');
- if(f.id==='ofRoot'){const n=$('#on').value.trim();if(!n){er.textContent='Isi nama organisasi.';return}await oSave('root',{k:'unit',name:n,role:$('#or').value.trim()||'Pimpinan'});orgMgr();return}
- if(f.id==='ofUnit'){const n=$('#on').value.trim();if(!n){er.textContent='Isi nama unit.';return}const id=f.dataset.id||('un'+Date.now());const doc={k:'unit',name:n,role:$('#or').value.trim()||('Kepala '+n)};if(id!=='root')doc.parent=$('#opa').value||'root';await oSave(id,doc);orgMgr();return}
+ if(f.id==='ofRoot'){const n=$('#on').value.trim();if(!n){er.textContent='Isi nama organisasi.';return}await oSave('root',{k:'unit',name:n,role:$('#or').value.trim()||'Pimpinan'});close();return}
+ if(f.id==='ofUnit'){const n=$('#on').value.trim();if(!n){er.textContent='Isi nama unit.';return}const id=f.dataset.id||('un'+Date.now());const doc={k:'unit',name:n,role:$('#or').value.trim()||('Kepala '+n)};if(id!=='root')doc.parent=$('#opa').value||'root';await oSave(id,doc);omFrom?orgMgr():close();return}
  if(f.id==='ofPer'){const id0=f.dataset.id,old=id0?ORGL.find(x=>x.id===id0):null,who=$('#owho')?$('#owho').value:'new',u=$('#ou').value,lead=$('#olead').checked;
   let id,doc;const isMe=$('#oisme')&&$('#oisme').checked;if((who==='me'&&!id0)||isMe){id='L_'+me;doc={k:'person',link:me,u,lead};if(isMe&&id0)await oDel(id0)}else if(old&&old.link){id=id0;doc={...old,u,lead};delete doc.id}
   else{const k=$('#ok').value.trim(),n=$('#ofn').value.trim();if(!k&&!n){er.textContent='Isi nama panggilan atau nama lengkap.';return}id=id0||('o_'+Date.now());doc={k:'person',n:n||k,g:$('#og').value,u,lead};if(k&&k!==(n||k))doc.p=k;else if(k)doc.p=k}
   if(lead){const cur=ORGL.find(x=>x.k==='person'&&x.u===u&&x.lead&&x.id!==id);if(cur){const c2={...cur};delete c2.id;c2.lead=false;await oSave(cur.id,c2)}}
-  await oSave(id,doc);orgMgr();return}});
+  await oSave(id,doc);omFrom?orgMgr():close();return}});
 document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#orgBtn')){orgMgr();return}
  if(t.closest('#cmKel')){setOrgView(false);return}if(t.closest('#cmOrg')){setOrgView(true);return}
@@ -532,8 +541,8 @@ document.addEventListener('click',e=>{const t=e.target;
  const sb=t.closest('[data-osub]');if(sb){unitForm(null,sb.dataset.osub);return}
  const ue=t.closest('[data-oued]');if(ue){unitForm(ue.dataset.oued);return}
  const pe=t.closest('[data-oper]');if(pe&&pe.dataset.oper){personForm(pe.dataset.oper);return}
- const du=t.closest('[data-odelu]');if(du){const u=du.dataset.odelu,U=ORG[u];if(U.kids.length||U.head||U.staff.length){$('#oer').textContent='Kosongkan dulu: pindahkan orang dan sub-unitnya ke unit lain.';return}oDel(u).then(orgMgr);return}
- const dp=t.closest('[data-odelp]');if(dp){oDel(dp.dataset.odelp).then(orgMgr);return}
+ const du=t.closest('[data-odelu]');if(du){const u=du.dataset.odelu,U=ORG[u];if(U.kids.length||U.head||U.staff.length){$('#oer').textContent='Kosongkan dulu: pindahkan orang dan sub-unitnya ke unit lain.';return}oDel(u).then(()=>omFrom?orgMgr():close());return}
+ const dp=t.closest('[data-odelp]');if(dp){oDel(dp.dataset.odelp).then(()=>omFrom?orgMgr():close());return}
  if(t.closest('[data-ovback]')){OEGO=null;drawTree();drawRad();return}
  const ov=t.closest('[data-ovw]');if(ov){OEGO=ov.dataset.ovw;close();if(!orgView)setOrgView(true);else{drawOrgTree()}drawRad();return}
  const oed=t.closest('[data-oedp]');if(oed){personForm(oed.dataset.oedp);return}});
@@ -742,6 +751,7 @@ function drawRad(){if(typeof orgUI==='function')orgUI();const box=$('#rad');if(!
  $('#bacts').innerHTML=acts;
  $('#bhint').textContent=lvl===0?'Ketuk gelembung untuk masuk':items.some(i=>i.t==='u')?'Ketuk gelembung keluarga untuk masuk lebih dalam, ketuk orang untuk langsung chat pribadi':'Ketuk orang untuk langsung chat pribadi';
  if(lvl)$('#bhint').textContent+='. Ketuk area kosong untuk keluar satu tingkat.';
+ if(typeof edUI==='function')edUI();
  if(!radRO){radRO=new ResizeObserver(()=>drawRad());radRO.observe(box)}}
 function brIdx(x){const b=branchOf(x);if(!b)return -1;const brs=[...new Set(Object.keys(P).map(y=>branchOf(y)).filter(Boolean))].sort((m,n)=>byAge(P[m],P[n]));return brs.indexOf(b)}
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
@@ -763,6 +773,59 @@ function orgDetail(id){const p=OP[id],R2=orgRel(id),u=HOME[id];
 function setView(rad){document.body.classList.toggle('vrad',rad);$('#vRad').setAttribute('aria-pressed',rad);$('#vTree').setAttribute('aria-pressed',!rad);try{localStorage.setItem(KEY+'-view',rad?'rad':'tree')}catch(e){}if(rad)drawRad();else{zoom=null;drawTree();requestAnimationFrame(center)}}
 $('#vRad').onclick=()=>setView(true);$('#vTree').onclick=()=>setView(false);
 {let v='rad';try{v=localStorage.getItem(KEY+'-view')||'rad'}catch(e){}document.body.classList.toggle('vrad',v==='rad');$('#vRad').setAttribute('aria-pressed',v==='rad');$('#vTree').setAttribute('aria-pressed',v!=='rad')}
+// ===== Mode edit: tombol Edit di kanan atas bagan, tahan lama untuk masuk, kartu/gelembung bergoyang =====
+let EDIT=false,lpT=null,lpX=0,lpY=0,lpFired=false;
+const IC_PEN='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
+const IC_OK='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function canEditCtx(){return inOrgCtx()?isAdm():(!!canWrite&&!!(me&&P[me]))}
+function setEdit(on){EDIT=!!on&&canEditCtx();document.body.classList.toggle('editing',EDIT);drawRad();if(!document.body.classList.contains('vrad'))drawTree();edUI()}
+function edUI(){const b=$('#editBtn'),h=$('#edHint');if(!b)return;const ok=canEditCtx();if(!ok&&EDIT){EDIT=false;document.body.classList.remove('editing')}
+ b.hidden=!ok;b.setAttribute('aria-pressed',EDIT);b.innerHTML=EDIT?IC_OK+'<span>Selesai</span>':IC_PEN+'<span>Edit</span>';
+ if(h)h.textContent=EDIT?(inOrgCtx()?'Ketuk orang atau nama unit untuk mengubah.':'Ketuk orang untuk mengubah atau menambah keluarganya.'):'';
+ const ba=$('#bacts');if(!ba)return;ba.querySelectorAll('.edx').forEach(x=>x.remove());
+ if(!EDIT||!document.body.classList.contains('vrad'))return;
+ const cur=bpath&&bpath.length?bpath[bpath.length-1]:null;let h2='';
+ if(cur&&cur.startsWith('ou:')){const u=cur.slice(3);h2=`<button class="btn edx" data-eou="add:${esc(u)}">+ Orang di unit ini</button><button class="btn edx" data-eou="sub:${esc(u)}">+ Sub-unit</button><button class="btn edx" data-eou="ed:${esc(u)}">Ubah unit ini</button>`}
+ else if(cur){const x=cur.slice(2);h2=`<button class="btn edx" data-eadd="anak:${esc(x)}">+ Anak ${esc(coupleN(x))}</button>`}
+ else if(isAdm()&&!ORG.root)h2=`<button class="btn edx" data-omgr>+ Buat organisasi</button>`;
+ ba.insertAdjacentHTML('afterbegin',h2)}
+function selSet(id,v){const s=$(id);if(s&&[...s.options].some(o=>o.value===v)){s.value=v;return true}return false}
+function edAdd(kind,id){close();form();const P0=P[id];
+ if(kind==='anak'){selSet('#fp',id);if(typeof fillP2==='function')fillP2(false)}
+ else if(kind==='sp'){$('#fg').value=P0.g==='L'?'P':'L';if(!(P0.s&&P[P0.s])&&selSet('#fs',id)){}else selSet('#fx',id)}
+ else if(kind==='ortu'){selSet('#fc',id)}
+ const k=$('#fk');if(k)k.focus()}
+function edPerson(id){
+ if(isOrgP(id)||(inOrgCtx()&&HOME[id]&&ODOC[id])){omFrom=false;const p=PX(id);
+  open(`<h3 style="margin:0 40px 4px 0">${esc(pn(p))}</h3><p class="rel">${esc(roleOf(id))}</p><div class="chacts"><button class="btn pri" data-oper="${esc(ODOC[id])}">Ubah data / pindah unit</button><button class="btn del" data-odelp="${esc(ODOC[id])}">Keluarkan dari organisasi</button></div>`);return}
+ const p=P[id];if(!p)return;const t=id===ego?'Saya':term(ego,id).call,kids=kidsOf(id).length,par=p.f&&P[p.f]&&p.m&&P[p.m];
+ open(`<h3 style="margin:0 40px 4px 0">${esc(pn(p))}</h3><p class="rel">${esc(t)}</p><div class="chacts">
+ <button class="btn pri" data-ed="${esc(id)}">Ubah data</button>
+ <button class="btn" data-eadd="anak:${esc(id)}">+ Tambah anak</button>
+ <button class="btn" data-eadd="sp:${esc(id)}">+ Tambah ${p.g==='L'?'istri':'suami'}</button>
+ ${par?'':`<button class="btn" data-eadd="ortu:${esc(id)}">+ Tambah orang tua</button>`}
+ ${kids||id===ego?'':`<button class="btn del" data-del="${esc(id)}">Hapus</button>`}</div>
+ ${kids?'<p class="hint">Orang yang punya anak tidak bisa dihapus.</p>':''}`)}
+// tahan lama = masuk mode edit
+const LPSEL='.nd,.bpn,.bu,.ou-n';
+document.addEventListener('pointerdown',e=>{const el=e.target.closest(LPSEL);if(!el||EDIT||picking)return;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);
+ lpT=setTimeout(()=>{if(!canEditCtx())return;lpFired=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(er){}setEdit(true)},550)});
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(lpT);if(lpFired)setTimeout(()=>lpFired=false,80)}));
+document.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-lpX,e.clientY-lpY)>10)clearTimeout(lpT)});
+document.addEventListener('contextmenu',e=>{if(e.target.closest(LPSEL))e.preventDefault()});
+// ketukan saat mode edit
+document.addEventListener('click',e=>{if(lpFired){lpFired=false;e.preventDefault();e.stopImmediatePropagation();return}
+ const t=e.target;
+ if(t.closest('#editBtn')){e.stopImmediatePropagation();setEdit(!EDIT);return}
+ const ea=t.closest('[data-eadd]');if(ea){e.stopImmediatePropagation();const[k,id]=ea.dataset.eadd.split(':');edAdd(k,id);return}
+ const eo=t.closest('[data-eou]');if(eo){e.stopImmediatePropagation();omFrom=false;const[k,u]=eo.dataset.eou.split(':');k==='add'?personForm(null,u):k==='sub'?unitForm(null,u):unitForm(u);return}
+ if(t.closest('[data-omgr]')){e.stopImmediatePropagation();orgMgr();return}
+ if(!EDIT||picking)return;
+ const n=t.closest('.nd,.bpn');if(n&&n.dataset.id){e.preventDefault();e.stopImmediatePropagation();edPerson(n.dataset.id);return}
+ const un=t.closest('.ou-n[data-u]');if(un){e.preventDefault();e.stopImmediatePropagation();omFrom=false;const u=un.dataset.u;
+  open(`<h3 style="margin:0 40px 4px 0">${esc(ORG[u].name)}</h3><p class="rel">${esc(ORG[u].role)}</p><div class="chacts"><button class="btn pri" data-eou="add:${esc(u)}">+ Orang di unit ini</button><button class="btn" data-eou="sub:${esc(u)}">+ Sub-unit</button><button class="btn" data-eou="ed:${esc(u)}">Ubah unit ini</button></div>`)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&EDIT&&$('#sh').hidden)setEdit(false)});
+
 render(false);setTimeout(connect,0);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('#ego').addEventListener('change',e=>setEgo(e.target.value));

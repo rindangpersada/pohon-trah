@@ -1,5 +1,5 @@
 const ODOC={};
-let ORGL=[],orgView=false,OEGO=null;
+let ORGL=[],orgView=false,OEGO=null,omFrom=false;
 const oe=()=>OEGO&&PX(OEGO)&&HOME[OEGO]?OEGO:ego;
 function rebuildOrg(){for(const o of[ORG,OP,HOME,UPAR,ODOC])for(const k in o)delete o[k];
  const U=ORGL.filter(d=>d.k==='unit'),M=ORGL.filter(d=>d.k==='person');
@@ -12,13 +12,13 @@ function rebuildOrg(){for(const o of[ORG,OP,HOME,UPAR,ODOC])for(const k in o)del
  orgUI()}
 function isAdm(){return!!(user&&isAdminEmail(user.email))}
 function inOrgCtx(){const rad=document.body.classList.contains('vrad'),bl=bpath&&bpath.length?bpath[bpath.length-1]:'';return!!ORG.root&&(rad?String(bl).startsWith('ou:'):orgView)}
-function orgUI(){const b=$('#orgBtn'),sg=$('#cmSeg');if(b){b.hidden=!isAdm()||(!!ORG.root&&!inOrgCtx());b.textContent=ORG.root?'Atur struktur':'+ Buat organisasi'}if(sg)sg.hidden=!ORG.root;if(!ORG.root)orgView=false;if(sg){const o=document.body.classList.contains('vrad')?inOrgCtx():orgView;$('#cmKel').setAttribute('aria-pressed',!o);$('#cmOrg').setAttribute('aria-pressed',o)}
- document.body.classList.toggle('orgv',orgView)}
+function orgUI(){const b=$('#orgBtn'),sg=$('#cmSeg');if(b){b.hidden=!isAdm()||!!ORG.root;b.textContent=ORG.root?'Atur struktur':'+ Buat organisasi'}if(sg)sg.hidden=!ORG.root;if(!ORG.root)orgView=false;if(sg){const o=document.body.classList.contains('vrad')?inOrgCtx():orgView;$('#cmKel').setAttribute('aria-pressed',!o);$('#cmOrg').setAttribute('aria-pressed',o)}
+ document.body.classList.toggle('orgv',orgView);if(typeof edUI==='function')edUI()}
 function onode(id){const p=PX(id);if(!p)return'';const isMe=id===oe(),inS=!!HOME[oe()],lab=isMe?(id===ego?'Saya':'Sudut pandang'):inS?orgRel(id).short:'';
  return `<button class="nd ${p.g}${isMe?' me':''}" data-id="${esc(id)}"><span class="av">${esc(ini(p.n))}</span><b>${esc(pn(p))}</b><small>${esc(roleOf(id))}</small>${lab?`<em class="tag t-org">${esc(lab)}</em>`:''}</button>`}
 function orgLi(u){const U=ORG[u];const st=U.staff.length?`<ul>${U.staff.map(x=>`<li>${onode(x)}</li>`).join('')}</ul>`:'';
  const inner=U.head?`<ul><li>${onode(U.head)}${st}</li></ul>`:st?st:'<p class="mini" style="padding:4px 8px">Belum ada orang</p>';
- return `<li><div class="ou-box"><div class="ou-n">${esc(U.name)}</div>${inner}</div>${U.kids.length?`<ul>${U.kids.map(orgLi).join('')}</ul>`:''}</li>`}
+ return `<li><div class="ou-box"><div class="ou-n" data-u="${esc(u)}">${esc(U.name)}</div>${inner}</div>${U.kids.length?`<ul>${U.kids.map(orgLi).join('')}</ul>`:''}</li>`}
 function oegSel(){const opts=Object.keys(HOME).filter(x=>PX(x)).sort((a,b)=>pn(PX(a)).localeCompare(pn(PX(b))));
  return `<select id="oeg">${HOME[ego]?'':'<option value="">— Saya (belum masuk struktur) —</option>'}${opts.map(x=>`<option value="${esc(x)}"${x===oe()?' selected':''}>${esc(pn(PX(x)))} · ${esc(roleOf(x))}</option>`).join('')}</select>`}
 function drawOrgTree(){const o=oe();
@@ -29,7 +29,7 @@ addEventListener('change',e=>{if(e.target.id==='oeg'){OEGO=e.target.value||null;
 function setOrgView(v){orgView=v&&!!ORG.root;zoom=null;if(document.body.classList.contains('vrad')){const p=pathToEgo(orgView?1:0);bpath=p.length?p:(orgView?['ou:root']:null);drawRad()}orgUI();drawTree();requestAnimationFrame(center)}
 // ---- Pengelolaan struktur (pengurus) ----
 function oDescUnits(u){const s=new Set([u]);let ch=true;while(ch){ch=false;Object.keys(ORG).forEach(x=>{if(!s.has(x)&&s.has(ORG[x].parent)){s.add(x);ch=true}})}return s}
-function orgMgr(){if(!ORG.root){open(`<h3 style="margin:0 40px 4px 0">Buat struktur organisasi</h3><p class="rel">Uji coba: pakai nama samaran dulu. Hanya pengurus yang bisa melihat bagian ini.</p>
+function orgMgr(){omFrom=true;if(!ORG.root){open(`<h3 style="margin:0 40px 4px 0">Buat struktur organisasi</h3><p class="rel">Uji coba: pakai nama samaran dulu. Hanya pengurus yang bisa melihat bagian ini.</p>
  <form class="fm" id="ofRoot"><label for="on">Nama organisasi</label><input id="on" placeholder="Misal: Kantor Cabang Contoh" autocomplete="off"><label for="or">Jabatan pimpinannya</label><input id="or" placeholder="Misal: Pemimpin Cabang" autocomplete="off"><p class="err" id="oer"></p><div class="acts"><button class="btn pri" type="submit">Buat</button><button class="btn" type="button" data-x>Batal</button></div></form>`);return}
  const row=(u,d)=>{const U=ORG[u],ppl=[U.head,...U.staff].filter(Boolean);
   return `<div class="om-u" style="margin-left:${d*14}px"><div class="om-h"><b>${esc(U.name)}</b><small>${esc(U.role)}</small></div>
@@ -56,13 +56,13 @@ addEventListener('change',e=>{if(e.target.id==='owho')$('#oNew').hidden=e.target
 async function oSave(id,doc){ORGL=ORGL.filter(x=>x.id!==id).concat([{...doc,id}]);render(false);try{await S.set('org',id,doc)}catch(er){status(errMsg(er))}}
 async function oDel(id){ORGL=ORGL.filter(x=>x.id!==id);render(false);try{await S.del('org',id)}catch(er){status(errMsg(er))}}
 document.addEventListener('submit',async e=>{const f=e.target;if(!['ofRoot','ofUnit','ofPer'].includes(f.id))return;e.preventDefault();const er=$('#oer');
- if(f.id==='ofRoot'){const n=$('#on').value.trim();if(!n){er.textContent='Isi nama organisasi.';return}await oSave('root',{k:'unit',name:n,role:$('#or').value.trim()||'Pimpinan'});orgMgr();return}
- if(f.id==='ofUnit'){const n=$('#on').value.trim();if(!n){er.textContent='Isi nama unit.';return}const id=f.dataset.id||('un'+Date.now());const doc={k:'unit',name:n,role:$('#or').value.trim()||('Kepala '+n)};if(id!=='root')doc.parent=$('#opa').value||'root';await oSave(id,doc);orgMgr();return}
+ if(f.id==='ofRoot'){const n=$('#on').value.trim();if(!n){er.textContent='Isi nama organisasi.';return}await oSave('root',{k:'unit',name:n,role:$('#or').value.trim()||'Pimpinan'});close();return}
+ if(f.id==='ofUnit'){const n=$('#on').value.trim();if(!n){er.textContent='Isi nama unit.';return}const id=f.dataset.id||('un'+Date.now());const doc={k:'unit',name:n,role:$('#or').value.trim()||('Kepala '+n)};if(id!=='root')doc.parent=$('#opa').value||'root';await oSave(id,doc);omFrom?orgMgr():close();return}
  if(f.id==='ofPer'){const id0=f.dataset.id,old=id0?ORGL.find(x=>x.id===id0):null,who=$('#owho')?$('#owho').value:'new',u=$('#ou').value,lead=$('#olead').checked;
   let id,doc;const isMe=$('#oisme')&&$('#oisme').checked;if((who==='me'&&!id0)||isMe){id='L_'+me;doc={k:'person',link:me,u,lead};if(isMe&&id0)await oDel(id0)}else if(old&&old.link){id=id0;doc={...old,u,lead};delete doc.id}
   else{const k=$('#ok').value.trim(),n=$('#ofn').value.trim();if(!k&&!n){er.textContent='Isi nama panggilan atau nama lengkap.';return}id=id0||('o_'+Date.now());doc={k:'person',n:n||k,g:$('#og').value,u,lead};if(k&&k!==(n||k))doc.p=k;else if(k)doc.p=k}
   if(lead){const cur=ORGL.find(x=>x.k==='person'&&x.u===u&&x.lead&&x.id!==id);if(cur){const c2={...cur};delete c2.id;c2.lead=false;await oSave(cur.id,c2)}}
-  await oSave(id,doc);orgMgr();return}});
+  await oSave(id,doc);omFrom?orgMgr():close();return}});
 document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#orgBtn')){orgMgr();return}
  if(t.closest('#cmKel')){setOrgView(false);return}if(t.closest('#cmOrg')){setOrgView(true);return}
@@ -70,8 +70,8 @@ document.addEventListener('click',e=>{const t=e.target;
  const sb=t.closest('[data-osub]');if(sb){unitForm(null,sb.dataset.osub);return}
  const ue=t.closest('[data-oued]');if(ue){unitForm(ue.dataset.oued);return}
  const pe=t.closest('[data-oper]');if(pe&&pe.dataset.oper){personForm(pe.dataset.oper);return}
- const du=t.closest('[data-odelu]');if(du){const u=du.dataset.odelu,U=ORG[u];if(U.kids.length||U.head||U.staff.length){$('#oer').textContent='Kosongkan dulu: pindahkan orang dan sub-unitnya ke unit lain.';return}oDel(u).then(orgMgr);return}
- const dp=t.closest('[data-odelp]');if(dp){oDel(dp.dataset.odelp).then(orgMgr);return}
+ const du=t.closest('[data-odelu]');if(du){const u=du.dataset.odelu,U=ORG[u];if(U.kids.length||U.head||U.staff.length){$('#oer').textContent='Kosongkan dulu: pindahkan orang dan sub-unitnya ke unit lain.';return}oDel(u).then(()=>omFrom?orgMgr():close());return}
+ const dp=t.closest('[data-odelp]');if(dp){oDel(dp.dataset.odelp).then(()=>omFrom?orgMgr():close());return}
  if(t.closest('[data-ovback]')){OEGO=null;drawTree();drawRad();return}
  const ov=t.closest('[data-ovw]');if(ov){OEGO=ov.dataset.ovw;close();if(!orgView)setOrgView(true);else{drawOrgTree()}drawRad();return}
  const oed=t.closest('[data-oedp]');if(oed){personForm(oed.dataset.oedp);return}});
