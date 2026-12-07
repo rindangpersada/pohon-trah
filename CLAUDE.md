@@ -57,13 +57,13 @@ Perlindungan data yang sudah ada di aplikasi:
 - Ibu kandung almarhumah tetap tampil sebagai **pasangan terdahulu** ayah; istri sekarang = **Ibu sambung**. Anak bawaan = **saudara tiri**.
 - Di pohon **tidak ada label "tiri"**; anak hanya dikelompokkan per ibu (urutan sama dengan urutan pasangan di atasnya). Keterangan lengkap ada di kartu.
 - Pasangan yang punya orang tua di pohon lain tampil sebagai **kartu penghubung bergaris putus-putus**; keluarga sendiri digambar paling kiri; antar-keluarga (besan) tidak diberi garis.
-- Organisasi: kepala unit di atas, staf di bawahnya; satu label jabatan; label hubungan (Atasan langsung, Rekan satu tim, dst.) relatif ke penonton. "Periksa sudut pandang" ada di dalam **Atur struktur**, bukan di bagan. Tombol **+ Anggota** mengikuti konteks (keluarga vs organisasi). Tombol Atur struktur hanya di konteks organisasi.
+- Organisasi: kepala unit di atas, staf di bawahnya; satu label jabatan; label hubungan (Atasan langsung, Rekan satu tim, dst.) relatif ke penonton. Tombol **+ Anggota** mengikuti konteks (keluarga vs organisasi). Tombol Atur struktur hanya di konteks organisasi.
 - Tuas Gelembung/Pohon berupa **ikon** (bukan teks). Tuas **Keluarga | Organisasi** tampil di kedua tampilan: di Gelembung ia melompat ke gelembung keluarga/tim saya; di Pohon ia mengganti bagan.
 - Pilihan Terdekat/Semua tidak ada di beranda; default **Terdekat**, diubah lewat tombol **Pengaturan** (ikon roda gigi), tersimpan di perangkat (`localStorage pt-focus`).
 - Ketuk kartu orang di **Pohon** sama seperti di Gelembung: langsung chat pribadi kalau orangnya sudah bergabung; kartu sendiri atau orang yang belum bergabung membuka detail. Detail tetap bisa dibuka dari tombol profil di dalam chat dan dari tab Daftar.
 - **Privasi saya** hanya di dalam Pengaturan (tidak ada tombol di beranda).
 - Navigasi gelembung: judul tingkat saat ini + "di <induk>", tombol bulat **kembali**, ketuk **area kosong** untuk keluar satu tingkat, dan tombol kembali HP ikut bekerja (history). Tidak ada lagi deretan tautan "Semua › Trah …".
-- **Tidak ada fitur "Lihat sebagai"** di keluarga: sudut pandang selalu pemilik akun (`egoFix`/`setEgo` memaksa `ego=me`; elemen `#ego` disembunyikan tapi tetap ada untuk uji). Pengecekan sudut pandang hanya tersisa untuk pengurus di **Atur struktur** organisasi.
+- **Tidak ada fitur "Lihat sebagai"** di keluarga: sudut pandang selalu pemilik akun (`egoFix`/`setEgo` memaksa `ego=me`; elemen `#ego` disembunyikan tapi tetap ada untuk uji). Di organisasi juga tidak ada pemeriksa sudut pandang (dihapus atas permintaan Rindang).
 
 ## Pekerjaan berikutnya (belum dikerjakan)
 

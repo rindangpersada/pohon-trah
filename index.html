@@ -236,11 +236,11 @@ body.orgv .seg:has(#fNear){display:none}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796650229"></script>
-<script src="config.js?v=1796650229"></script>
-<script src="store-firebase.js?v=1796650229"></script>
-<script src="store-mock.js?v=1796650229"></script>
-<script src="kin.js?v=1796650229"></script>
+<script src="d3-hierarchy.min.js?v=1796650481"></script>
+<script src="config.js?v=1796650481"></script>
+<script src="store-firebase.js?v=1796650481"></script>
+<script src="store-mock.js?v=1796650481"></script>
+<script src="kin.js?v=1796650481"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -497,8 +497,7 @@ function orgMgr(){if(!ORG.root){open(`<h3 style="margin:0 40px 4px 0">Buat struk
   return `<div class="om-u" style="margin-left:${d*14}px"><div class="om-h"><b>${esc(U.name)}</b><small>${esc(U.role)}</small></div>
   <div class="om-p">${ppl.map(x=>`<button class="chip" data-oper="${esc(ODOC[x]||'')}">${x===U.head?'★ ':''}${esc(pn(PX(x)))}</button>`).join('')||'<span class="mini" style="padding:0">Belum ada orang</span>'}</div>
   <div class="om-a"><button class="btn" data-oadd="${esc(u)}">+ Orang</button><button class="btn" data-osub="${esc(u)}">+ Sub-unit</button><button class="btn" data-oued="${esc(u)}">Ubah unit</button></div></div>`+U.kids.map(k=>row(k,d+1)).join('')};
- open(`<h3 style="margin:0 40px 4px 0">Struktur organisasi</h3><p class="rel">★ = kepala unit. Ketuk nama untuk mengubah atau memindahkan orang (mutasi).</p>${row('root',0)}
- <div class="om-x" style="margin-top:18px;border-top:1px solid var(--line);padding-top:12px"><div class="om-h"><b>Periksa sudut pandang</b><small>Lihat sebutan di bagan dari mata orang lain, untuk mengecek struktur sudah benar.</small></div><div style="margin-top:8px">${oegSel()}</div></div>`)}
+ open(`<h3 style="margin:0 40px 4px 0">Struktur organisasi</h3><p class="rel">★ = kepala unit. Ketuk nama untuk mengubah atau memindahkan orang (mutasi).</p>${row('root',0)}`)}
 function unitOpts(sel,exclude){const ex=exclude||new Set();const out=[];const walk=(u,d)=>{if(ex.has(u))return;out.push(`<option value="${esc(u)}"${u===sel?' selected':''}>${'— '.repeat(d)}${esc(ORG[u].name)}</option>`);ORG[u].kids.forEach(k=>walk(k,d+1))};walk('root',0);return out.join('')}
 function unitForm(id,parent){const U=id?ORG[id]:{name:'',role:''};const isRoot=id==='root';
  open(`<h3 style="margin:0 40px 4px 0">${id?'Ubah unit':'Tambah sub-unit'}</h3><form class="fm" id="ofUnit" data-id="${esc(id||'')}">
