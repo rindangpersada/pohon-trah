@@ -150,6 +150,9 @@ button,select,input{font:inherit;color:inherit}
 body.orgv #fNear,body.orgv #fAll{display:none}
 .seg .ico{padding:8px 16px;display:inline-flex;align-items:center;justify-content:center;min-width:56px}
 body.orgv .seg:has(#fNear){display:none}
+.crumb{flex-wrap:nowrap;gap:12px;min-height:52px}.crumb .bback{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:inherit;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:0}
+.crumb .btit{min-width:0}.crumb .btit b{display:block;padding:0;font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crumb .btit small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[hidden]{display:none!important}
 .more{border:2px dashed var(--line);background:var(--card);border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer;min-height:44px;max-width:130px;font-size:13px;line-height:1.25}
 .cht{display:flex;flex-direction:column;height:min(78vh,700px)}
 .mem{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
@@ -164,7 +167,7 @@ body.orgv .seg:has(#fNear){display:none}
 </style>
 <section id="v-tree">
   <div class="strip" id="strip"></div>
-  <div class="tool"><div class="seg" role="group" aria-label="Bentuk beranda"><button id="vRad" aria-pressed="true" aria-label="Gelembung" title="Gelembung" class="ico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="5"/><circle cx="17" cy="7" r="3"/><circle cx="16" cy="17" r="4"/></svg></button><button id="vTree" aria-pressed="false" aria-label="Pohon" title="Pohon" class="ico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="5" rx="1.5"/><rect x="2.5" y="16.5" width="6" height="5" rx="1.5"/><rect x="15.5" y="16.5" width="6" height="5" rx="1.5"/><path d="M12 7.5v4.5M5.5 16.5V12h13v4.5"/></svg></button></div><div class="seg" id="cmSeg" role="group" aria-label="Komunitas" hidden><button id="cmKel" aria-pressed="true">Keluarga</button><button id="cmOrg" aria-pressed="false">Organisasi</button></div><div style="display:none"><button id="fNear" aria-pressed="true">Terdekat</button><button id="fAll" aria-pressed="false">Semua</button></div><button class="btn" id="pickBtn">Buat grup pilih sendiri</button><button class="btn" id="privBtn">Privasi saya</button><button class="btn ico" id="setBtn" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="btn" id="orgBtn" hidden>Atur organisasi</button></div>
+  <div class="tool"><div class="seg" role="group" aria-label="Bentuk beranda"><button id="vRad" aria-pressed="true" aria-label="Gelembung" title="Gelembung" class="ico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="5"/><circle cx="17" cy="7" r="3"/><circle cx="16" cy="17" r="4"/></svg></button><button id="vTree" aria-pressed="false" aria-label="Pohon" title="Pohon" class="ico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="5" rx="1.5"/><rect x="2.5" y="16.5" width="6" height="5" rx="1.5"/><rect x="15.5" y="16.5" width="6" height="5" rx="1.5"/><path d="M12 7.5v4.5M5.5 16.5V12h13v4.5"/></svg></button></div><div class="seg" id="cmSeg" role="group" aria-label="Komunitas" hidden><button id="cmKel" aria-pressed="true">Keluarga</button><button id="cmOrg" aria-pressed="false">Organisasi</button></div><div style="display:none"><button id="fNear" aria-pressed="true">Terdekat</button><button id="fAll" aria-pressed="false">Semua</button></div><button class="btn" id="pickBtn">Buat grup pilih sendiri</button><button class="btn ico" id="setBtn" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="btn" id="orgBtn" hidden>Atur organisasi</button></div>
   <div class="pick"><span id="pickN">Ketuk orang untuk dipilih</span><button class="btn pri" id="pickOk">Buat grup</button><button class="btn" id="pickNo">Batal</button></div>
   <div class="radwrap radonly"><nav class="crumb" id="crumb" aria-label="Posisi"></nav><div class="bacts" id="bacts"></div><div class="rad" id="rad"></div><p class="mini" id="bhint" style="text-align:center;padding-top:6px"></p></div>
   <div class="tw treeonly" id="tw"><div class="tree" id="tree"></div></div>
@@ -234,11 +237,11 @@ body.orgv .seg:has(#fNear){display:none}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796648773"></script>
-<script src="config.js?v=1796648773"></script>
-<script src="store-firebase.js?v=1796648773"></script>
-<script src="store-mock.js?v=1796648773"></script>
-<script src="kin.js?v=1796648773"></script>
+<script src="d3-hierarchy.min.js?v=1796649577"></script>
+<script src="config.js?v=1796649577"></script>
+<script src="store-firebase.js?v=1796649577"></script>
+<script src="store-mock.js?v=1796649577"></script>
+<script src="kin.js?v=1796649577"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -722,7 +725,7 @@ function pathToEgo(org){const R=rootUnits().filter(r=>org?r.startsWith('ou:'):!r
 function packXY(rs){if(window.d3&&d3.packSiblings){const cs=rs.map(r=>({r}));d3.packSiblings(cs);const e=d3.packEnclose(cs);return{cs:cs.map(c=>({x:c.x-e.x,y:c.y-e.y,r:c.r})),R:e.r}}
  const n=rs.length;if(n===1)return{cs:[{x:0,y:0,r:rs[0]}],R:rs[0]};const mx=Math.max(...rs),RR=mx/Math.sin(Math.PI/n)+0.1;return{cs:rs.map((r,i)=>({x:RR*Math.cos(-Math.PI/2+i*2*Math.PI/n),y:RR*Math.sin(-Math.PI/2+i*2*Math.PI/n),r})),R:RR+mx}}
 function drawRad(){if(typeof orgUI==='function')orgUI();const box=$('#rad');if(!box)return;if(!Object.keys(P).length||!P[ego]){box.innerHTML='';$('#crumb').innerHTML='';$('#bacts').innerHTML='';return}
- if(bpath===null)bpath=pathToEgo();bpath=bpath.filter(u=>u.startsWith('ou:')?ORG[u.slice(3)]:P[u.slice(2)]);
+ if(bpath===null)bpath=pathToEgo();bpath=bpath.filter(u=>u.startsWith('ou:')?ORG[u.slice(3)]:P[u.slice(2)]);if(bpath.length&&!rootUnits().includes(bpath[0]))bpath=pathToEgo();
  const lvl=bpath.length,cur=lvl?bpath[lvl-1]:null,items=lvl?uKids(cur):rootUnits().map(id=>({t:'u',id}));
  const W=box.clientWidth||360,H=box.clientHeight||W;
  const mineSet=new Set([...pathToEgo(),...pathToEgo(1)]);
@@ -735,17 +738,22 @@ function drawRad(){if(typeof orgUI==='function')orgUI();const box=$('#rad');if(!
    return `<button class="bpn${me?' me':''}" data-id="${esc(it.id)}" style="left:${X}px;top:${Y-8*k}px;--k:${Math.max(.55,Math.min(1.25,k)).toFixed(2)};--bc:${me?'var(--acc)':OC(HOME[it.id])}">${u?`<em class="bdg">${u}</em>`:''}<span class="av ${p.g}">${esc(ini(p.n))}</span><span class="c">${esc(me?'Saya':R2.call)}</span><span class="nm2" style="font-size:13px;color:var(--mut);line-height:1.15;text-align:center">${esc(me?roleOf(ego):R2.short)}</span></button>`}
   const p=P[it.id],t=term(ego,it.id),pk=pairKey(ego,it.id),u=it.id!==ego&&isMem(pk)?MSG[pk]?.u||0:0,lab=it.id===ego?'Saya':(HON.includes(t.call)?t.call+' '+pn(p):pn(p)+' · '+t.call);
   return `<button class="bpn v-${vs(it.id)}${it.id===ego?' me':''}${picking&&picking.has(it.id)?' sel':''}" data-id="${esc(it.id)}" style="left:${X}px;top:${Y-8*k}px;--k:${Math.max(.55,Math.min(1.25,k)).toFixed(2)};--bc:${it.id===ego?'var(--acc)':BC[Math.max(0,brIdx(it.id))%BC.length]}">${u?`<em class="bdg">${u}</em>`:''}<span class="av ${p.g}">${esc(ini(p.n))}${vmark(it.id)}</span><span class="c">${esc(lab)}</span></button>`}).join('');
- $('#crumb').innerHTML=`${lvl?'<button data-bk="0">Semua</button>':'<b>Semua</b>'}`+bpath.map((u,i)=>`<span>›</span>${i===lvl-1?`<b>${esc(uName(u,i))}</b>`:`<button data-bk="${i+1}">${esc(uName(u,i))}</button>`}`).join('');
+ {const up=lvl>1?uName(bpath[lvl-2],lvl-2):'Semua';$('#crumb').innerHTML=`${lvl?`<button class="bback" data-bk="${lvl-1}" aria-label="Kembali ke ${esc(up)}" title="Kembali ke ${esc(up)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`:''}<div class="btit"><b>${esc(lvl?uName(cur,lvl-1):'Semua komunitas')}</b>${lvl?`<small>di ${esc(up)}</small>`:''}</div>`}
  let acts='';if(cur&&cur.startsWith('ou:')){const x=cur.slice(3);acts+=grpBtn('g:'+x,ORG[x].name).replace('class="btn"','class="btn pri"')}else if(cur){const x=cur.slice(2),gk=(kidsOf(x).some(c=>kidsOf(c.id).length)?'t:':'i:')+x;acts+=grpBtn(gk,lvl===1?'Trah '+pn(P[x]):'keluarga '+coupleN(x)).replace('class="btn"','class="btn pri"')}
  const pe=pathToEgo();if(pe.join()!==bpath.join())acts+=`<button class="btn" id="bubMe">Ke keluarga saya</button>`;const po=pathToEgo(1);if(po.length&&po.join()!==bpath.join())acts+=`<button class="btn" id="bubOrg">Ke tim saya</button>`;
  $('#bacts').innerHTML=acts;
  $('#bhint').textContent=lvl===0?'Ketuk gelembung untuk masuk':items.some(i=>i.t==='u')?'Ketuk gelembung keluarga untuk masuk lebih dalam, ketuk orang untuk langsung chat pribadi':'Ketuk orang untuk langsung chat pribadi';
+ if(lvl)$('#bhint').textContent+='. Ketuk area kosong untuk keluar satu tingkat.';
  if(!radRO){radRO=new ResizeObserver(()=>drawRad());radRO.observe(box)}}
 function brIdx(x){const b=branchOf(x);if(!b)return -1;const brs=[...new Set(Object.keys(P).map(y=>branchOf(y)).filter(Boolean))].sort((m,n)=>byAge(P[m],P[n]));return brs.indexOf(b)}
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function animSwap(cls,from,origin){const box=$('#rad');if(RM.matches){drawRad();return}if(origin)box.style.transformOrigin=origin;box.classList.add(cls);
  setTimeout(()=>{box.classList.remove(cls);box.classList.add(from);drawRad();box.style.transformOrigin='50% 50%';requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.remove(from)))},230)}
-function bubIn(u,el){const b=$('#rad').getBoundingClientRect(),r=el.getBoundingClientRect();bpath=[...(bpath||[]),u];animSwap('zin','from',`${r.left-b.left+r.width/2}px ${r.top-b.top+r.height/2}px`)}
+let bubHist=0;
+function bubUp(){const n=(bpath||[]).length;if(!n)return;if(bubHist>0){history.back()}else bubTo(n-1)}
+addEventListener('popstate',()=>{if(bubHist>0)bubHist--;if(document.body.classList.contains('vrad')&&bpath&&bpath.length)bubTo(bpath.length-1)});
+document.addEventListener('click',e=>{if(picking)return;const bk=e.target.closest('.bback');if(bk){e.stopImmediatePropagation();bubUp();return}if(e.target.closest('#rad')&&!e.target.closest('.bu,.bpn,button,a')&&bpath&&bpath.length){bubUp()}},true);
+function bubIn(u,el){const b=$('#rad').getBoundingClientRect(),r=el.getBoundingClientRect();bpath=[...(bpath||[]),u];try{history.pushState({bub:bpath.length},'');bubHist++}catch(er){}animSwap('zin','from',`${r.left-b.left+r.width/2}px ${r.top-b.top+r.height/2}px`)}
 function bubTo(n){bpath=(bpath||[]).slice(0,n);animSwap('zout','fromBig')}
 document.addEventListener('click',e=>{if(e.target.closest('#bubMe')){bpath=pathToEgo();animSwap('zin','from')}if(e.target.closest('#bubOrg')){bpath=pathToEgo(1);animSwap('zin','from')}});
 const OCOL=['#2d4372','#1f8a8a','#7a5c2e','#8e44ad','#b8336a'];function OC(u){if(!ORG.root)return'#2d4372';const c=uChain(u||'root');return c.length<2?'#2d4372':OCOL[(ORG.root.kids.indexOf(c[1])+1)%OCOL.length]}
