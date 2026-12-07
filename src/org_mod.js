@@ -12,7 +12,7 @@ function rebuildOrg(){for(const o of[ORG,OP,HOME,UPAR,ODOC])for(const k in o)del
  orgUI()}
 function isAdm(){return!!(user&&isAdminEmail(user.email))}
 function inOrgCtx(){const rad=document.body.classList.contains('vrad'),bl=bpath&&bpath.length?bpath[bpath.length-1]:'';return!!ORG.root&&(rad?String(bl).startsWith('ou:'):orgView)}
-function orgUI(){const b=$('#orgBtn'),sg=$('#cmSeg');if(b){b.hidden=!isAdm()||(!!ORG.root&&!inOrgCtx());b.textContent=ORG.root?'Atur struktur':'+ Buat organisasi'}if(sg)sg.hidden=!ORG.root;if(!ORG.root)orgView=false;if(sg){$('#cmKel').setAttribute('aria-pressed',!orgView);$('#cmOrg').setAttribute('aria-pressed',orgView)}
+function orgUI(){const b=$('#orgBtn'),sg=$('#cmSeg');if(b){b.hidden=!isAdm()||(!!ORG.root&&!inOrgCtx());b.textContent=ORG.root?'Atur struktur':'+ Buat organisasi'}if(sg)sg.hidden=!ORG.root;if(!ORG.root)orgView=false;if(sg){const o=document.body.classList.contains('vrad')?inOrgCtx():orgView;$('#cmKel').setAttribute('aria-pressed',!o);$('#cmOrg').setAttribute('aria-pressed',o)}
  document.body.classList.toggle('orgv',orgView)}
 function onode(id){const p=PX(id);if(!p)return'';const isMe=id===oe(),inS=!!HOME[oe()],lab=isMe?(id===ego?'Saya':'Sudut pandang'):inS?orgRel(id).short:'';
  return `<button class="nd ${p.g}${isMe?' me':''}" data-id="${esc(id)}"><span class="av">${esc(ini(p.n))}</span><b>${esc(pn(p))}</b><small>${esc(roleOf(id))}</small>${lab?`<em class="tag t-org">${esc(lab)}</em>`:''}</button>`}
@@ -26,7 +26,7 @@ function drawOrgTree(){const o=oe();
  $('#tree').innerHTML=sel+`<ul>${orgLi('root')}</ul>`;
  if(zoom==null){const w=$('#tree').scrollWidth,cw=$('#tw').clientWidth;zoom=Math.max(.55,Math.min(1,cw/w))}$('#tree').style.zoom=zoom}
 addEventListener('change',e=>{if(e.target.id==='oeg'){OEGO=e.target.value||null;close();setOrgView(true);drawRad()}});
-function setOrgView(v){orgView=v&&!!ORG.root;zoom=null;orgUI();drawTree();requestAnimationFrame(center)}
+function setOrgView(v){orgView=v&&!!ORG.root;zoom=null;if(document.body.classList.contains('vrad')){const p=pathToEgo(orgView?1:0);bpath=p.length?p:(orgView?['ou:root']:null);drawRad()}orgUI();drawTree();requestAnimationFrame(center)}
 // ---- Pengelolaan struktur (pengurus) ----
 function oDescUnits(u){const s=new Set([u]);let ch=true;while(ch){ch=false;Object.keys(ORG).forEach(x=>{if(!s.has(x)&&s.has(ORG[x].parent)){s.add(x);ch=true}})}return s}
 function orgMgr(){if(!ORG.root){open(`<h3 style="margin:0 40px 4px 0">Buat struktur organisasi</h3><p class="rel">Uji coba: pakai nama samaran dulu. Hanya pengurus yang bisa melihat bagian ini.</p>

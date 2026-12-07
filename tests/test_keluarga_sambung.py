@@ -41,7 +41,7 @@ with sync_playwright() as p:
     A.evaluate("tab('tree')");A.wait_for_timeout(300);A.screenshot(path='/tmp/step_tree.png');A.evaluate(f"form('{i['Ayah']}')");A.wait_for_timeout(300);A.screenshot(path='/tmp/step_form.png',full_page=True)
     A.keyboard.press('Escape');A.wait_for_timeout(200)
     A.reload();A.wait_for_timeout(1200);A.screenshot(path='/tmp/step_bub.png')
-    A.get_by_text('Pohon',exact=True).click();A.wait_for_timeout(500);A.screenshot(path='/tmp/step_tree2.png',full_page=True)
+    A.click('#vTree');A.wait_for_timeout(500);A.screenshot(path='/tmp/step_tree2.png',full_page=True)
     A.evaluate(f"form('{i['Ayah']}')");A.wait_for_timeout(300);A.locator('#fx').scroll_into_view_if_needed();A.wait_for_timeout(200);A.screenshot(path='/tmp/step_form2.png')
     A.keyboard.press('Escape');A.evaluate(f"form('{i['Dimas']}')");A.wait_for_timeout(300);A.locator('#fp2').scroll_into_view_if_needed();A.wait_for_timeout(200);A.screenshot(path='/tmp/step_form3.png')
     A.keyboard.press('Escape');A.evaluate(f"form('{i['Ayah']}')");A.wait_for_timeout(200);A.uncheck('[data-exk]');A.click('#fm button[type=submit]');A.wait_for_timeout(300)

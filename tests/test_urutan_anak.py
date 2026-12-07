@@ -18,6 +18,6 @@ with sync_playwright() as p:
     add('Lahmuddin','L',ch='Rindang',b='1953');add('Rini','P',sp='Lahmuddin',auto=False);add('Supriyati','P',ch='Rindang',b='1958',d='2015')
     add('Indra','L',par='Rini',p2='',b='1984')
     add('Wawan','L',par='Lahmuddin',p2='Supriyati',b='1980');add('Intan','P',par='Lahmuddin',p2='Supriyati',b='1982')
-    A.keyboard.press('Escape');A.get_by_text('Pohon',exact=True).click();A.wait_for_timeout(400)
+    A.keyboard.press('Escape');A.click('#vTree');A.wait_for_timeout(400)
     print(A.evaluate("document.querySelector('#tree').innerText.replace(/\\n/g,' / ')"));A.screenshot(path='/tmp/ord.png')
     print('errors',errs);br.close()

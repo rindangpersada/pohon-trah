@@ -58,6 +58,7 @@ Perlindungan data yang sudah ada di aplikasi:
 - Di pohon **tidak ada label "tiri"**; anak hanya dikelompokkan per ibu (urutan sama dengan urutan pasangan di atasnya). Keterangan lengkap ada di kartu.
 - Pasangan yang punya orang tua di pohon lain tampil sebagai **kartu penghubung bergaris putus-putus**; keluarga sendiri digambar paling kiri; antar-keluarga (besan) tidak diberi garis.
 - Organisasi: kepala unit di atas, staf di bawahnya; satu label jabatan; label hubungan (Atasan langsung, Rekan satu tim, dst.) relatif ke penonton. "Periksa sudut pandang" ada di dalam **Atur struktur**, bukan di bagan. Tombol **+ Anggota** mengikuti konteks (keluarga vs organisasi). Tombol Atur struktur hanya di konteks organisasi.
+- Tuas Gelembung/Pohon berupa **ikon** (bukan teks). Tuas **Keluarga | Organisasi** tampil di kedua tampilan: di Gelembung ia melompat ke gelembung keluarga/tim saya; di Pohon ia mengganti bagan.
 
 ## Pekerjaan berikutnya (belum dikerjakan)
 
