@@ -232,11 +232,11 @@ body.orgv #fNear,body.orgv #fAll{display:none}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796601712"></script>
-<script src="config.js?v=1796601712"></script>
-<script src="store-firebase.js?v=1796601712"></script>
-<script src="store-mock.js?v=1796601712"></script>
-<script src="kin.js?v=1796601712"></script>
+<script src="d3-hierarchy.min.js?v=1796645528"></script>
+<script src="config.js?v=1796645528"></script>
+<script src="store-firebase.js?v=1796645528"></script>
+<script src="store-mock.js?v=1796645528"></script>
+<script src="kin.js?v=1796645528"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -269,7 +269,7 @@ function showLogin(){const em=(S&&S.savedEmail&&S.savedEmail())||'';
  <form id="gLinkF"><label class="mini" style="padding:0" for="gEm">Alamat Gmail Anda</label><input class="srch" id="gEm" type="email" autocomplete="email" value="${esc(em)}" placeholder="nama@gmail.com" required><button class="btn pri gbig" type="submit">Kirim tautan masuk ke email</button></form>
  <p class="mini" style="padding:0;margin-top:12px" id="gErr"></p>
  <p class="mini" style="padding:0;margin-top:14px">${CID?'':'Atau <button class="btn" id="gLogin" style="min-height:36px">Masuk dengan Google</button> (bisa gagal di sebagian browser HP).'}</p>`);if(CID)gsi()}
-function gsi(){const host=$('#gateC');if(!host||$('#gsiBox'))return;const box=document.createElement('div');box.id='gsiBox';box.style.cssText='margin:6px 0 18px;min-height:44px';box.innerHTML='<div id="gsiBtn"></div><p class="mini" style="padding:0;margin-top:10px">atau lewat tautan email:</p>';const f=$('#gLinkF');f.parentNode.insertBefore(box,f);
+function gsi(){const host=$('#gateC');if(!host||$('#gsiBox'))return;const box=document.createElement('div');box.id='gsiBox';box.style.cssText='margin:6px 0 18px;min-height:44px';box.innerHTML='<div id="gsiBtn"></div>'+(navigator.brave?'<p class="mini" style="padding:0;margin-top:10px"><b>Memakai Brave?</b> Tombol Google sering macet di Brave. Buka alamat ini di <b>Chrome</b>, atau pakai tautan email di bawah.</p>':'')+'<p class="mini" style="padding:0;margin-top:10px">atau lewat tautan email:</p>';const f=$('#gLinkF');f.parentNode.insertBefore(box,f);
  const go=()=>{try{google.accounts.id.initialize({client_id:CID,callback:async r=>{const g=$('#gErr');try{await S.signInIdToken(r.credential)}catch(er){if(g)g.textContent='Login gagal: '+(er.code||er.message)}},use_fedcm_for_prompt:true,use_fedcm_for_button:true});google.accounts.id.renderButton($('#gsiBtn'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'id',width:Math.min(360,($('#gsiBtn').clientWidth||300))})}catch(e){}};
  if(window.google&&google.accounts&&google.accounts.id)go();else{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=go;document.head.appendChild(s)}}
 async function finishLink(email){const g=$('#gErr');if(g)g.textContent='Memeriksa tautan…';try{await S.finishLink(email.trim().toLowerCase())}catch(er){const c=er&&er.code||'';if(g)g.innerHTML='<b>Gagal masuk.</b> '+(c==='auth/invalid-action-code'||c==='auth/expired-action-code'?'Tautan sudah kedaluwarsa atau sudah dipakai. Minta tautan baru.':c==='auth/invalid-email'?'Alamat email tidak cocok dengan email penerima tautan.':'')+' <span style="opacity:.7">(kode: '+esc(c||er.message)+')</span>'}}

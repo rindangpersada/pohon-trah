@@ -348,6 +348,7 @@ rep("else if(UPAR[ou]&&UPAR[ou]===UPAR[eu])s='Rekan di '+ORG[UPAR[ou]].name;","e
 rep("$('#addBtn').onclick=()=>form();","$('#addBtn').onclick=()=>{const rad=document.body.classList.contains('vrad'),bl=bpath&&bpath.length?bpath[bpath.length-1]:'';if(ORG.root&&isAdm()&&(rad?bl.startsWith('ou:'):orgView)){personForm(null,rad?bl.slice(3):(HOME[oe()]||'root'));return}form()};")
 rep("function drawRad(){","function drawRad(){if(typeof orgUI==='function')orgUI();")
 rep("if(!par&&!sp&&!ch&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua atau pasangannya, supaya tersambung ke pohon.';return}","if(!par&&!sp&&!ch&&!($('#fx')&&$('#fx').value)&&!document.querySelector('[data-exk]:checked')&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua, pasangan, atau pasangan terdahulunya, supaya tersambung ke pohon.';return}")
+rep("box.innerHTML='<div id=\"gsiBtn\"></div><p class=\"mini\" style=\"padding:0;margin-top:10px\">atau lewat tautan email:</p>';","box.innerHTML='<div id=\"gsiBtn\"></div>'+(navigator.brave?'<p class=\"mini\" style=\"padding:0;margin-top:10px\"><b>Memakai Brave?</b> Tombol Google sering macet di Brave. Buka alamat ini di <b>Chrome</b>, atau pakai tautan email di bawah.</p>':'')+'<p class=\"mini\" style=\"padding:0;margin-top:10px\">atau lewat tautan email:</p>';")
 import time as _t
 a=a.replace('__V__',str(int(_t.time())))
 open(os.path.join(ROOT,'index.html'),'w').write(a)
