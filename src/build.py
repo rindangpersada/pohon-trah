@@ -390,6 +390,15 @@ body.editing .ou-n{cursor:pointer;text-decoration:underline dotted}
 @media (prefers-reduced-motion:reduce){body.editing .nd,body.editing .bpn,body.editing .ou-n{animation:none;outline:2px dashed var(--acc);outline-offset:3px}}
 .more{bord""")
 rep("render(true);if(!id&&!wasClaim)setTimeout(()=>detail(p.id),50)}","render(true);if(!id&&!wasClaim&&!(typeof EDIT!=='undefined'&&EDIT))setTimeout(()=>detail(p.id),50)}")
+# ===== Tombol Edit dibuat kecil mengambang; pita petunjuk hanya saat mode edit =====
+rep("\n.more{bord","""\n.edbar{position:relative;height:0;padding:0;z-index:6}.edbar p{display:none}
+.edbar #editBtn{position:absolute;right:max(5vw,16px);top:6px;width:46px;height:46px;min-height:0;border-radius:50%;padding:0;justify-content:center;box-shadow:0 2px 10px light-dark(#0002,#0008)}
+.edbar #editBtn span{display:none}.crumb{padding-right:76px}
+body.editing .edbar{position:sticky;top:0;height:auto;display:flex;align-items:center;gap:10px;padding:8px max(5vw,16px);background:color-mix(in srgb,var(--acc) 20%,var(--card));border-bottom:1px solid var(--bd)}
+body.editing .edbar p{display:block}
+body.editing .edbar #editBtn{position:static;width:auto;height:40px;border-radius:999px;padding:6px 14px;box-shadow:none}
+body.editing .edbar #editBtn span{display:inline}
+.more{bord""")
 import time as _t
 a=a.replace('__V__',str(int(_t.time())))
 open(os.path.join(ROOT,'index.html'),'w').write(a)

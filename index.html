@@ -161,6 +161,13 @@ body.editing .nd,body.editing .bpn,body.editing .ou-n{animation:wig .2s ease-in-
 body.editing li:nth-child(2n)>.nd,body.editing .bpn:nth-child(2n),body.editing .cp>.nd:nth-child(2n){animation-delay:-.1s}
 body.editing .ou-n{cursor:pointer;text-decoration:underline dotted}
 @media (prefers-reduced-motion:reduce){body.editing .nd,body.editing .bpn,body.editing .ou-n{animation:none;outline:2px dashed var(--acc);outline-offset:3px}}
+.edbar{position:relative;height:0;padding:0;z-index:6}.edbar p{display:none}
+.edbar #editBtn{position:absolute;right:max(5vw,16px);top:6px;width:46px;height:46px;min-height:0;border-radius:50%;padding:0;justify-content:center;box-shadow:0 2px 10px light-dark(#0002,#0008)}
+.edbar #editBtn span{display:none}.crumb{padding-right:76px}
+body.editing .edbar{position:sticky;top:0;height:auto;display:flex;align-items:center;gap:10px;padding:8px max(5vw,16px);background:color-mix(in srgb,var(--acc) 20%,var(--card));border-bottom:1px solid var(--bd)}
+body.editing .edbar p{display:block}
+body.editing .edbar #editBtn{position:static;width:auto;height:40px;border-radius:999px;padding:6px 14px;box-shadow:none}
+body.editing .edbar #editBtn span{display:inline}
 .more{border:2px dashed var(--line);background:var(--card);border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer;min-height:44px;max-width:130px;font-size:13px;line-height:1.25}
 .cht{display:flex;flex-direction:column;height:min(78vh,700px)}
 .mem{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
@@ -245,11 +252,11 @@ body.editing .ou-n{cursor:pointer;text-decoration:underline dotted}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796651615"></script>
-<script src="config.js?v=1796651615"></script>
-<script src="store-firebase.js?v=1796651615"></script>
-<script src="store-mock.js?v=1796651615"></script>
-<script src="kin.js?v=1796651615"></script>
+<script src="d3-hierarchy.min.js?v=1796652094"></script>
+<script src="config.js?v=1796652094"></script>
+<script src="store-firebase.js?v=1796652094"></script>
+<script src="store-mock.js?v=1796652094"></script>
+<script src="kin.js?v=1796652094"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -780,7 +787,7 @@ const IC_OK='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" 
 function canEditCtx(){return inOrgCtx()?isAdm():(!!canWrite&&!!(me&&P[me]))}
 function setEdit(on){EDIT=!!on&&canEditCtx();document.body.classList.toggle('editing',EDIT);drawRad();if(!document.body.classList.contains('vrad'))drawTree();edUI()}
 function edUI(){const b=$('#editBtn'),h=$('#edHint');if(!b)return;const ok=canEditCtx();if(!ok&&EDIT){EDIT=false;document.body.classList.remove('editing')}
- b.hidden=!ok;b.setAttribute('aria-pressed',EDIT);b.innerHTML=EDIT?IC_OK+'<span>Selesai</span>':IC_PEN+'<span>Edit</span>';
+ b.hidden=!ok;b.setAttribute('aria-pressed',EDIT);b.setAttribute('aria-label',EDIT?'Selesai mengedit':'Edit');b.title=EDIT?'Selesai mengedit':'Edit (atau tahan lama kartu)';b.innerHTML=EDIT?IC_OK+'<span>Selesai</span>':IC_PEN+'<span>Edit</span>';
  if(h)h.textContent=EDIT?(inOrgCtx()?'Ketuk orang atau nama unit untuk mengubah.':'Ketuk orang untuk mengubah atau menambah keluarganya.'):'';
  const ba=$('#bacts');if(!ba)return;ba.querySelectorAll('.edx').forEach(x=>x.remove());
  if(!EDIT||!document.body.classList.contains('vrad'))return;
