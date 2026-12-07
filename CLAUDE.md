@@ -1,0 +1,73 @@
+# Pohon Trah — panduan untuk Claude
+
+Pemilik proyek: **Rindang** (bukan programmer). Selalu jawab dalam **Bahasa Indonesia**, singkat dan langkah demi langkah. Hindari istilah teknis; kalau perlu, jelaskan dengan bahasa awam. Dia sering menguji di HP Android (Chrome/Brave) dan mengirim tangkapan layar.
+
+## Apa ini
+
+Aplikasi web (PWA) obrolan berbasis **silsilah keluarga (trah)** dan **struktur organisasi**. Tujuan akhir: dijual di Play Store/App Store. Saat ini tahap uji coba dengan keluarga Rindang.
+
+- Situs langsung: https://rindangpersada.github.io/pohon-trah/ (GitHub Pages dari cabang `main`, folder akar).
+- Data: Firebase project **Pohon Keluarga** (Firestore + Authentication). Konfigurasi di `config.js`.
+- Pengurus (admin): `rindangp@gmail.com`, `almunakusuma.astuti@gmail.com` (lihat `config.js` dan `firestore.rules`).
+
+Ide inti produk:
+- Sebutan kekerabatan **Jawa** dihitung relatif terhadap siapa yang melihat (Pakdhe/Budhe/Paklik/Bulik ikut aturan **awu**, Mas/Mbak/Dhik, misan, ipar, besan, Ibu sambung, saudara seayah/tiri, Anak sambung).
+- Grup terbentuk otomatis dari struktur (keluarga inti, trah/bani, unit kerja).
+- Ruang lintas grup tanpa membuka grup internal; izin sebelum dihubungi; komunitas tertutup: orang baru divalidasi minimal 2 saksi.
+- Beranda gelembung (semantic zoom): ketuk orang = chat pribadi. Ada juga tampilan Pohon.
+- Login tanpa nomor HP (Google / tautan email).
+
+## Struktur file
+
+Hasil jadi (yang dilayani GitHub Pages) ada di akar repo:
+- `index.html` — **dihasilkan** oleh `src/build.py`. Jangan edit langsung; edit lewat build.
+- `kin.js` — mesin sebutan kekerabatan. **Sumber asli**, edit langsung di sini.
+- `store-firebase.js` — bundel Firebase, **dihasilkan** dari `src/store-firebase.src.js`.
+- `store-mock.js` — penyimpanan tiruan (localStorage) untuk uji: buka `index.html?mock=1&user=email@contoh`.
+- `config.js`, `firestore.rules`, `sw.js`, `manifest.webmanifest`, ikon, `d3-hierarchy.min.js`.
+
+Sumber di `src/`:
+- `prototype.html` — prototipe awal (dulu artifact Claude) yang menjadi bahan dasar.
+- `build.py` — membaca `prototype.html`, lalu menerapkan rangkaian `rep(lama, baru)` (penggantian teks persis; gagal kalau jumlah kemunculan tidak sesuai), lalu menulis `index.html` dengan versi `?v=<waktu>` untuk memecah cache. **Blok perubahan baru ditambahkan tepat sebelum baris `import time as _t`.** Karena berurutan, string `lama` harus cocok dengan hasil setelah semua blok sebelumnya.
+- `org_mod.js` — modul organisasi (data, bagan, Atur struktur, sudut pandang); disisipkan oleh build sebelum `function orgRel(`.
+- `store-firebase.src.js` + `package.json` — bundel ulang: `cd src && npm install && npm run bundle`.
+
+Cara membangun: `python3 src/build.py` (dari akar repo).
+
+## Uji
+
+`sh tests/run_all.sh` — menjalankan `tests/test_kin.js` (node) lalu semua uji browser Playwright di `tests/test_*.py` terhadap `http://localhost:8765` dengan mode tiruan (tidak menyentuh Firebase asli). Butuh `pip install playwright && playwright install chromium`.
+- `test_daftar_dua_saksi.py` kadang gagal karena waktu tunggu antartab (lama sebelum perubahan ini pun begitu); ulangi sekali sebelum menyimpulkan ada kerusakan.
+- Uji mematikan tombol Google resmi lewat `GOOGLE_CLIENT_ID` kosong supaya tombol `#gLogin` muncul.
+
+## Model data (Firestore)
+
+- `people/{id}`: `n` nama lengkap, `p` panggilan, `g` L/P, `b` tahun lahir, `o` anak ke-, `d` tahun wafat, `f` bapak, `m` ibu, `s` pasangan sekarang (simetris), `ex` [pasangan terdahulu] (simetris, dinormalkan di `kin.js load()`).
+- `accounts/{uid}` {email,pid,read}; `members/{email}`; `requests/{uid}` (pendaftaran + saksi); `msgs` {room,from,text,t,ct}; `groups`; `directory/names`.
+- `org/{id}`: unit `{k:'unit',name,role,parent}` (unit puncak ber-id `root`) atau orang `{k:'person',n,p,g,u,lead}`; orang yang juga anggota keluarga: id `L_<pid>` dengan `link:<pid>`. Saat ini hanya pengurus yang berlangganan koleksi ini (bagian organisasi khusus pengurus selama uji).
+
+Perlindungan data yang sudah ada di aplikasi:
+- `fixCycles()` di `render()`: meluruskan data melingkar (orang jadi leluhurnya sendiri, atau pasangan tercatat sebagai orang tua) dengan menghapus tautan dari orang yang paling akhir dibuat, lalu menyimpan.
+- `restTree()`: siapa pun yang tak terjangkau dari puncak tetap digambar.
+- Validasi form mencegah "Anak dari" = "Orang tua dari", dan pasangan sekaligus anak.
+
+## Keputusan desain yang sudah disepakati Rindang
+
+- Nama di pohon = nama panggilan; nama lengkap di detail. Tahun lahir opsional (boleh "Anak ke-").
+- Ibu kandung almarhumah tetap tampil sebagai **pasangan terdahulu** ayah; istri sekarang = **Ibu sambung**. Anak bawaan = **saudara tiri**.
+- Di pohon **tidak ada label "tiri"**; anak hanya dikelompokkan per ibu (urutan sama dengan urutan pasangan di atasnya). Keterangan lengkap ada di kartu.
+- Pasangan yang punya orang tua di pohon lain tampil sebagai **kartu penghubung bergaris putus-putus**; keluarga sendiri digambar paling kiri; antar-keluarga (besan) tidak diberi garis.
+- Organisasi: kepala unit di atas, staf di bawahnya; satu label jabatan; label hubungan (Atasan langsung, Rekan satu tim, dst.) relatif ke penonton. "Periksa sudut pandang" ada di dalam **Atur struktur**, bukan di bagan. Tombol **+ Anggota** mengikuti konteks (keluarga vs organisasi). Tombol Atur struktur hanya di konteks organisasi.
+
+## Pekerjaan berikutnya (belum dikerjakan)
+
+1. **Ruang data terpisah per komunitas** (keluarga vs kantor) supaya rekan kantor tidak bisa melihat data keluarga: koleksi per komunitas (mis. `spaces/{sid}/...`), aturan Firestore per komunitas, satu akun bisa ikut beberapa komunitas.
+2. **Undangan orang kantor lewat email** + tersambung otomatis ke kartunya + validasi atasan langsung & admin; lalu chat pribadi di organisasi.
+3. Opsional, kalau keluarga meminta: pengaturan visibilitas per orang (mis. pasangan terdahulu hanya terlihat oleh keturunannya).
+4. Belum dikonfirmasi Rindang: aturan `firestore.rules` terbaru sudah di-*Publish*, dan origin `https://rindangpersada.github.io` sudah ditambahkan ke OAuth Web client (untuk tombol Google resmi).
+
+## Cara kerja yang disukai
+
+- Kerjakan, uji dengan mode tiruan, lalu `git push` ke `main` (situs langsung terbarui dalam ~1 menit). Beri tahu Rindang alamat dengan `?v=<angka baru>` agar HP-nya tidak memakai versi lama.
+- Pesan commit dalam Bahasa Indonesia.
+- Jangan ubah data asli di Firebase tanpa izin Rindang.

@@ -31,3 +31,7 @@ Pohon keluarga, akun dan kartu masing-masing, pesan chat, grup pilih sendiri, da
 ## Yang masih per HP
 
 Pengaturan privasi, blokir, permintaan chat, dan mode "hanya pengumuman". Verifikasi 2 saksi belum diaktifkan selama uji coba berdua.
+
+## Untuk pengembangan (Claude Code)
+
+Lihat `CLAUDE.md`. Singkatnya: `index.html` dan `store-firebase.js` **dihasilkan** dari folder `src/` (`python3 src/build.py`), `kin.js` diedit langsung, dan semua uji ada di `tests/` (`sh tests/run_all.sh`).

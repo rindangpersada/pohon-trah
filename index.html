@@ -232,11 +232,11 @@ body.orgv #fNear,body.orgv #fAll{display:none}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796577082"></script>
-<script src="config.js?v=1796577082"></script>
-<script src="store-firebase.js?v=1796577082"></script>
-<script src="store-mock.js?v=1796577082"></script>
-<script src="kin.js?v=1796577082"></script>
+<script src="d3-hierarchy.min.js?v=1796601712"></script>
+<script src="config.js?v=1796601712"></script>
+<script src="store-firebase.js?v=1796601712"></script>
+<script src="store-mock.js?v=1796601712"></script>
+<script src="kin.js?v=1796601712"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -427,7 +427,7 @@ function submit(e){e.preventDefault();const before=snap(),id=editing,n=$('#fn').
  if(!n&&!nick){er.textContent='Isi nama lengkap atau nama panggilan.';return}
  if(d&&b&&d<b){er.textContent='Tahun wafat lebih awal dari tahun lahir.';return}
  if(ch){const C=P[ch],slot=g==='L'?'f':'m';if(C[slot]&&P[C[slot]]&&C[slot]!==id){er.textContent=`${pn(C)} sudah tercatat punya ${g==='L'?'bapak':'ibu'}: ${pn(P[C[slot]])}. Kalau itu keliru (misalnya ${pn(P[C[slot]])} sebenarnya ${g==='L'?'bapak':'ibu'} sambung), tambahkan dulu orang ini tanpa mengisi kolom ini, lalu buka data ${pn(C)} dan ganti pilihan "${g==='L'?'Bapaknya':'Ibunya'} yang mana".`;return}}
- if(!par&&!sp&&!ch&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua atau pasangannya, supaya tersambung ke pohon.';return}
+ if(!par&&!sp&&!ch&&!($('#fx')&&$('#fx').value)&&!document.querySelector('[data-exk]:checked')&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua, pasangan, atau pasangan terdahulunya, supaya tersambung ke pohon.';return}
  if(ch&&par&&(par===ch||descOf(ch).has(par))){er.textContent=`"Anak dari" tidak boleh diisi ${pn(P[par])}, karena orang ini justru orang tua ${pn(P[ch])}. Kosongkan "Anak dari".`;return}
  if(sp&&P[sp].g===g){er.textContent='Jenis kelamin pasangan harus berbeda.';return}
  const fx=$('#fx')?$('#fx').value:'',keepEx=[...document.querySelectorAll('[data-exk]')].filter(c=>c.checked).map(c=>c.value),autoK=$('#fa')?$('#fa').checked:true;

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pohon Trah Keluarga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hangat, rapi, untuk keluarga besar — seperti buku trah yang dicetak untuk halalbihalal
+   IDEA: bagan silsilah buku trah; setiap kartu menyebut "dia siapa bagi saya"
+   PICTURE: pohon itu sendiri, langsung di atas, bisa digeser dan diperbesar
+   COLOUR+TYPE: cokelat sogan batik sebagai bidang utama, putih, aksen kunyit; Plus Jakarta Sans
+   LAYOUT: pita judul + pemilih "saya", pohon penuh lebar, tab daftar, lembar bawah untuk detail */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17110c);--ink:light-dark(#2a1a0e,#f3e9df);--mut:light-dark(#7a6552,#b9a593);--sog:light-dark(#5a3418,#3a220f);--card:light-dark(#fff,#241a12);--bd:light-dark(#e6dbd0,#3d2e22);--soft:light-dark(#f6f0ea,#1f1710);--acc:#e3a21a;--m:light-dark(#3d5a8a,#5f7fb3);--f:light-dark(#a2456a,#c06b8d);--line:light-dark(#c9b6a4,#5a4636)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{background:var(--sog);color:#fff;padding:20px max(5vw,16px) 16px}
+.hd h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
+.hd p{margin:6px 0 14px;color:#f1dcc6;font-size:15px}
+.me-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.me-bar label{font-weight:700;font-size:15px}
+.me-bar select{flex:1 1 200px;min-height:44px;font-size:16px;border-radius:12px;border:0;padding:0 12px;background:#fff;color:#2a1a0e}
+.note{font-size:13px;color:#f1dcc6;margin:10px 0 0}
+.tabs{display:flex;gap:6px;padding:12px max(5vw,16px) 0;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs button{border:0;background:none;padding:10px 14px;min-height:44px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.tabs .sp{flex:1}
+.tabs .add{background:var(--acc);color:#2a1a0e;border-radius:12px;margin-bottom:6px;min-height:40px;border:0}
+</style>
+<header class="hd">
+  <h1>Pohon Trah Keluarga</h1>
+  <p>Pilih siapa Anda — semua orang di pohon langsung disebut dari sudut pandang Anda.</p>
+  <div class="me-bar"><label for="ego">Saya adalah</label><select id="ego"></select></div>
+  <p class="note" id="st">Memuat data bersama…</p>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tb-tree" aria-selected="true">Beranda</button>
+  <button role="tab" id="tb-list" aria-selected="false">Daftar</button>
+  <span class="sp"></span>
+  <button class="add" id="addBtn">+ Anggota</button>
+</nav>
+
+<style>
+.tw{position:relative;overflow:auto;height:min(68vh,640px);background:var(--soft);border-bottom:1px solid var(--bd);touch-action:pan-x pan-y}
+.tree{padding:24px 20px 40px;width:max-content;min-width:100%}
+.tree ul{display:flex;justify-content:center;padding:18px 0 0;margin:0;position:relative}
+.tree>ul{padding-top:0}
+.tree li{list-style:none;position:relative;padding:18px 4px 0;display:flex;flex-direction:column;align-items:center}
+.tree li::before,.tree li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:18px;border-top:2px solid var(--line)}
+.tree li::after{right:auto;left:50%;border-left:2px solid var(--line)}
+.tree li:only-child::before,.tree li:only-child::after{display:none}
+.tree li:only-child{padding-top:0}
+.tree li:first-child::before,.tree li:last-child::after{border:0}
+.tree li:last-child::before{border-right:2px solid var(--line);border-radius:0 8px 0 0}
+.tree li:first-child::after{border-radius:8px 0 0 0}
+.tree ul ul::before{content:'';position:absolute;top:0;left:50%;height:18px;border-left:2px solid var(--line)}
+.cp{display:inline-flex;gap:4px;padding:4px;border-radius:16px;background:light-dark(#ece2d8,#2c2118)}
+.nd{width:96px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px 8px;border-radius:12px;background:var(--card);border:1px solid var(--bd);cursor:pointer;text-align:center}
+.nd:focus-visible,.row:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;background:var(--m);flex:none}
+.P .av,.av.P{background:var(--f)}
+.nd b{font-size:13px;line-height:1.2;font-weight:700}
+.nd small{font-size:13px;color:var(--mut);line-height:1.2}
+.tag{font-style:normal;font-size:13px;font-weight:800;padding:2px 9px;border-radius:999px;margin-top:4px;background:light-dark(#f3e6d6,#3a2a1c);color:light-dark(#5a3418,#f1d2ae);white-space:nowrap}
+.t-sib,.t-ipar{background:light-dark(#e3e8f4,#25304a);color:light-dark(#2d4372,#c9d6f2)}
+.t-desc,.t-down{background:light-dark(#e4f0e4,#1f3323);color:light-dark(#2f5d34,#bfe3c2)}
+.t-aff,.t-via,.t-sp{background:none;box-shadow:inset 0 0 0 2px var(--acc);color:inherit}
+.t-me{background:var(--acc);color:#2a1a0e}
+.nd.me{border:3px solid var(--acc);box-shadow:0 6px 18px light-dark(#e3a21a44,#0008)}
+.zm{position:sticky;left:12px;bottom:12px;display:inline-flex;gap:6px;margin:0 0 12px 12px;z-index:3}
+.zm button{width:44px;height:44px;border-radius:12px;border:1px solid var(--bd);background:var(--card);font-size:20px;font-weight:700;cursor:pointer}
+</style>
+<style>
+.strip{display:flex;gap:14px;overflow-x:auto;padding:14px max(5vw,16px) 8px}
+.ch{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;cursor:pointer;position:relative;padding:4px 0}
+.ch .av{width:54px;height:54px;font-size:17px}
+.ch .lb{font-size:13px;line-height:1.2;text-align:center;max-height:2.4em;overflow:hidden;color:var(--ink)}
+.grp .av,.av.grp{background:var(--sog);border-radius:16px}
+.ch.new .av{background:none;border:2px dashed var(--line);color:var(--ink);font-size:26px}
+.bdg{position:absolute;top:0;right:6px;min-width:22px;height:22px;border-radius:11px;background:#d93025;color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg);font-style:normal}
+.nd{position:relative}.nd .bdg{top:-9px;right:-9px}
+.mini{font-size:13px;color:var(--mut);padding:0 max(5vw,16px);margin:0}
+.tool{display:flex;gap:8px;align-items:center;padding:10px max(5vw,16px);flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--card);min-height:40px;padding:0 14px;font-weight:700;cursor:pointer;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--sog);color:#fff}
+.pick{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:light-dark(#e3e8f4,#25304a);padding:10px max(5vw,16px);font-weight:700}
+.picking .pick{display:flex}.picking .tool{display:none}
+.vrad .treeonly{display:none!important}body:not(.vrad) .radonly{display:none!important}
+.radwrap{background:var(--soft);border-bottom:1px solid var(--bd);padding:12px 0 16px}
+.rad{position:relative;margin:0 auto;width:100%;max-width:620px;height:min(108vw,600px);overflow:hidden;transition:transform .24s ease,opacity .24s ease}
+.rad.zin{transform:scale(2.3);opacity:0}.rad.zout{transform:scale(.45);opacity:0}.rad.from{transform:scale(.7);opacity:0;transition:none}.rad.fromBig{transform:scale(1.5);opacity:0;transition:none}
+.crumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:0 max(5vw,16px) 6px;font-size:14px}
+.crumb button{border:0;background:none;color:var(--m);font-weight:700;padding:8px 4px;min-height:40px;cursor:pointer;text-decoration:underline}
+.crumb b{padding:8px 4px}.crumb span{color:var(--mut)}
+.bacts{display:flex;gap:8px;flex-wrap:wrap;padding:0 max(5vw,16px) 6px}.bacts .btn{min-height:40px;font-size:14px}
+.bu{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--bc);background:color-mix(in srgb,var(--bc) 16%,var(--card));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:8px;color:var(--ink)}
+.bu b{font-size:14px;line-height:1.15;font-weight:800}.bu small{font-size:13px;color:var(--mut)}
+.bu.mine{box-shadow:0 0 0 4px var(--acc)}
+.bu .bdg,.bpn .bdg{top:4%;right:8%}
+.bpn{position:absolute;transform:translate(-50%,-50%) scale(var(--k,1));display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;cursor:pointer;width:96px}
+.bpn .av{width:58px;height:58px;font-size:18px;border:3px solid var(--bc);box-shadow:0 2px 8px light-dark(#0002,#0006)}
+.bpn .c{font-size:13px;font-weight:800;line-height:1.15;text-align:center;color:var(--ink)}
+.bpn.me .av{border:4px solid var(--acc)}
+.bpn.sel .av{outline:4px solid var(--m);outline-offset:2px}
+.bpn:focus-visible .av,.bu:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.av{position:relative}
+.vb{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;border:2px solid var(--bg);display:block}
+.vb.v-ok{background:#2e8b57}.vb.v-ok::after{content:'';position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.vb.v-wait,.vb.v-hold{background:var(--acc)}.vb.v-wait::after,.vb.v-hold::after{content:'…';position:absolute;inset:-6px 0 0;text-align:center;color:#2a1a0e;font-weight:900;font-size:13px}
+.v-none .av,.v-kid .av{opacity:.55;filter:grayscale(.5)}
+.vbox{border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin:10px 0}
+.vbox b{display:block}.vbox .mini{padding:0}
+.nd.sel{outline:3px solid var(--m);outline-offset:2px;background:light-dark(#e3e8f4,#25304a)}
+.more{border:2px dashed var(--line);background:var(--card);border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer;min-height:44px;max-width:130px;font-size:13px;line-height:1.25}
+.cht{display:flex;flex-direction:column;height:min(78vh,700px)}
+.mem{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.mem span{font-size:13px;background:var(--soft);border-radius:999px;padding:3px 10px}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px 2px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);margin:8px 0}
+.msg{max-width:82%;padding:8px 12px;border-radius:14px 14px 14px 4px;background:var(--soft)}
+.msg.me{align-self:flex-end;border-radius:14px 14px 4px 14px;background:light-dark(#f3e6d6,#3a2a1c)}
+.msg .who{display:block;font-size:13px;font-weight:800;color:var(--m)}
+.send{display:flex;gap:8px}.send input{flex:1;min-height:44px;font-size:16px;border:1px solid var(--bd);border-radius:12px;padding:0 12px;background:var(--card)}
+.cht .seg button{min-height:36px;font-size:14px}
+.chacts{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px}.chacts .btn{text-align:left}
+</style>
+<section id="v-tree">
+  <div class="strip" id="strip"></div>
+  <p class="mini">Pesan contoh · chat belum sungguhan</p>
+  <div class="tool"><div class="seg" role="group" aria-label="Bentuk beranda"><button id="vRad" aria-pressed="true">Gelembung</button><button id="vTree" aria-pressed="false">Pohon</button></div><div class="seg treeonly" role="group" aria-label="Tampilan pohon"><button id="fNear" aria-pressed="true">Terdekat</button><button id="fAll" aria-pressed="false">Semua</button></div><button class="btn" id="pickBtn">Buat grup pilih sendiri</button><button class="btn" id="privBtn">Privasi saya</button></div>
+  <div class="pick"><span id="pickN">Ketuk orang untuk dipilih</span><button class="btn pri" id="pickOk">Buat grup</button><button class="btn" id="pickNo">Batal</button></div>
+  <div class="radwrap radonly"><nav class="crumb" id="crumb" aria-label="Posisi"></nav><div class="bacts" id="bacts"></div><div class="rad" id="rad"></div><p class="mini" id="bhint" style="text-align:center;padding-top:6px"></p></div>
+  <div class="tw treeonly" id="tw"><div class="tree" id="tree"></div></div>
+  <div class="zm treeonly" style="position:relative;left:0;bottom:0;margin:10px max(5vw,16px)">
+    <button id="zo" aria-label="Perkecil">−</button><button id="zi" aria-label="Perbesar">+</button><button id="zc" aria-label="Ke posisi saya" style="width:auto;padding:0 14px;font-size:15px">Saya</button>
+  </div>
+</section>
+
+<style>
+#v-list{padding:8px max(5vw,16px) 24px;max-width:760px;margin:0 auto}
+.srch{width:100%;min-height:44px;font-size:16px;border:1px solid var(--bd);border-radius:12px;padding:0 14px;background:var(--card);margin:10px 0}
+.gh{font-size:15px;font-weight:800;color:var(--mut);margin:18px 0 6px}
+.row{display:flex;gap:12px;align-items:center;width:100%;padding:10px 6px;border:0;border-bottom:1px solid var(--bd);background:none;text-align:left;cursor:pointer;min-height:56px}
+.row .nm{font-weight:700;display:block}
+.row .rl{font-size:14px;color:var(--mut);display:block}
+
+.empty{color:var(--mut);padding:20px 0}
+</style>
+<section id="v-list" hidden>
+  <input class="srch" id="q" type="search" placeholder="Cari nama atau sebutan, misal: budhe">
+  <div id="list"></div>
+</section>
+
+<style>
+.tips{padding:20px max(5vw,16px) 36px;max-width:760px;margin:0 auto}
+.tips h2{font-size:20px;margin:0 0 8px}
+.tips li{margin:6px 0}
+.tips button{border:0;background:none;color:var(--m);font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+.ro #addBtn,.ro [data-ed],.ro [data-del]{display:none}
+.rst{margin-top:14px;min-height:44px;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:0 14px;cursor:pointer}
+</style>
+<section class="tips">
+  <h2>Coba ini</h2>
+  <ul>
+    <li><button data-ego="bayu">Jadilah Bayu</button>: Mbak Putri lahir lebih dulu darinya, tapi disebut <b>Dhik</b> karena ayahnya adik ibu Bayu. Arif lebih muda, tapi disebut <b>Mas</b>. Inilah aturan <i>awu</i>: urutan dihitung dari garis keturunan, bukan umur.</li>
+    <li><button data-ego="fajar">Jadilah Fajar</button> (menantu): mertua otomatis jadi <b>Bapak/Ibu mertua</b>, adik istri jadi <b>Dhik ipar</b>, dan seluruh trah mengikuti sebutan istrinya.</li>
+    <li><button data-ego="kirana">Jadilah Kirana</button> (cicit): Mbah Harjo jadi <b>Mbah Buyut</b>, anak Mbah Sri jadi <b>Paklik/Bulik</b>, anak Bulik Rina jadi <b>sedulur mindhoan</b>.</li>
+    <li><b>Verifikasi</b>: kartu bertanda ✓ hijau = terverifikasi, … kuning = menunggu saksi, pudar = belum bergabung. Sebagai Bayu, ketuk <b>Perlu konfirmasi</b>: Mbak Rina sudah punya 1 saksi (Ibu Sri); konfirmasi Anda menjadi saksi kedua. Dhik Dimas tidak bisa Anda konfirmasi karena Anda bukan keluarga dekatnya. Coba juga sebagai <b>Bambang</b> (pengurus trah).</li>
+    <li><b>Perusahaan</b>: di tingkat <b>Semua</b> ada gelembung <b>PT Lumbung Makmur Sentosa</b> (fiktif); Bayu bekerja di Tim Infrastruktur. Masuk ke Divisi IT: Pak Rizal tercatat sebagai <b>Atasan langsung</b>, Pak Yoga <b>Atasan dari atasan</b>. Di Divisi Gudang, tombolnya menjadi <b>Kirim pesan ke Divisi Gudang</b>. Di baris atas ada room <b>Sari ↔ Divisi IT</b> (pengumuman dari direktur).</li>
+    <li><b>Gelembung</b> (bawaan Beranda): mulai dari keluarga Anda sendiri. Ketuk <b>Semua</b> untuk melihat Trah, lalu ketuk gelembung untuk masuk ke cabang dan keluarga. Angka merah di gelembung = ada pesan baru di dalamnya. Tombol <b>Chat grup</b> di atas mengikuti gelembung yang sedang dibuka.</li>
+    <li><b>Izin dihubungi</b>: sebagai Bayu, buka <b>Permintaan</b> di baris atas: ada japri dari Lukman (sepupu) dan pesan Dimas ke keluarga Sri. Coba Terima, Abaikan, atau Blokir. Atur sendiri lewat <b>Privasi saya</b>.</li>
+    <li><b>Beranda</b> hanya menampilkan keluarga terdekat; cabang lain dilipat jadi tombol "Keluarga … · N orang". Ketuk untuk membuka, atau pilih <b>Semua</b>.</li>
+    <li>Ketuk kartu siapa saja untuk chat pribadi, membuka grup keluarga intinya atau grup Bani-nya (dibuat otomatis dari pohon), melihat jalur hubungannya, untuk melihat jalur hubungannya atau menekan <b>Ubah data</b>.</li>
+  </ul>
+  <button class="rst" id="rst" hidden>Pulihkan data contoh</button>
+</section>
+
+<style>
+.sh{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sh[hidden]{display:none}
+.bk{position:absolute;inset:0;background:#0007}
+.pn{position:relative;background:var(--bg);width:min(560px,100%);max-height:86vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 20px 28px;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--mut)}
+.dh{display:flex;gap:14px;align-items:center;padding-right:40px}
+.dh .av{width:56px;height:56px;font-size:20px}
+.dh h3{margin:0;font-size:22px;line-height:1.15}
+.dh p{margin:2px 0 0;color:var(--mut)}
+.big{font-size:32px;font-weight:800;line-height:1.1;margin:18px 0 2px}
+.rel{margin:0 0 14px;color:var(--mut)}
+.pn h4{margin:14px 0 6px;font-size:15px}
+.path{margin:0;padding-left:20px}.path li{margin:3px 0}
+.pn dl{display:grid;grid-template-columns:7em 1fr;gap:4px 10px;margin:0}.pn dt{color:var(--mut)}.pn dd{margin:0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.btn{min-height:44px;border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer;border:1px solid var(--bd);background:var(--card)}
+.btn.pri{background:var(--sog);color:#fff;border-color:var(--sog)}
+.btn.del{color:#b3261e}
+.fm label{display:block;font-weight:700;margin:12px 0 4px;font-size:15px}
+.fm input,.fm select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--bd);border-radius:10px;padding:0 12px;background:var(--card)}
+.fm .hint{font-size:13px;color:var(--mut);margin:4px 0 0}
+.err{color:#b3261e;font-weight:600;min-height:1.5em;margin:10px 0 0}
+</style>
+<div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3-hierarchy@3.1.2/dist/d3-hierarchy.min.js"></script>
+<script>
+/*KIN*/
+</script>
+<script>
+{
+const KEY='trah-proto-v1';
+let ego='bayu',zoom=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mode='loading',db=null,canWrite=true,isOwn=false,busy=Promise.resolve();
+const clean=p=>{const o={};for(const k of['n','p','g','b','d','f','m','s','o'])if(p[k]!=null&&p[k]!=='')o[k]=p[k];return o};
+const snap=()=>{const m={};for(const k in P)m[k]=JSON.stringify(clean(P[k]));return m};
+function status(t){$('#st').textContent=t}
+function save(){try{localStorage.setItem(KEY+'-ego',ego);if(mode==='local')localStorage.setItem(KEY,JSON.stringify(Object.values(P)))}catch(e){}}
+function egoFix(){try{const e=localStorage.getItem(KEY+'-ego');if(e&&P[e])ego=e}catch(e){}if(!P[ego])ego=Object.keys(P)[0]||''}
+function localMode(){mode='local';let l=null;try{l=JSON.parse(localStorage.getItem(KEY))}catch(e){}load(Array.isArray(l)&&l.length?l:SAMPLE);egoFix();
+ status('Mode lokal: data bersama tidak tersedia di tampilan ini, perubahan hanya tersimpan di perangkat ini.');$('#rst').hidden=false;gate();render(true)}
+function gate(){document.body.classList.toggle('ro',!canWrite)}
+function commit(before){const after=snap();const ch=Object.keys(after).filter(k=>after[k]!==before[k]),rm=Object.keys(before).filter(k=>!(k in after));
+ if(mode!=='db'){save();return}
+ status('Menyimpan…');
+ busy=busy.then(async()=>{try{for(const k of ch)await db.doc('people/'+k).set(JSON.parse(after[k]));for(const k of rm)await db.doc('people/'+k).delete();status('Data bersama · tersimpan')}
+  catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;gate();status('Mode lihat saja: minta pemilik menjadikan Anda Kontributor agar bisa mengubah.')}
+   else if(e&&e.code==='quota_exceeded')status('Penyimpanan penuh: hapus sebagian data dulu.');else status('Gagal menyimpan, coba lagi sebentar lagi.')}})}
+async function connect(){if(!window.claude||!claude.use){localMode();return}
+ const d=await claude.use('db').catch(()=>null);if(!d){localMode();return}db=d;mode='db';
+ const u=await claude.use('user').catch(()=>null);if(u){const w=await u.can('data.write').catch(()=>null);if(w===false)canWrite=false;isOwn=!!(await u.isOwner().catch(()=>false))}
+ gate();let first=true;const tm=setTimeout(()=>status('Data bersama belum bisa dijangkau. Periksa koneksi.'),10000);
+ db.collection('people').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(tm);
+  load(s.docs.map(x=>({...x.data(),id:x.id})));egoFix();
+  status(s.empty?'Belum ada anggota. Tekan + Anggota untuk mulai.':(canWrite?'Data bersama · perubahan siapa pun langsung terlihat':'Mode lihat saja'));
+  render(first);first=false},
+  e=>{clearTimeout(tm);status('Koneksi data bersama terputus. Muat ulang halaman nanti.')})}
+const ini=n=>n.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const yrs=p=>p.d?`${p.b||'?'}–${p.d}`:(p.b?`lahir ${p.b}`:'');
+const pn=p=>p.p||p.n;const disp=p=>(p.d?'Alm. ':'')+pn(p);const full=p=>(p.d?'Alm. ':'')+p.n;
+const byAge=(a,b)=>(a.b||9999)-(b.b||9999)||a.n.localeCompare(b.n);
+const kidsOf=(...ids)=>Object.values(P).filter(c=>ids.includes(c.f)||ids.includes(c.m)).sort(byAge);
+function node(p){const t=term(ego,p.id),pk=pairKey(ego,p.id),u=p.id!==ego&&isMem(pk)?MSG[pk]?.u||0:0;return `<button class="nd ${p.g} v-${vs(p.id)}${p.id===ego?' me':''}${picking&&picking.has(p.id)?' sel':''}" data-id="${esc(p.id)}">${u?`<em class="bdg">${u}</em>`:''}<span class="av">${esc(ini(p.n))}${vmark(p.id)}</span><b>${esc(disp(p))}</b><small>${esc(yrs(p))}</small><em class="tag t-${t.cat}">${esc(t.call)}</em></button>`}
+function subtree(id){const out=new Set(),q=[id];while(q.length){const x=q.shift();if(out.has(x))continue;out.add(x);const s=P[x].s;if(s&&P[s]&&!(P[s].f||P[s].m))out.add(s);kidsOf(x,s&&P[s]?s:'__').forEach(k=>q.push(k.id))}return out}
+function closeSet(){return closeOf(ego)}
+function closeOf(me){const C=new Set();if(!P[me])return C;const base=[me];const E=P[me];if(E.s&&P[E.s]){C.add(E.s);if(!(E.f||E.m))base.push(E.s)}
+ base.forEach(b=>{C.add(b);const U=ups(b);Object.keys(U.dist).forEach(k=>{C.add(k);if(U.dist[k]>=1&&U.dist[k]<=2)kidsOf(k).forEach(c=>{C.add(c.id);if(U.dist[k]===1)kidsOf(c.id).forEach(g=>C.add(g.id))})});subtree(b).forEach(x=>C.add(x))});
+ Object.keys(P).forEach(k=>{const s=P[k].s;if(C.has(k)&&s)C.add(s)});return C}
+let focus=true,expanded=new Set(),CLOSE=new Set();
+function unit(id,seen){const p=P[id];if(focus&&!expanded.has(id)&&![...subtree(id)].some(x=>CLOSE.has(x))){const n=subtree(id).size;subtree(id).forEach(x=>seen.add(x));return `<li><button class="more" data-exp="${esc(id)}">Keluarga ${esc(pn(p))} · ${n} orang</button></li>`}
+ seen.add(id);const sp=p.s&&P[p.s]&&!seen.has(p.s)&&!(P[p.s].f||P[p.s].m)?P[p.s]:null;if(sp)seen.add(sp.id);
+ const ks=kidsOf(id,sp?sp.id:'__').filter(k=>!seen.has(k.id));
+ const far=k=>![...subtree(k.id)].some(x=>CLOSE.has(x));
+ if(focus&&!expanded.has(id)&&ks.length&&ks.every(far)){let n=0;ks.forEach(k=>subtree(k.id).forEach(x=>{seen.add(x);n++}));
+  const a2=p.g==='L'||!sp?[p,sp]:[sp,p];return `<li><div class="cp">${a2.filter(Boolean).map(node).join('')}</div><ul><li><button class="more" data-exp="${esc(id)}">Anak-cucu ${esc(pn(p))} · ${n} orang</button></li></ul></li>`}
+ const a=p.g==='L'||!sp?[p,sp]:[sp,p];
+ return `<li><div class="cp">${a.filter(Boolean).map(node).join('')}</div>${ks.length?`<ul>${ks.map(k=>unit(k.id,seen)).join('')}</ul>`:''}</li>`}
+function drawTree(){CLOSE=closeSet();const seen=new Set();const roots=Object.values(P).filter(p=>!p.f&&!p.m&&!(p.s&&P[p.s]&&(P[p.s].f||P[p.s].m))).sort(byAge);
+ $('#tree').innerHTML=`<ul>${roots.filter(r=>!seen.has(r.id)&&!(r.s&&seen.has(r.s))).map(r=>seen.has(r.id)?'':unit(r.id,seen)).join('')}</ul>`;
+ if(zoom==null&&Object.keys(P).length){const w=$('#tree').scrollWidth,cw=$('#tw').clientWidth;zoom=Math.max(.55,Math.min(1,cw/w))}
+ $('#tree').style.zoom=zoom||1}
+function center(){const el=$(`.nd[data-id="${CSS.escape(ego)}"]`),tw=$('#tw');if(!el)return;const r=el.getBoundingClientRect(),t=tw.getBoundingClientRect();
+ tw.scrollLeft+=r.left-t.left-tw.clientWidth/2+r.width/2;tw.scrollTop+=r.top-t.top-tw.clientHeight/2+r.height/2}
+function drawList(){const q=$('#q').value.trim().toLowerCase();G={};const groups={};
+ Object.values(P).forEach(p=>{const t=term(ego,p.id);if(q&&!(p.n+' '+(p.p||'')+' '+t.call+' '+t.rel).toLowerCase().includes(q))return;(groups[gen(p.id)]??=[]).push([p,t])});
+ const ks=Object.keys(groups).map(Number).sort((a,b)=>a-b);
+ $('#list').innerHTML=ks.length?ks.map(g=>`<div class="gh">Generasi ke-${g+1}</div>`+groups[g].sort((a,b)=>byAge(a[0],b[0])).map(([p,t])=>`<button class="row" data-id="${esc(p.id)}"><span class="av ${p.g}">${esc(ini(p.n))}</span><span><span class="nm">${esc(addr(t.call,pn(p)))}${p.d?' (alm.)':''}</span><span class="rl">${esc(t.rel)}${p.b?' · '+esc(yrs(p)):''}</span></span></button>`).join('')).join(''):'<p class="empty">Tidak ada yang cocok.</p>'}
+function fillEgo(){G={};$('#ego').innerHTML=Object.values(P).sort((a,b)=>gen(a.id)-gen(b.id)||byAge(a,b)).map(p=>`<option value="${esc(p.id)}"${p.id===ego?' selected':''}>${esc(disp(p))}${p.p&&p.p!==p.n?' — '+esc(p.n):''}${p.b?' ('+p.b+')':''}</option>`).join('')}
+function render(c){G={};fillEgo();drawStrip();drawTree();drawRad();drawList();if(c)requestAnimationFrame(center)}
+function setEgo(id){ego=id;expanded.clear();bpath=null;save();render(true)}
+function open(h){$('#shb').innerHTML=h;$('#sh').hidden=false;$('.pn .x').focus()}
+function close(){$('#sh').hidden=true}
+function detail(id){if(isOrgP(id)){orgDetail(id);return}const p=P[id],t=term(ego,id),path=id===ego?[]:pathBetween(ego,id);
+ const rel=(k,l)=>k&&P[k]?`<dt>${l}</dt><dd>${esc(disp(P[k]))}</dd>`:'';
+ const ks=kidsOf(id);
+ open(`<div class="dh"><span class="av ${p.g}">${esc(ini(p.n))}</span><div><h3>${esc(disp(p))}</h3><p>${p.p&&p.p!==p.n?esc(full(p))+'<br>':''}${p.g==='L'?'Laki-laki':'Perempuan'}${p.b?' · '+esc(yrs(p)):''}</p></div></div>
+ <div class="big">${esc(t.call)}</div><p class="rel">${esc(t.rel)}${ADMIN.includes(id)?' · Pengurus trah':''}</p>
+ ${vbox(id)}
+ <div class="chacts">${chatBtns(id)}</div>
+ ${path.length?`<h4>Jalur dari ${esc(pn(P[ego]))}</h4><ol class="path">${path.map(([x,l])=>`<li>${esc(l)}: <b>${esc(disp(P[x]))}</b></li>`).join('')}</ol>`:''}
+ <h4>Data keluarga</h4><dl>${rel(p.f,'Bapak')}${rel(p.m,'Ibu')}${rel(p.s,p.g==='L'?'Istri':'Suami')}${ks.length?`<dt>Anak</dt><dd>${ks.map(k=>esc(pn(k))).join(', ')}</dd>`:''}</dl>
+ <div class="acts"><button class="btn" data-ed="${esc(id)}">Ubah data</button>${id!==ego?`<button class="btn" data-be="${esc(id)}">Lihat sebagai ${esc(pn(p))}</button>`:''}${ks.length?'':`<button class="btn del" data-del="${esc(id)}">Hapus</button>`}</div>${ks.length?'<p class="hint" style="font-size:13px;color:var(--mut)">Orang yang punya anak tidak bisa dihapus; pindahkan atau hapus anaknya dulu.</p>':''}`)}
+function descOf(id){const s=new Set(),q=[id];while(q.length){const x=q.shift();Object.values(P).forEach(c=>{if((c.f===x||c.m===x)&&!s.has(c.id)){s.add(c.id);q.push(c.id)}})}return s}
+let editing=null;
+function form(id){editing=id||null;const p=id?P[id]:{};const ds=id?descOf(id):new Set();
+ const list=Object.values(P).filter(x=>x.id!==id).sort((a,b)=>gen(a.id)-gen(b.id)||byAge(a,b));
+ const o=(x,sel)=>`<option value="${esc(x.id)}"${sel?' selected':''}>${esc(disp(x))}${x.p&&x.p!==x.n?' — '+esc(x.n):''}${x.b?' ('+x.b+')':''}</option>`;
+ const curPar=p.f&&P[p.f]&&(P[p.f].f||P[p.f].m)?p.f:p.m&&P[p.m]&&(P[p.m].f||P[p.m].m)?p.m:(p.f||p.m||'');
+ const parOpts=list.filter(x=>!ds.has(x.id)).map(x=>o(x,x.id===curPar)).join('');
+ const spOpts=list.filter(x=>!ds.has(x.id)&&x.id!==p.f&&x.id!==p.m&&(!x.s||x.s===id||!P[x.s])).map(x=>o(x,x.id===p.s)).join('');
+ const ks=id?kidsOf(id):[];
+ open(`<h3 style="margin:0 40px 4px 0;font-size:22px">${id?'Ubah data '+esc(pn(p)):'Tambah anggota'}</h3><p class="rel">Tahun lahir penting: dipakai untuk menentukan Mas/Mbak/Dhik dan Pakdhe/Paklik.</p>
+ <form class="fm" id="fm"><label for="fn">Nama lengkap</label><input id="fn" required autocomplete="off" value="${esc(p.n||'')}">
+ <label for="fk">Nama panggilan (tampil di pohon)</label><input id="fk" autocomplete="off" placeholder="Misal: Sri, Mamik, Gendhuk" value="${esc(p.p||'')}">
+ <label for="fg">Jenis kelamin</label><select id="fg"><option value="L"${p.g==='L'?' selected':''}>Laki-laki</option><option value="P"${p.g==='P'?' selected':''}>Perempuan</option></select>
+ <label for="fb">Tahun lahir</label><input id="fb" type="number" inputmode="numeric" min="1850" max="2026" required value="${esc(p.b||'')}">
+ <label for="fd">Tahun wafat (kosongkan jika masih hidup)</label><input id="fd" type="number" inputmode="numeric" min="1850" max="2026" value="${esc(p.d||'')}">
+ <label for="fp">Anak dari (cabang pohon)</label><select id="fp"><option value="">— Bukan anak siapa pun di trah ini —</option>${parOpts}</select>
+ <p class="hint">Pilih bapak atau ibunya; pasangannya ikut tercatat. Pindah cabang = ganti pilihan ini. Kosongkan untuk menantu yang masuk lewat pernikahan.</p>
+ <label for="fs">Suami/istri</label><select id="fs"><option value="">— Belum/tidak ada —</option>${spOpts}</select>
+ ${ks.length?`<p class="hint">Anak tercatat: ${ks.map(k=>esc(pn(k))).join(', ')} — ikut pindah bersama orang ini.</p>`:''}
+ <p class="err" id="er"></p><div class="acts"><button class="btn pri" type="submit">Simpan</button><button class="btn" type="button" data-x>Batal</button></div></form>`)}
+function submit(e){e.preventDefault();const before=snap(),id=editing,n=$('#fn').value.trim(),nick=$('#fk').value.trim(),g=$('#fg').value,b=+$('#fb').value,d=+$('#fd').value||undefined,par=$('#fp').value,sp=$('#fs').value,er=$('#er');
+ if(!n){er.textContent='Nama lengkap belum diisi.';return}if(!b){er.textContent='Tahun lahir belum diisi.';return}
+ if(d&&d<b){er.textContent='Tahun wafat lebih awal dari tahun lahir.';return}
+ if(!par&&!sp&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua atau pasangannya, supaya tersambung ke pohon.';return}
+ if(sp&&P[sp].g===g){er.textContent='Jenis kelamin pasangan harus berbeda.';return}
+ if(par&&P[par].b&&b<=P[par].b){er.textContent=`Tahun lahir harus setelah ${pn(P[par])} (${P[par].b}).`;return}
+ const p=id?P[id]:{id:'u'+Date.now(),u:1};
+ if(id&&p.g!==g)Object.values(P).forEach(c=>{if(c.f===id||c.m===id){const t=c.f;c.f=c.m;c.m=t}});
+ Object.assign(p,{n,g,b});if(nick&&nick!==n)p.p=nick;else delete p.p;if(d)p.d=d;else delete p.d;
+ delete p.f;delete p.m;if(par){const X=P[par];const o=X.s&&X.s!==p.id&&P[X.s]?X.s:null;if(X.g==='L'){p.f=X.id;if(o)p.m=o}else{p.m=X.id;if(o)p.f=o}}
+ if(p.s&&p.s!==sp&&P[p.s])delete P[p.s].s;
+ if(sp){if(P[sp].s&&P[P[sp].s])delete P[P[sp].s].s;p.s=sp;P[sp].s=p.id}else delete p.s;
+ P[p.id]=p;if(!P[ego])ego=p.id;commit(before);close();zoom=null;render(true);if(!id)setTimeout(()=>detail(p.id),50)}
+function del(id){if(kidsOf(id).length)return;const before=snap();Object.values(P).forEach(p=>{if(p.s===id)delete p.s});delete P[id];if(ego===id)ego=Object.keys(P)[0];commit(before);save();close();render(false)}
+function tab(which){const t=which==='tree';$('#tb-tree').setAttribute('aria-selected',t);$('#tb-list').setAttribute('aria-selected',!t);$('#v-tree').hidden=!t;$('#v-list').hidden=t;if(t)requestAnimationFrame(center)}
+
+const ORG={root:{name:'PT Lumbung Makmur Sentosa',head:'o_hendra',staff:[],kids:['ops','fin'],role:'Direktur Utama'},
+ ops:{name:'Direktorat Operasional',head:'o_sari',staff:[],kids:['it','gud'],role:'Direktur Operasional'},
+ fin:{name:'Direktorat Keuangan & SDM',head:'o_melati',staff:[],kids:['keu','sdm'],role:'Direktur Keuangan & SDM'},
+ it:{name:'Divisi IT',head:'o_yoga',staff:[],kids:['infra','app'],role:'Kepala Divisi IT'},
+ infra:{name:'Tim Infrastruktur',head:'o_rizal',staff:['bayu','o_nina'],kids:[],role:'Ketua Tim Infrastruktur'},
+ app:{name:'Tim Aplikasi',head:'o_laras',staff:['o_doni'],kids:[],role:'Ketua Tim Aplikasi'},
+ gud:{name:'Divisi Gudang',head:'o_taufik',staff:['o_wawan','o_eko'],kids:[],role:'Kepala Divisi Gudang'},
+ keu:{name:'Divisi Keuangan',head:'o_ratna',staff:['o_fitri','o_agung'],kids:[],role:'Kepala Divisi Keuangan'},
+ sdm:{name:'Divisi SDM',head:'o_bagus',staff:['o_indah'],kids:[],role:'Kepala Divisi SDM'}};
+const OP={o_hendra:{n:'Hendra Wijaya',p:'Hendra',g:'L'},o_sari:{n:'Sari Puspitasari',p:'Sari',g:'P'},o_melati:{n:'Melati Kusuma',p:'Melati',g:'P'},o_yoga:{n:'Yoga Pratama',p:'Yoga',g:'L'},
+ o_rizal:{n:'Rizal Hakim',p:'Rizal',g:'L'},o_nina:{n:'Nina Aulia',p:'Nina',g:'P'},o_laras:{n:'Laras Wening',p:'Laras',g:'P'},o_doni:{n:'Doni Saputra',p:'Doni',g:'L'},
+ o_taufik:{n:'Taufik Hidayat',p:'Taufik',g:'L'},o_wawan:{n:'Wawan Setiawan',p:'Wawan',g:'L'},o_eko:{n:'Eko Nugroho',p:'Eko',g:'L'},o_ratna:{n:'Ratna Dewanti',p:'Ratna',g:'P'},
+ o_fitri:{n:'Fitri Handayani',p:'Fitri',g:'P'},o_agung:{n:'Agung Prasetyo',p:'Agung',g:'L'},o_bagus:{n:'Bagus Santoso',p:'Bagus',g:'L'},o_indah:{n:'Indah Lestari',p:'Indah',g:'P'}};
+Object.keys(OP).forEach(k=>OP[k].id=k);
+const HOME={},UPAR={};Object.keys(ORG).forEach(u=>{HOME[ORG[u].head]=u;ORG[u].staff.forEach(s=>HOME[s]=u);ORG[u].kids.forEach(c=>UPAR[c]=u)});
+const isOrgP=id=>typeof id==='string'&&id.startsWith('o_');
+const PX=id=>P[id]||OP[id];
+const uChain=u=>{const c=[];while(u){c.unshift(u);u=UPAR[u]}return c};
+const ouAll=u=>{const U=ORG[u];return[U.head,...U.staff,...U.kids.flatMap(ouAll)]};
+const roleOf=id=>{const u=HOME[id];if(!u)return'';return ORG[u].head===id?ORG[u].role:'Staf '+ORG[u].name};
+function orgRel(id){const p=PX(id),hon=(p.g==='L'?'Pak ':'Bu ')+pn(p),eu=HOME[ego],ou=HOME[id];
+ if(!eu)return{call:hon,short:roleOf(id),rel:roleOf(id)+' · '+ORG[ou].name};
+ const ec=uChain(eu),eHead=ORG[eu].head===ego,sup=[];for(let i=ec.length-1-(eHead?1:0);i>=0;i--)sup.push(ORG[ec[i]].head);
+ const ix=sup.indexOf(id);let s;
+ if(ix===0)s='Atasan langsung';else if(ix===1)s='Atasan dari atasan';else if(ix>1)s='Pimpinan';
+ else if(uChain(ou).includes(eu)&&eHead)s=(ou===eu||UPAR[ou]===eu&&ORG[ou].head===id)?'Bawahan langsung':'Bawahan';
+ else if(ou===eu)s='Rekan satu tim';else if(UPAR[ou]&&UPAR[ou]===UPAR[eu])s='Rekan di '+ORG[UPAR[ou]].name;else{const oc=uChain(ou),lca=ec.filter(x=>oc.includes(x)).pop();s=lca&&lca!=='root'?'Satu direktorat':'Direktorat lain'}
+ const boss=ix>=0||ORG[ou].head===id;return{call:boss?hon:pn(p),short:s,rel:s+' · '+roleOf(id)}}
+const callOf=id=>isOrgP(id)?orgRel(id).call:addr(term(ego,id).call,pn(P[id]));
+const relOf=id=>isOrgP(id)?orgRel(id).rel:term(ego,id).rel;
+const MSG={'g:it':{u:1,m:[['o_yoga','Server gudang dimatikan Sabtu pukul 22.00 untuk pemeliharaan, mohon tim standby.'],['o_rizal','Siap, Pak. Tim Infrastruktur standby.']]},
+ 'r:o_sari|g:it':{u:1,ann:true,m:[['o_sari','Mohon laporan uptime sistem bulan ini dikirim sebelum Jumat. Terima kasih.']]},
+ 'd:bayu~o_rizal':{u:1,m:[['o_rizal','Bay, tolong cek backup harian tadi malam ya.']]},
+ 't:harjo':{u:3,m:[['bambang','Syawalan trah tahun ini di rumah Bulik Ani nggih, Ahad kedua Syawal.'],['ani','Nggih Mas, siap. Tolong dikabari jumlah yang datang per keluarga.'],['dewi','Kirana sama Raka ikut semua, Bulik.'],['putri','Foto syawalan tahun lalu sudah saya unggah ke album.'],['heru','Matur nuwun, Nduk.']]},
+ 'i:sri':{u:1,m:[['sri','Le, Ahad besok jadi pulang?'],['rina','Nadia kangen Mbah Uti.']]},
+ 'd:bambang~bayu':{u:1,m:[['bambang','Berkas sertifikat tanah Mbah sudah Pakdhe pindai, nanti dikirim ke sini.']]},
+ 'd:bayu~putri':{u:2,m:[['putri','Nitip tanya soal arisan trah bulan depan, nggih.'],['putri','Sama minta nomor Mas Arif.']]},
+ 'd:bayu~lukman':{u:1,m:[['lukman','Mas Bayu, nyuwun sewu, saya mau tanya soal lowongan kerja di kantor Mas.']]},
+ 'r:dimas|i:sri':{u:1,m:[['dimas','Pakdhe Joko, Budhe Sri, keluarga kami boleh pinjam tenda untuk khitanan bulan depan?']]}};
+const REQ={'d:bayu~lukman':{from:'lukman',st:{}},'r:dimas|i:sri':{from:'dimas',st:{}},'d:bayu~putri':{from:'putri',st:{bayu:'ok'}}};
+let PREF={},BLK={};try{PREF=JSON.parse(localStorage.getItem(KEY+'-pref'))||{};BLK=JSON.parse(localStorage.getItem(KEY+'-blk'))||{}}catch(e){}
+const savePriv=()=>{try{localStorage.setItem(KEY+'-pref',JSON.stringify(PREF));localStorage.setItem(KEY+'-blk',JSON.stringify(BLK))}catch(e){}};
+let CG=[];try{CG=JSON.parse(localStorage.getItem(KEY+'-cg'))||[]}catch(e){}
+CG.forEach(g=>{MSG[g.id]??={u:0,m:[]};if(g.req)REQ[g.id]=g.req});
+let picking=null;
+const ADMIN=['bambang'];
+const VER={marni:'none',kirana:'kid',raka:'kid',nadia:'kid',rina:{wit:['sri'],no:[]},dimas:{wit:[],no:[]}};
+function vs(id){if(isOrgP(id))return'ok';if(P[id]&&P[id].d)return'alm';const v=VER[id];if(!v)return'ok';if(typeof v==='string')return v;return v.no.length?'hold':'wait'}
+const VL={ok:'Terverifikasi',wait:'Menunggu konfirmasi',hold:'Ditinjau pengurus',none:'Belum bergabung',kid:'Dikelola orang tua',alm:'Almarhum/almarhumah'};
+const vmark=id=>{const s=vs(id);return s==='ok'||s==='wait'||s==='hold'?`<i class="vb v-${s}" title="${VL[s]}"></i>`:''};
+const eligible=(w,c)=>vs(w)==='ok'&&w!==c&&P[c]&&(ADMIN.includes(w)||closeOf(c).has(w));
+function verifTodo(){return Object.keys(P).filter(c=>{const s=vs(c),v=VER[c];if(s==='wait')return eligible(ego,c)&&!v.wit.includes(ego)&&!v.no.includes(ego);return s==='hold'&&ADMIN.includes(ego)})}
+const RULE='Aturan: perlu 2 saksi yang sudah terverifikasi, minimal satu keluarga dekat orang tersebut. Pengurus trah boleh menjadi salah satu saksi, tapi tidak bisa sendirian. Kalau satu keluarga dekat menyatakan "bukan dia", status ditahan dan ditinjau pengurus.';
+function vbox(id){const s=vs(id),v=VER[id],p=P[id];if(s==='alm')return'';
+ if(s==='ok')return`<div class="vbox"><b>✓ Terverifikasi</b><p class="mini">Akun ini sudah diakui oleh keluarganya.</p></div>`;
+ if(s==='kid')return`<div class="vbox"><b>Dikelola orang tua</b><p class="mini">Anak di bawah umur. Datanya diisi dan dikelola orang tuanya; tidak ada akun sendiri.</p></div>`;
+ if(s==='none')return`<div class="vbox"><b>Belum bergabung</b><p class="mini">Masih tercatat di silsilah, tapi belum punya akun.</p><div class="acts" style="margin-top:8px"><button class="btn pri" data-inv="${esc(id)}">Undang lewat WhatsApp</button></div></div>`;
+ const names=v.wit.map(w=>esc(who(w))).join(', ')||'belum ada';
+ if(s==='hold')return`<div class="vbox"><b>Ditinjau pengurus</b><p class="mini">Ada keluarga dekat yang menyatakan ini bukan ${esc(pn(p))}. Saksi yang setuju: ${names}.</p>${ADMIN.includes(ego)?`<div class="acts" style="margin-top:8px"><button class="btn pri" data-wa="${esc(id)}">Setujui setelah ditinjau</button><button class="btn del" data-wr="${esc(id)}">Tolak</button></div>`:''}</div>`;
+ const can=eligible(ego,id)&&!v.wit.includes(ego)&&!v.no.includes(ego);
+ return`<div class="vbox"><b>Menunggu konfirmasi · ${v.wit.length}/2 saksi</b><p class="mini">${esc(pn(p))} sudah membuka undangan dan mengklaim kartu ini. Saksi: ${names}.</p>
+ ${can?`<div class="acts" style="margin-top:8px"><button class="btn pri" data-wy="${esc(id)}">Ya, ini benar ${esc(pn(p))}</button><button class="btn" data-wn="${esc(id)}">Bukan dia</button></div>`:`<p class="mini" style="margin-top:6px">${v.wit.includes(ego)?'Anda sudah menjadi saksi.':v.no.includes(ego)?'Anda menyatakan bukan dia.':'Hanya keluarga dekat '+esc(pn(p))+' atau pengurus trah yang bisa menjadi saksi.'}</p>`}
+ <p class="mini" style="margin-top:6px">${RULE}</p></div>`}
+function witness(c,yes){const v=VER[c];if(typeof v!=='object')return;if(yes){if(!v.wit.includes(ego))v.wit.push(ego);if(v.wit.length>=2&&v.wit.some(x=>closeOf(c).has(x)))VER[c]='ok'}else if(!v.no.includes(ego))v.no.push(ego)}
+function verList(){const L=verifTodo();open(`<h3 style="margin:0 40px 4px 0;font-size:22px">Perlu konfirmasi Anda</h3><p class="rel">Anda diminta menjadi saksi karena termasuk keluarga dekat${ADMIN.includes(ego)?' atau pengurus trah':''}.</p>
+ ${L.length?L.map(c=>`<div class="vbox"><b>${esc(who(c))}</b><p class="mini">${esc(relOf(c))}</p><div class="acts" style="margin-top:8px">${vs(c)==='hold'?`<button class="btn pri" data-wa="${esc(c)}">Setujui setelah ditinjau</button><button class="btn del" data-wr="${esc(c)}">Tolak</button>`:`<button class="btn pri" data-wy="${esc(c)}">Ya, ini benar ${esc(pn(P[c]))}</button><button class="btn" data-wn="${esc(c)}">Bukan dia</button>`}</div></div>`).join(''):'<p class="mini" style="padding:0">Tidak ada yang perlu dikonfirmasi.</p>'}
+ <p class="mini" style="padding:0">${RULE}</p>`)}
+function afterVer(id,fromList){drawStrip();drawTree();drawRad();fromList?verList():detail(id)}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('#verBtn')){verList();return}
+ const inList=!!t.closest('.pn')&&!!$('#shb h3')&&$('#shb h3').textContent.startsWith('Perlu konfirmasi');
+ const y=t.closest('[data-wy]');if(y){witness(y.dataset.wy,true);afterVer(y.dataset.wy,inList);return}
+ const n=t.closest('[data-wn]');if(n){witness(n.dataset.wn,false);afterVer(n.dataset.wn,inList);return}
+ const ok=t.closest('[data-wa]');if(ok){VER[ok.dataset.wa]='ok';afterVer(ok.dataset.wa,inList);return}
+ const no=t.closest('[data-wr]');if(no){VER[no.dataset.wr]='none';afterVer(no.dataset.wr,inList);return}
+ const iv=t.closest('[data-inv]');if(iv){const id=iv.dataset.inv;iv.outerHTML=`<p class="mini" style="padding:0">Contoh: tautan undangan untuk ${esc(pn(P[id]))} dibuat dan siap dikirim lewat WA. Setelah membukanya, ia login dengan Google lalu menunggu 2 saksi.</p>`;if(typeof VER[id]==='string')VER[id]={wit:[],no:[]};drawTree();drawRad()}});
+const pairKey=(a,b)=>'d:'+[a,b].sort().join('~');
+function allowed(s,r){if(s===r)return true;if((BLK[r]||[]).includes(s))return false;if(isOrgP(s)||isOrgP(r)||(HOME[s]&&HOME[r]))return(PREF[r]||'dekat')!=='izin';const p=PREF[r]||'dekat';if(p==='trah')return true;if(p==='izin')return false;return closeOf(r).has(s)}
+function st(k,m){const R=REQ[k];if(!R||m===R.from)return'ok';if(!R.st[m])R.st[m]=allowed(R.from,m)?'ok':'pending';return R.st[m]}
+function canon(id){const p=P[id],s=p.s&&P[p.s]?P[p.s]:null;if(!s)return id;const bp=x=>!!(x.f||x.m);if(bp(p)&&!bp(s))return id;if(bp(s)&&!bp(p))return s.id;return p.g==='L'?id:s.id}
+function inti(x){const p=P[x],s=p.s&&P[p.s]?p.s:null;return[x,...(s?[s]:[]),...kidsOf(x,s||'__').map(k=>k.id)]}
+function turunan(x){const S=subtree(x);[...S].forEach(k=>{const s=P[k].s;if(s&&P[s])S.add(s)});return[...S]}
+const coupleN=x=>{const p=P[x],s=p.s&&P[p.s]?P[p.s]:null;return pn(p)+(s?' & '+pn(s):'')};
+function info(key){const t=key.slice(0,1),x=key.slice(2);
+ if(t==='d'){const[a1,b1]=x.split('~');if(!PX(a1)||!PX(b1))return null;const o=a1===ego?b1:b1===ego?a1:a1;return{name:callOf(o),mem:[a1,b1],av:ini(PX(o).n),g:PX(o).g,dm:1,other:o}}
+ if(t==='g')return ORG[x]?{name:ORG[x].name,mem:ouAll(x),av:ini(ORG[x].name),grp:1,org:1,auto:'struktur organisasi'}:null;
+ if(t==='i')return P[x]?{name:'Keluarga '+coupleN(x),mem:inti(x),av:ini(pn(P[x])),grp:1,auto:'keluarga inti: suami-istri dan anak-anaknya'}:null;
+ if(t==='t')return P[x]?{name:'Bani '+pn(P[x]),mem:turunan(x),av:'B'+ini(pn(P[x]))[0],grp:1,auto:'seluruh keturunan beserta menantu'}:null;
+ if(t==='r'){const[sid,gk]=x.split('|');const gi=PX(sid)&&info(gk);if(!gi)return null;
+  return{name:(sid===ego?'Saya':pn(PX(sid)))+' ↔ '+gi.name,mem:[sid,...gi.mem.filter(m=>m!==sid)],av:'↔',grp:1,room:1,sid,gk,gname:gi.name}}
+ const g=CG.find(c=>c.id===key);return g?{name:g.name,mem:g.ids.filter(i=>P[i]),av:ini(g.name),grp:1,sid:g.ids[0],custom:1}:null}
+const inBase=k=>{const i=info(k);return!!i&&i.mem.includes(ego)};
+const isMem=k=>inBase(k)&&st(k,ego)==='ok';
+const pendingFor=()=>Object.keys(REQ).filter(k=>MSG[k]&&MSG[k].m.length&&inBase(k)&&st(k,ego)==='pending');
+function waiting(k){const R=REQ[k];if(!R||R.from!==ego)return false;const i=info(k);return!i.mem.filter(m=>m!==ego).some(m=>st(k,m)==='ok')}
+function grpBtn(gk,label){const i=info(gk);if(!i)return'';
+ return isMem(gk)?`<button class="btn" data-chat="${esc(gk)}">Grup ${esc(label)} · ${i.mem.length} orang</button>`
+  :`<button class="btn" data-chat="${esc('r:'+ego+'|'+gk)}">Kirim pesan ke ${esc(label)} · ${i.mem.length} orang</button>`}
+function chatBtns(id){if(!P[id])return'';const b=[],c=canon(id),p=P[id];
+ if(id!==ego&&vs(id)!=='ok'){b.push(`<p class="mini" style="padding:0">Chat pribadi tersedia setelah ${esc(pn(p))} bergabung dan terverifikasi.</p>`)}else if(id!==ego){const k=pairKey(ego,id),R=REQ[k];const direct=allowed(ego,id)||(R&&(R.from===id||R.st[id]==='ok'));
+  b.push(`<button class="btn pri" data-chat="${esc(k)}">${direct?'Chat pribadi dengan ':'Kirim permintaan chat ke '}${esc(pn(p))}</button>`);
+  if(!direct)b.push(`<p class="mini" style="padding:0">${esc(pn(p))} hanya menerima chat langsung dari keluarga dekatnya. Pesan pertama Anda masuk ke kotak Permintaan miliknya.</p>`)}
+ if(p.s||kidsOf(id).length)b.push(grpBtn('i:'+c,'keluarga '+coupleN(c)));
+ if(kidsOf(id).some(k=>kidsOf(k.id).length))b.push(grpBtn('t:'+c,'Bani '+pn(P[c])));
+ if(b.some(x=>x.includes('data-chat="r:')))b.push('<p class="mini" style="padding:0">Anda bukan anggota grup itu, jadi isinya tetap tertutup. Pesan Anda masuk ke room terpisah; anggota yang belum mengizinkan Anda menerimanya sebagai permintaan.</p>');
+ return b.join('')}
+function drawStrip(){const ks=Object.keys(MSG).filter(k=>isMem(k)&&(MSG[k].m.length||MSG[k].u||k.startsWith('c:'))).sort((a,b)=>MSG[b].u-MSG[a].u||(MSG[b].t||0)-(MSG[a].t||0));
+ const pr=pendingFor().length,pv=verifTodo().length;
+ $('#strip').innerHTML=`<button class="ch new" id="stripNew"><span class="av">+</span><span class="lb">Grup baru</span></button>`+(pv?`<button class="ch" id="verBtn"><em class="bdg">${pv}</em><span class="av" style="background:#2e8b57">✓</span><span class="lb">Perlu konfirmasi</span></button>`:'')+(pr?`<button class="ch" id="inboxBtn"><em class="bdg">${pr}</em><span class="av" style="background:var(--acc);color:#2a1a0e">?</span><span class="lb">Permintaan</span></button>`:'')+ks.map(k=>{const i=info(k),u=MSG[k].u;
+ return `<button class="ch${i.grp?' grp':''}" data-chat="${esc(k)}">${u?`<em class="bdg">${u}</em>`:''}<span class="av ${i.g||''}">${esc(i.av)}</span><span class="lb">${esc(i.name)}</span></button>`}).join('')}
+function who(s){if(s===ego)return'Saya';return PX(s)?callOf(s):'Anggota'}
+function inbox(){const ks=pendingFor();
+ open(`<h3 style="margin:0 40px 4px 0;font-size:22px">Permintaan chat</h3><p class="rel">Dari orang yang belum Anda izinkan menghubungi langsung. Pengirim tidak diberi tahu kalau Anda mengabaikan atau memblokir.</p>
+ ${ks.length?ks.map(k=>{const R=REQ[k],i=info(k),f=MSG[k].m[0];return `<div style="border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin:10px 0">
+  <b>${esc(who(R.from))}</b> <span class="mini" style="padding:0">${i.dm?'ingin chat pribadi':'mengirim ke '+esc(i.gname||i.name)}</span>
+  <p style="margin:6px 0 10px">"${esc(f[1])}"</p><div class="acts" style="margin:0"><button class="btn pri" data-acc="${esc(k)}">Terima</button><button class="btn" data-ign="${esc(k)}">Abaikan</button><button class="btn del" data-blk="${esc(k)}">Blokir</button></div></div>`}).join(''):'<p class="mini" style="padding:0">Tidak ada permintaan.</p>'}`)}
+function privacy(){const p=PREF[ego]||'dekat',C=[...closeOf(ego)].filter(x=>x!==ego&&P[x]),B=(BLK[ego]||[]).filter(x=>P[x]);
+ const opt=(v,t,d)=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd);cursor:pointer"><input type="radio" name="pv" value="${v}"${p===v?' checked':''} style="width:22px;height:22px;margin-top:2px"><span><b>${t}</b><br><span class="mini" style="padding:0">${d}</span></span></label>`;
+ open(`<h3 style="margin:0 40px 4px 0;font-size:22px">Siapa boleh langsung menghubungi ${esc(pn(P[ego]))}?</h3>
+ <form id="pvF">${opt('dekat','Keluarga dekat langsung, lainnya lewat permintaan','Disarankan. Keluarga dekat: '+esc(C.map(x=>pn(P[x])).join(', ')))}${opt('trah','Semua anggota trah boleh langsung','Siapa pun di pohon bisa japri dan memasukkan Anda ke grup.')}${opt('izin','Semua lewat permintaan','Bahkan keluarga dekat harus menunggu Anda menerima.')}</form>
+ <h4>Diblokir</h4>${B.length?B.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>${esc(who(x))}</span><button class="btn" data-unb="${esc(x)}">Buka blokir</button></div>`).join(''):'<p class="mini" style="padding:0">Belum ada.</p>'}
+ <p class="mini" style="padding:0;margin-top:10px">Grup keluarga inti dan Bani yang memang Anda ikuti tidak butuh izin.</p>`)}
+function openChat(key){const i=info(key);if(!i)return;
+ if(!i.mem.includes(ego)){const rk='r:'+ego+'|'+key;open(`<h3 style="margin:0 40px 6px 0;font-size:21px">${esc(i.name)}</h3><p class="rel">Ini grup internal, dan Anda bukan anggotanya, jadi isinya tidak bisa dibuka.</p><div class="acts"><button class="btn pri" data-chat="${esc(rk)}">Kirim pesan ke ${esc(i.name)}</button></div>`);return}
+ const s0=st(key,ego);if(s0!=='ok'){if(i.dm){REQ[key].st[ego]='ok'}else{inbox();return}}
+ const R=MSG[key];if(R)R.u=0;drawStrip();drawTree();drawRad();
+ const W=waiting(key),ms=R?R.m:[],ann=!!(R&&R.ann),owner=(i.room||i.custom)&&i.sid===ego,canSend=(!ann||!i.room||owner)&&!(W&&ms.length);
+ const mem=REQ[key]?i.mem.filter(x=>PX(x)&&(x===ego||st(key,x)==='ok')):i.mem.filter(x=>PX(x));
+ const chips=(W||(i.room&&i.sid===ego&&!REQ[key]))?(i.room?`<span>Saya</span><span>${esc(i.gname)}</span>`:mem.map(x=>`<span>${esc(x===ego?'Saya':pn(PX(x)))}</span>`).join('')):mem.slice(0,10).map(x=>`<span>${esc(x===ego?'Saya':pn(PX(x)))}</span>`).join('')+(mem.length>10?`<span>+${mem.length-10} lagi</span>`:'');
+ const note=i.room?`<p class="mini" style="padding:0">Room terpisah: ${esc(i.sid===ego?'Anda':pn(PX(i.sid)))} + anggota ${esc(i.gname)} yang menerima. Grup internal ${esc(i.gname)} tidak ikut terbaca.</p>
+  ${owner?`<div class="seg" role="group" aria-label="Siapa boleh menulis" style="margin:6px 0"><button data-ann="0" data-k="${esc(key)}" aria-pressed="${!ann}">Semua boleh membalas</button><button data-ann="1" data-k="${esc(key)}" aria-pressed="${ann}">Hanya pengumuman</button></div>`:''}`
+  :i.org?`<p class="mini" style="padding:0">Anggota otomatis mengikuti struktur organisasi. Pegawai yang masuk atau pindah ke ${esc(i.name)} langsung ikut; yang keluar atau pindah ke unit lain otomatis keluar dari grup.</p>`:i.auto?`<p class="mini" style="padding:0">Anggota otomatis mengikuti pohon (${esc(i.auto)}). Bayi atau menantu baru langsung ikut masuk.</p>`:'';
+ const wait=W&&ms.length?`<p class="mini" style="padding:0">${i.dm?`Menunggu ${esc(pn(PX(i.other)))} menerima. Anda bisa mengirim pesan lagi setelah diterima.`:'Terkirim. Menunggu tanggapan; Anda bisa menulis lagi setelah ada yang menerima.'}</p>`:'';
+ const first=i.dm&&!ms.length&&!allowed(ego,i.other)&&!(REQ[key]&&REQ[key].from===i.other);
+ open(`<div class="cht"><div style="display:flex;gap:10px;align-items:center;margin-right:40px">${i.dm?`<span class="av ${PX(i.other).g}" style="width:44px;height:44px;font-size:15px">${esc(ini(PX(i.other).n))}</span>`:''}<h3 style="margin:0;font-size:21px;line-height:1.2;flex:1">${esc(i.name)}</h3>${i.dm?`<button class="btn" data-prof="${esc(i.other)}" style="min-height:38px;padding:0 12px;font-size:14px">Profil</button>`:''}</div>
+ ${i.dm?`<p class="mini" style="padding:0;margin-top:4px">${esc(relOf(i.other))}</p>`:''}
+ ${first?`<p class="mini" style="padding:0">${esc(pn(PX(i.other)))} hanya menerima chat langsung dari keluarga dekatnya. Pesan pertama Anda akan masuk ke kotak Permintaan miliknya.</p>`:''}
+ ${i.dm?'':`<div class="mem">${chips}</div>`}
+ ${note}
+ <div class="msgs" id="msgs">${ms.map(([s,t])=>`<div class="msg${s===ego?' me':''}">${s===ego?'':`<span class="who">${esc(who(s))}</span>`}${esc(t)}</div>`).join('')||`<p class="mini" style="padding:0">${i.dm?'Belum ada pesan. Sapa '+esc(i.name)+' duluan.':i.room?'Room ini baru terbentuk saat pesan pertama dikirim.':'Belum ada pesan.'}</p>`}</div>
+ ${wait}${canSend?`<form class="send" id="sendF" data-k="${esc(key)}"><input id="sendI" placeholder="Tulis pesan…" autocomplete="off" aria-label="Tulis pesan"><button class="btn pri" type="submit">Kirim</button></form>`:(W?'':`<p class="mini" style="padding:0">Room ini hanya untuk pengumuman dari ${esc(pn(PX(i.sid)))}.</p>`)}</div>`);
+ const m=$('#msgs');m.scrollTop=m.scrollHeight}
+function setFocus(f){focus=f;expanded.clear();$('#fNear').setAttribute('aria-pressed',f);$('#fAll').setAttribute('aria-pressed',!f);zoom=null;drawTree();requestAnimationFrame(center)}
+function startPick(){picking=new Set();document.body.classList.add('picking');$('#pickN').textContent='Ketuk orang di pohon untuk dipilih';setFocus(false);tab('tree')}
+function endPick(){picking=null;document.body.classList.remove('picking');drawTree();drawRad()}
+function makeGroup(){if(!picking||!picking.size){$('#pickN').textContent='Pilih minimal satu orang dulu';return}const ids=[ego,...picking];endPick();
+ const pend=ids.filter(x=>x!==ego&&!allowed(ego,x));
+ open(`<h3 style="margin:0 40px 8px 0;font-size:22px">Nama grup</h3><p class="rel">${ids.length} orang: ${ids.map(x=>esc(x===ego?'Saya':pn(P[x]))).join(', ')}</p>
+ ${pend.length?`<p class="mini" style="padding:0">${pend.length} orang akan menerima ajakan dulu dan baru ikut masuk setelah menerima.</p>`:''}
+ <form class="fm" id="grpF" data-ids="${esc(ids.join(','))}"><label for="gn">Nama grup</label><input id="gn" value="Grup pilihan" autocomplete="off"><div class="acts"><button class="btn pri" type="submit">Buat grup</button><button class="btn" type="button" data-x>Batal</button></div></form>`)}
+document.addEventListener('submit',e=>{if(e.target.id==='sendF'){e.preventDefault();const v=$('#sendI').value.trim();if(!v)return;const k=e.target.dataset.k,i=info(k);
+  if(!MSG[k]||!MSG[k].m.length){if((i.dm||i.room)&&!REQ[k]){const others=i.mem.filter(m=>m!==ego);if(others.some(m=>!allowed(ego,m)))REQ[k]={from:ego,st:{}}}}
+  MSG[k]??={u:0,m:[]};MSG[k].m.push([ego,v]);MSG[k].t=Date.now();openChat(k);$('#sendI')?.focus()}
+ if(e.target.id==='grpF'){e.preventDefault();const id='c:'+Date.now(),ids=e.target.dataset.ids.split(','),g={id,name:$('#gn').value.trim()||'Grup pilihan',ids};
+  if(ids.some(x=>x!==ego&&!allowed(ego,x))){REQ[id]={from:ego,st:{}};g.req=REQ[id]}
+  CG.push(g);MSG[id]={u:0,m:[[ego,'Membuat grup "'+g.name+'"']]};try{localStorage.setItem(KEY+'-cg',JSON.stringify(CG))}catch(e){}close();drawStrip();openChat(id)}});
+document.addEventListener('change',e=>{if(e.target.name==='pv'){PREF[ego]=e.target.value;savePriv();drawStrip()}});
+document.addEventListener('click',e=>{if(e.target.closest('#stripNew'))startPick();if(e.target.closest('#inboxBtn'))inbox();if(e.target.closest('#privBtn'))privacy();
+ const an=e.target.closest('[data-ann]');if(an){const k=an.dataset.k;MSG[k]??={u:0,m:[]};MSG[k].ann=an.dataset.ann==='1';openChat(k)}
+ const ac=e.target.closest('[data-acc]');if(ac){REQ[ac.dataset.acc].st[ego]='ok';openChat(ac.dataset.acc);return}
+ const ig=e.target.closest('[data-ign]');if(ig){REQ[ig.dataset.ign].st[ego]='ignored';drawStrip();inbox();return}
+ const bl=e.target.closest('[data-blk]');if(bl){const R=REQ[bl.dataset.blk];R.st[ego]='ignored';(BLK[ego]??=[]).includes(R.from)||BLK[ego].push(R.from);savePriv();drawStrip();inbox();return}
+ const ub=e.target.closest('[data-unb]');if(ub){BLK[ego]=(BLK[ego]||[]).filter(x=>x!==ub.dataset.unb);savePriv();privacy()}});
+$('#fNear').onclick=()=>setFocus(true);$('#fAll').onclick=()=>setFocus(false);
+$('#pickBtn').onclick=startPick;$('#pickOk').onclick=makeGroup;$('#pickNo').onclick=endPick;
+const BC=['#2f6fb0','#2e8b57','#c0632b','#8e44ad','#b8336a','#1f8a8a','#7a6a1f'];
+function branchOf(id,seen){seen=seen||new Set();if(seen.has(id))return null;seen.add(id);const p=P[id];if(!p)return null;
+ const par=[p.f,p.m].filter(x=>x&&P[x]);if(!par.length){const s=p.s&&P[p.s];return s&&(s.f||s.m)?branchOf(s.id,seen):null}
+ if(par.every(x=>!P[x].f&&!P[x].m&&!(P[x].s&&P[P[x].s]&&(P[P[x].s].f||P[P[x].s].m))))return id;return branchOf(par[0],seen)}
+function ringFor(e,id,dp){if(id===e)return 0;const t=term(e,id);
+ if(t.cat==='via'&&P[e].s&&!dp)return ringFor(P[e].s,id,1)||1;
+ if(t.cat==='sp'||((t.cat==='anc'||t.cat==='desc'||t.cat==='sib')&&t.d===1)||/mertua/.test(t.call))return 1;
+ if(t.cat==='down'){const ps=[P[id].f,P[id].m].filter(q=>q&&P[q]&&q!==e);return Math.min(3,Math.min(...ps.map(q=>ringFor(e,q,dp)),2)+1)}
+ if(((t.cat==='anc'||t.cat==='desc')&&t.d===2)||t.cat==='up1'||t.cat==='ipar'||/^(Mantu|Pakdhe|Budhe|Paklik|Bulik|Mbah Kakung|Mbah Putri)$/.test(t.call)||/ipar/.test(t.call))return 2;return 3}
+let radRO=null;
+let bpath=null;
+function rootUnits(){const out=[];Object.values(P).filter(p=>!p.f&&!p.m&&!(p.s&&P[p.s]&&(P[p.s].f||P[p.s].m))).forEach(p=>{const c='u:'+canon(p.id);if(!out.includes(c))out.push(c)});out.push('ou:root');return out}
+function uKids(u){if(u.startsWith('ou:')){const U=ORG[u.slice(3)];return[{t:'p',id:U.head},...U.staff.map(id=>({t:'p',id})),...U.kids.map(k=>({t:'u',id:'ou:'+k}))]}const x=u.slice(2),p=P[x];if(!p)return[];const s=p.s&&P[p.s]?p.s:null;const out=[{t:'p',id:x}];if(s)out.push({t:'p',id:s});
+ kidsOf(x,s||'__').forEach(k=>out.push((k.s&&P[k.s])||kidsOf(k.id).length?{t:'u',id:'u:'+canon(k.id)}:{t:'p',id:k.id}));return out}
+const uMem=u=>u.startsWith('ou:')?ouAll(u.slice(3)):turunan(u.slice(2));
+const uName=(u,lvl)=>u.startsWith('ou:')?ORG[u.slice(3)].name:lvl===0?'Trah Mbah '+pn(P[u.slice(2)]):'Keluarga '+coupleN(u.slice(2));
+function uUnread(u){const M=new Set(uMem(u));let n=0;M.forEach(x=>{const k=pairKey(ego,x);if(x!==ego&&isMem(k))n+=MSG[k]?.u||0});
+ const G2=new Set();const walk=v=>{(v.startsWith('ou:')?['g:'+v.slice(3)]:['i:'+v.slice(2),'t:'+v.slice(2)]).forEach(k=>{G2.add(k);if(MSG[k]&&isMem(k))n+=MSG[k].u});uKids(v).forEach(c=>c.t==='u'&&walk(c.id))};walk(u);
+ Object.keys(MSG).filter(k=>k.startsWith('r:')&&isMem(k)&&(M.has(k.slice(2).split('|')[0])||G2.has(k.slice(2).split('|')[1]))).forEach(k=>n+=MSG[k].u);return n}
+function pathToEgo(org){const R=rootUnits().filter(r=>org?r.startsWith('ou:'):!r.startsWith('ou:'));const dfs=(u,acc)=>{const ch=uKids(u);if(ch.some(c=>c.t==='p'&&c.id===ego))return[...acc,u];for(const c of ch)if(c.t==='u'){const r=dfs(c.id,[...acc,u]);if(r)return r}return null};
+ for(const r of R){const x=dfs(r,[]);if(x)return x}return[]}
+function packXY(rs){if(window.d3&&d3.packSiblings){const cs=rs.map(r=>({r}));d3.packSiblings(cs);const e=d3.packEnclose(cs);return{cs:cs.map(c=>({x:c.x-e.x,y:c.y-e.y,r:c.r})),R:e.r}}
+ const n=rs.length;if(n===1)return{cs:[{x:0,y:0,r:rs[0]}],R:rs[0]};const mx=Math.max(...rs),RR=mx/Math.sin(Math.PI/n)+0.1;return{cs:rs.map((r,i)=>({x:RR*Math.cos(-Math.PI/2+i*2*Math.PI/n),y:RR*Math.sin(-Math.PI/2+i*2*Math.PI/n),r})),R:RR+mx}}
+function drawRad(){const box=$('#rad');if(!box)return;if(!Object.keys(P).length||!P[ego]){box.innerHTML='';$('#crumb').innerHTML='';$('#bacts').innerHTML='';return}
+ if(bpath===null)bpath=pathToEgo();bpath=bpath.filter(u=>u.startsWith('ou:')?ORG[u.slice(3)]:P[u.slice(2)]);
+ const lvl=bpath.length,cur=lvl?bpath[lvl-1]:null,items=lvl?uKids(cur):rootUnits().map(id=>({t:'u',id}));
+ const W=box.clientWidth||360,H=box.clientHeight||W;
+ const mineSet=new Set([...pathToEgo(),...pathToEgo(1)]);
+ const rs=items.map(it=>it.t==='u'?34+16*Math.sqrt(uMem(it.id).length):50);
+ const {cs,R}=packXY(rs.map(r=>r+6));let k=Math.min(1.5,(Math.min(W,H)/2-6)/R);if(items.length===1)k=Math.min(k,Math.min(W,H)*.34/rs[0]);
+ box.innerHTML=items.map((it,i)=>{const c=cs[i],X=W/2+c.x*k,Y=H/2+c.y*k,r=(c.r-6)*k;
+  if(it.t==='u'){const og=it.id.startsWith('ou:'),x=og?it.id.slice(3):it.id.slice(2),n=uMem(it.id).length,u=uUnread(it.id),col=og?OC(x):BC[Math.max(0,brIdx(x))%BC.length];
+   return `<button class="bu${mineSet.has(it.id)?' mine':''}" data-u="${esc(it.id)}" style="left:${X}px;top:${Y}px;width:${2*r}px;height:${2*r}px;--bc:${lvl===0?(og?'#2d4372':'var(--sog)'):col}">${u?`<em class="bdg">${u}</em>`:''}<b>${esc(uName(it.id,lvl))}</b><small>${n} orang${mineSet.has(it.id)?' · ada Anda':''}</small></button>`}
+  if(isOrgP(it.id)||(cur&&cur.startsWith('ou:'))){const p=PX(it.id),me=it.id===ego,R2=me?null:orgRel(it.id),pk=pairKey(ego,it.id),u=!me&&isMem(pk)?MSG[pk]?.u||0:0;
+   return `<button class="bpn${me?' me':''}" data-id="${esc(it.id)}" style="left:${X}px;top:${Y-8*k}px;--k:${Math.max(.55,Math.min(1.25,k)).toFixed(2)};--bc:${me?'var(--acc)':OC(HOME[it.id])}">${u?`<em class="bdg">${u}</em>`:''}<span class="av ${p.g}">${esc(ini(p.n))}</span><span class="c">${esc(me?'Saya':R2.call)}</span><span class="nm2" style="font-size:13px;color:var(--mut);line-height:1.15;text-align:center">${esc(me?roleOf(ego):R2.short)}</span></button>`}
+  const p=P[it.id],t=term(ego,it.id),pk=pairKey(ego,it.id),u=it.id!==ego&&isMem(pk)?MSG[pk]?.u||0:0,lab=it.id===ego?'Saya':(HON.includes(t.call)?t.call+' '+pn(p):pn(p)+' · '+t.call);
+  return `<button class="bpn v-${vs(it.id)}${it.id===ego?' me':''}${picking&&picking.has(it.id)?' sel':''}" data-id="${esc(it.id)}" style="left:${X}px;top:${Y-8*k}px;--k:${Math.max(.55,Math.min(1.25,k)).toFixed(2)};--bc:${it.id===ego?'var(--acc)':BC[Math.max(0,brIdx(it.id))%BC.length]}">${u?`<em class="bdg">${u}</em>`:''}<span class="av ${p.g}">${esc(ini(p.n))}${vmark(it.id)}</span><span class="c">${esc(lab)}</span></button>`}).join('');
+ $('#crumb').innerHTML=`${lvl?'<button data-bk="0">Semua</button>':'<b>Semua</b>'}`+bpath.map((u,i)=>`<span>›</span>${i===lvl-1?`<b>${esc(uName(u,i))}</b>`:`<button data-bk="${i+1}">${esc(uName(u,i))}</button>`}`).join('');
+ let acts='';if(cur&&cur.startsWith('ou:')){const x=cur.slice(3);acts+=grpBtn('g:'+x,ORG[x].name).replace('class="btn"','class="btn pri"')}else if(cur){const x=cur.slice(2),gk=(kidsOf(x).some(c=>kidsOf(c.id).length)?'t:':'i:')+x;acts+=grpBtn(gk,lvl===1?'Trah '+pn(P[x]):'keluarga '+coupleN(x)).replace('class="btn"','class="btn pri"')}
+ const pe=pathToEgo();if(pe.join()!==bpath.join())acts+=`<button class="btn" id="bubMe">Ke keluarga saya</button>`;const po=pathToEgo(1);if(po.length&&po.join()!==bpath.join())acts+=`<button class="btn" id="bubOrg">Ke tim saya</button>`;
+ $('#bacts').innerHTML=acts;
+ $('#bhint').textContent=lvl===0?'Ketuk gelembung untuk masuk':items.some(i=>i.t==='u')?'Ketuk gelembung keluarga untuk masuk lebih dalam, ketuk orang untuk langsung chat pribadi':'Ketuk orang untuk langsung chat pribadi';
+ if(!radRO){radRO=new ResizeObserver(()=>drawRad());radRO.observe(box)}}
+function brIdx(x){const b=branchOf(x);if(!b)return -1;const brs=[...new Set(Object.keys(P).map(y=>branchOf(y)).filter(Boolean))].sort((m,n)=>byAge(P[m],P[n]));return brs.indexOf(b)}
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function animSwap(cls,from,origin){const box=$('#rad');if(RM.matches){drawRad();return}if(origin)box.style.transformOrigin=origin;box.classList.add(cls);
+ setTimeout(()=>{box.classList.remove(cls);box.classList.add(from);drawRad();box.style.transformOrigin='50% 50%';requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.remove(from)))},230)}
+function bubIn(u,el){const b=$('#rad').getBoundingClientRect(),r=el.getBoundingClientRect();bpath=[...(bpath||[]),u];animSwap('zin','from',`${r.left-b.left+r.width/2}px ${r.top-b.top+r.height/2}px`)}
+function bubTo(n){bpath=(bpath||[]).slice(0,n);animSwap('zout','fromBig')}
+document.addEventListener('click',e=>{if(e.target.closest('#bubMe')){bpath=pathToEgo();animSwap('zin','from')}if(e.target.closest('#bubOrg')){bpath=pathToEgo(1);animSwap('zin','from')}});
+const OCOL=['#2d4372','#1f8a8a','#7a5c2e','#8e44ad','#b8336a'];function OC(u){const c=uChain(u||'root');return c.length<2?'#2d4372':OCOL[(ORG.root.kids.indexOf(c[1])+1)%OCOL.length]}
+function orgDetail(id){const p=OP[id],R2=orgRel(id),u=HOME[id];
+ open(`<div class="dh"><span class="av ${p.g}">${esc(ini(p.n))}</span><div><h3>${esc(p.n)}</h3><p>${esc(roleOf(id))}</p></div></div>
+ <div class="big">${esc(R2.short)}</div><p class="rel">${esc(uChain(u).map(x=>ORG[x].name).join(' › '))}</p>
+ <div class="chacts"><button class="btn pri" data-chat="${esc(pairKey(ego,id))}">Chat pribadi dengan ${esc(R2.call)}</button>${grpBtn('g:'+u,ORG[u].name)}</div>
+ <p class="mini" style="padding:0">Contoh fiktif. Di kantor, sebutan dihitung dari struktur organisasi: atasan langsung, rekan satu tim, bawahan, dan seterusnya.</p>`)}
+function setView(rad){document.body.classList.toggle('vrad',rad);$('#vRad').setAttribute('aria-pressed',rad);$('#vTree').setAttribute('aria-pressed',!rad);try{localStorage.setItem(KEY+'-view',rad?'rad':'tree')}catch(e){}if(rad)drawRad();else{zoom=null;drawTree();requestAnimationFrame(center)}}
+$('#vRad').onclick=()=>setView(true);$('#vTree').onclick=()=>setView(false);
+{let v='rad';try{v=localStorage.getItem(KEY+'-view')||'rad'}catch(e){}document.body.classList.toggle('vrad',v==='rad');$('#vRad').setAttribute('aria-pressed',v==='rad');$('#vTree').setAttribute('aria-pressed',v!=='rad')}
+render(false);setTimeout(connect,0);
+$('#ego').addEventListener('change',e=>setEgo(e.target.value));
+$('#tb-tree').onclick=()=>tab('tree');$('#tb-list').onclick=()=>tab('list');
+$('#q').addEventListener('input',drawList);
+$('#addBtn').onclick=()=>form();
+$('#zi').onclick=()=>{zoom=Math.min(1.4,zoom+.15);$('#tree').style.zoom=zoom};
+$('#zo').onclick=()=>{zoom=Math.max(.4,zoom-.15);$('#tree').style.zoom=zoom};
+$('#zc').onclick=center;
+$('#rst').onclick=()=>{if(mode!=='local')return;load(SAMPLE);ego='bayu';zoom=null;save();render(true)};
+document.addEventListener('click',e=>{const pk=e.target.closest('.nd,.rn,.bpn');if(pk&&picking&&pk.dataset.id){const id=pk.dataset.id;if(id!==ego){picking.has(id)?picking.delete(id):picking.add(id);pk.classList.toggle('sel')}$('#pickN').textContent=`${picking.size} orang dipilih (Anda ikut otomatis)`;return}
+ const bu=e.target.closest('.bu');if(bu){bubIn(bu.dataset.u,bu);return}
+ const bk=e.target.closest('[data-bk]');if(bk){bubTo(+bk.dataset.bk);return}
+ const bp=e.target.closest('.bpn');if(bp){const id=bp.dataset.id;id===ego||vs(id)!=='ok'?detail(id):openChat(pairKey(ego,id));return}
+ const pf=e.target.closest('[data-prof]');if(pf){detail(pf.dataset.prof);return}
+ const n=e.target.closest('.nd,.row,.rn');if(n&&n.dataset.id){detail(n.dataset.id);return}
+ if(e.target.closest('.rmore')){setView(false);setFocus(false);return}
+ const ct=e.target.closest('[data-chat]');if(ct){openChat(ct.dataset.chat);return}
+ const ex=e.target.closest('[data-exp]');if(ex){subtree(ex.dataset.exp).forEach(x=>expanded.add(x));drawTree();return}
+ if(e.target.closest('[data-x]')){close();return}
+ const be=e.target.closest('[data-be]');if(be){close();setEgo(be.dataset.be);tab('tree');return}
+ const ed=e.target.closest('[data-ed]');if(ed){form(ed.dataset.ed);return}
+ const dl=e.target.closest('[data-del]');if(dl){del(dl.dataset.del);return}
+ const eg=e.target.closest('[data-ego]');if(eg){setEgo(eg.dataset.ego);tab('tree');$('#tw').scrollIntoView({behavior:'smooth',block:'start'})}});
+document.addEventListener('submit',e=>{if(e.target.id==='fm')submit(e)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sh').hidden)close()});
+}
+</script>
+</body>
+</html>

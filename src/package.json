@@ -1,0 +1,11 @@
+{
+  "name": "pohon-trah-firebase-bundle",
+  "private": true,
+  "scripts": {
+    "bundle": "esbuild store-firebase.src.js --bundle --format=iife --minify --target=es2019 --outfile=../store-firebase.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "firebase": "^13.4.0"
+  }
+}

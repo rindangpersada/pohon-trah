@@ -1,0 +1,51 @@
+from playwright.sync_api import sync_playwright
+U='http://localhost:8765/index.html?mock=1&user='
+with sync_playwright() as p:
+    br=p.chromium.launch();ctx=br.new_context(viewport={'width':390,'height':844},device_scale_factor=2);ctx.add_init_script("Object.defineProperty(window,'GOOGLE_CLIENT_ID',{get(){return ''},set(v){}})")
+    errs=[];A=ctx.new_page();A.on('pageerror',lambda e:errs.append(str(e)));A.goto(U+'rindangp@gmail.com');A.wait_for_timeout(500)
+    A.click('#gLogin');A.wait_for_timeout(300);A.click('#gAddMe');A.wait_for_timeout(200);A.fill('#fk','Rindang');A.select_option('#fg','L');A.fill('#fb','1980');A.click('#fm button[type=submit]');A.wait_for_timeout(700)
+    ids=lambda: A.evaluate("Object.fromEntries(Object.values(P).map(p=>[p.p||p.n,p.id]))")
+    def add(n,g,sp='',ch='',par='',b='',d='',auto=None,p2=None,ex=''):
+        A.keyboard.press('Escape');A.wait_for_timeout(100);A.click('#addBtn');A.wait_for_timeout(150);A.fill('#fk',n);A.select_option('#fg',g)
+        if b:A.fill('#fb',b)
+        if d:A.fill('#fd',d)
+        if par:A.select_option('#fp',ids()[par]);A.wait_for_timeout(100)
+        if p2 is not None:
+            print('  fp2 shown for',n,':',A.is_visible('#fp2'),A.inner_text('#fp2l') if A.is_visible('#fp2') else '', [o.inner_text() for o in A.locator('#fp2 option').all()])
+            A.select_option('#fp2',ids()[p2] if p2 else '')
+        if sp:A.select_option('#fs',ids()[sp])
+        if auto is False:A.uncheck('#fa')
+        if ex:A.select_option('#fx',ids()[ex])
+        if ch:A.select_option('#fc',ids()[ch])
+        A.click('#fm button[type=submit]');A.wait_for_timeout(400);e=A.inner_text('#er') if A.is_visible('#er') else ''
+        if e:print('  ERR',n,e)
+    add('Ayah','L',ch='Rindang',b='1950')
+    add('Bu Tini','P',sp='Ayah',b='1960',auto=False)
+    add('Ibu','P',ch='Rindang',b='1953',d='2010')
+    add('Dimas','L',par='Ayah',b='2013',p2='Bu Tini')
+    add('Mbak Kakak','P',par='Ayah',b='1978',p2='Ibu')
+    add('Wulan','P',par='Bu Tini',b='1985',p2='')
+    A.keyboard.press('Escape')
+    print(A.evaluate("JSON.stringify(Object.values(P).map(p=>[p.p||p.n,p.f&&P[p.f].n,p.m&&P[p.m].n,p.s&&P[p.s].n,(p.ex||[]).map(x=>P[x].n)]))"))
+    i=ids()
+    for t in ['Ayah','Ibu','Bu Tini','Dimas','Mbak Kakak','Wulan']:
+        print('Rindang ->',t,'|',A.evaluate(f"(r=>r.call+' | '+r.rel)(term('{i['Rindang']}','{i[t]}'))"))
+    for e,t in [('Bu Tini','Rindang'),('Dimas','Ibu'),('Wulan','Ayah'),('Wulan','Rindang')]:
+        print(e,'->',t,'|',A.evaluate(f"(r=>r.call+' | '+r.rel)(term('{i[e]}','{i[t]}'))"))
+    A.click('#tb-tree') if A.is_visible('#tb-tree') else None
+    print('tree text:',A.evaluate("document.querySelector('#tree').innerText.replace(/\\n/g,' / ')")[:400])
+    print('bubble unit kids:',A.evaluate(f"uKids('u:{i['Ayah']}').map(c=>c.t+':'+(P[c.id.replace(/^u:/,'')]||{{}}).n)"))
+    print('roots:',A.evaluate("rootUnits()"))
+    A.evaluate(f"detail('{i['Ayah']}')");A.wait_for_timeout(300);print('detail:',A.inner_text('#shb').replace('\n',' | ')[:500])
+    A.screenshot(path='/tmp/step_detail.png');A.keyboard.press('Escape')
+    A.evaluate("tab('tree')");A.wait_for_timeout(300);A.screenshot(path='/tmp/step_tree.png');A.evaluate(f"form('{i['Ayah']}')");A.wait_for_timeout(300);A.screenshot(path='/tmp/step_form.png',full_page=True)
+    A.keyboard.press('Escape');A.wait_for_timeout(200)
+    A.reload();A.wait_for_timeout(1200);A.screenshot(path='/tmp/step_bub.png')
+    A.get_by_text('Pohon',exact=True).click();A.wait_for_timeout(500);A.screenshot(path='/tmp/step_tree2.png',full_page=True)
+    A.evaluate(f"form('{i['Ayah']}')");A.wait_for_timeout(300);A.locator('#fx').scroll_into_view_if_needed();A.wait_for_timeout(200);A.screenshot(path='/tmp/step_form2.png')
+    A.keyboard.press('Escape');A.evaluate(f"form('{i['Dimas']}')");A.wait_for_timeout(300);A.locator('#fp2').scroll_into_view_if_needed();A.wait_for_timeout(200);A.screenshot(path='/tmp/step_form3.png')
+    A.keyboard.press('Escape');A.evaluate(f"form('{i['Ayah']}')");A.wait_for_timeout(200);A.uncheck('[data-exk]');A.click('#fm button[type=submit]');A.wait_for_timeout(300)
+    print('after remove ex:',A.evaluate(f"[P['{i['Ayah']}'].ex,P['{i['Ibu']}'].ex,P['{i['Rindang']}'].m]"))
+    A.evaluate(f"form('{i['Ayah']}')");A.wait_for_timeout(200);A.select_option('#fx',i['Ibu']);A.click('#fm button[type=submit]');A.wait_for_timeout(300)
+    print('after re-add ex:',A.evaluate(f"[P['{i['Ayah']}'].ex,P['{i['Ibu']}'].ex,P['{i['Dimas']}'].m===P['{i['Ayah']}'].s]"))
+    print('errors',errs);br.close()

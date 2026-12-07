@@ -1,0 +1,28 @@
+from playwright.sync_api import sync_playwright
+U='http://localhost:8765/index.html?mock=1&user='
+with sync_playwright() as p:
+    br=p.chromium.launch();ctx=br.new_context(viewport={'width':390,'height':844},device_scale_factor=2);ctx.add_init_script("Object.defineProperty(window,'GOOGLE_CLIENT_ID',{get(){return ''},set(v){}})")
+    errs=[];A=ctx.new_page();A.on('pageerror',lambda e:errs.append(str(e)));A.goto(U+'rindangp@gmail.com');A.wait_for_timeout(500)
+    A.click('#gLogin');A.wait_for_timeout(300);A.click('#gAddMe');A.wait_for_timeout(200);A.fill('#fn','Rindang Persada');A.fill('#fk','Rindang');A.select_option('#fg','L');A.fill('#fb','1988');A.click('#fm button[type=submit]');A.wait_for_timeout(700)
+    ids=lambda: A.evaluate("Object.fromEntries(Object.values(P).map(p=>[p.p||p.n,p.id]))")
+    def add(n,g,sp='',ch='',par='',b='',d=''):
+        A.keyboard.press('Escape');A.wait_for_timeout(100);A.click('#addBtn');A.wait_for_timeout(150);A.fill('#fk',n);A.select_option('#fg',g)
+        if b:A.fill('#fb',b)
+        if d:A.fill('#fd',d)
+        if par:A.select_option('#fp',ids()[par]);A.wait_for_timeout(100)
+        if sp:A.select_option('#fs',ids()[sp])
+        if ch:A.select_option('#fc',ids()[ch])
+        A.click('#fm button[type=submit]');A.wait_for_timeout(400)
+    add('Nana','P',sp='Rindang',b='1992');add('Sugeng','L',ch='Nana',b='1967');add('Indaryati','P',sp='Sugeng',b='1971')
+    add('Zikri','L',par='Rindang',b='2017');add('Ibrahim','L',par='Rindang',b='2021');add('Aziz','L',par='Sugeng',b='1995');add('Thoyib','L',par='Sugeng',b='1997')
+    A.keyboard.press('Escape');A.evaluate("tab('tree')");A.get_by_text('Pohon',exact=True).click();A.wait_for_timeout(400);A.screenshot(path='/tmp/r1.png')
+    add('Ibu','P',ch='Rindang',par='Rindang',d='2010');A.keyboard.press('Escape');A.wait_for_timeout(400)
+    print(A.evaluate("JSON.stringify(Object.values(P).map(p=>[p.p||p.n,p.f&&P[p.f].n,p.m&&P[p.m].n,p.s&&P[p.s].n,p.ex]))"))
+    print('ERRMSG',A.inner_text('#er') if A.is_visible('#er') else '')
+    A.keyboard.press('Escape');add('Ibu','P',ch='Rindang',d='2010');A.keyboard.press('Escape')
+    i=ids();print('pre',A.evaluate(f"[P['{i['Rindang']}'].m,'{i['Ibu']}']"));print('fix',A.evaluate(f"(()=>{{P['{i['Ibu']}'].f='{i['Rindang']}';const r=fixCycles();return [r,P['{i['Ibu']}'].f,P['{i['Rindang']}'].m]}})()"));A.evaluate("render(false)");A.wait_for_timeout(500)
+    A.reload();A.wait_for_timeout(1200);A.get_by_text('Pohon',exact=True).click();A.wait_for_timeout(300)
+    print('after repair:',A.evaluate(f"[P['{i['Ibu']}'].f,P['{i['Ibu']}'].m,P['{i['Rindang']}'].m]"))
+    A.screenshot(path='/tmp/r2.png');print(A.evaluate("document.querySelector('#tree').innerText.replace(/\\n/g,' / ')"))
+    print('TREE',A.evaluate("document.querySelector('#tree').innerText.replace(/\\n/g,' / ')"));A.screenshot(path='/tmp/r3.png')
+    print('errors',errs);br.close()
