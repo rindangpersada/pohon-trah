@@ -45,4 +45,6 @@ with sync_playwright() as p:
     A.keyboard.press('Escape');A.wait_for_timeout(200);print('tuas Terdekat tersembunyi:',not A.is_visible('#fNear'))
     A.click('#setBtn');A.wait_for_timeout(200);A.check('input[name=sfoc][value=all]');A.wait_for_timeout(300);print('pengaturan Semua tersimpan:',A.evaluate("localStorage.getItem('pt-focus')"))
     A.keyboard.press('Escape');A.reload();A.wait_for_timeout(1200);A.click('#setBtn');A.wait_for_timeout(200);print('setelah muat ulang pilihan Semua tetap:',A.is_checked('input[name=sfoc][value=all]'))
+    A.keyboard.press('Escape');A.evaluate("localStorage.setItem(Object.keys(localStorage).find(k=>k.endsWith('-ego'))||'x-ego','%s')"%sid);A.reload();A.wait_for_timeout(1200)
+    print('lihat sebagai tersembunyi:',not A.is_visible('#ego'),'| tetap diri sendiri:',A.evaluate("document.querySelector('#ego').value")==aid)
     print('errors',errs);br.close()

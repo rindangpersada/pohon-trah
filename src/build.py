@@ -368,6 +368,13 @@ rep("function bubIn(u,el){const b=$('#rad').getBoundingClientRect(),r=el.getBoun
 rep("\n.more{bord","\n.crumb{flex-wrap:nowrap;gap:12px;min-height:52px}.crumb .bback{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:inherit;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:0}\n.crumb .btit{min-width:0}.crumb .btit b{display:block;padding:0;font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crumb .btit small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.more{bord")
 rep("bpath=bpath.filter(u=>u.startsWith('ou:')?ORG[u.slice(3)]:P[u.slice(2)]);","bpath=bpath.filter(u=>u.startsWith('ou:')?ORG[u.slice(3)]:P[u.slice(2)]);if(bpath.length&&!rootUnits().includes(bpath[0]))bpath=pathToEgo();")
 rep("\n.more{bord","\n[hidden]{display:none!important}\n.more{bord")
+# ===== Hapus fitur "Lihat sebagai" keluarga: sudut pandang selalu pemilik akun =====
+rep('<div class="me-bar"><label for="ego">Lihat sebagai</label>','<div class="me-bar" hidden><label for="ego">Lihat sebagai</label>')
+rep("function egoFix(){if(firstEgo&&me){ego=me;firstEgo=false;return}","function egoFix(){if(me&&P[me]){ego=me;firstEgo=false;return}if(firstEgo&&me){ego=me;firstEgo=false;return}")
+rep("function setEgo(id){ego=id;","function setEgo(id){if(me&&P[me])id=me;ego=id;")
+rep("${id!==ego?`<button class=\"btn\" data-be=\"${esc(id)}\">Lihat sebagai ${esc(pn(p))}</button>`:''}","")
+rep("<li><b>Lihat sebagai</b> di bagian atas mengganti sudut pandang, untuk melihat sebutan dari mata orang lain. Pesan tetap hanya bisa dikirim sebagai diri sendiri.</li>\n","")
+rep('<button class="btn" data-ovw="${esc(id)}">Lihat struktur dari sudut ${esc(pn(p))}</button>','')
 import time as _t
 a=a.replace('__V__',str(int(_t.time())))
 open(os.path.join(ROOT,'index.html'),'w').write(a)

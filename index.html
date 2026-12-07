@@ -42,7 +42,7 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <header class="hd">
   <h1>Pohon Trah Keluarga</h1>
-  <div class="me-bar"><label for="ego">Lihat sebagai</label><select id="ego"></select></div>
+  <div class="me-bar" hidden><label for="ego">Lihat sebagai</label><select id="ego"></select></div>
   <p class="note"><span id="st">Memuat…</span> <span id="acct"></span></p>
 </header>
 <style>
@@ -205,8 +205,7 @@ body.orgv .seg:has(#fNear){display:none}
     <li><b>Isi pohon</b> lewat tombol <b>+ Anggota</b>, mulai dari Mbah yang paling atas, lalu anak-anaknya. Tahun lahir penting untuk Mas/Mbak/Dhik dan Pakdhe/Paklik.</li>
     <li><b>Ketuk kartu</b> siapa saja untuk melihat sebutan, jalur hubungan, mengubah data, atau chat. Di tampilan Gelembung, ketuk orang langsung membuka chat pribadi.</li>
     <li><b>Undang keluarga</b>: ketuk kartunya, lalu <b>Undang lewat WhatsApp</b>. Mereka masuk dengan akun Google lalu memilih kartunya sendiri. (Selama uji coba, hanya email yang terdaftar yang bisa masuk.)</li>
-    <li><b>Lihat sebagai</b> di bagian atas mengganti sudut pandang, untuk melihat sebutan dari mata orang lain. Pesan tetap hanya bisa dikirim sebagai diri sendiri.</li>
-    <li><b>Pasang di layar utama</b>: di Chrome, ketuk menu ⋮ lalu <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li>
+        <li><b>Pasang di layar utama</b>: di Chrome, ketuk menu ⋮ lalu <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li>
   </ul>
 </section>
 
@@ -237,11 +236,11 @@ body.orgv .seg:has(#fNear){display:none}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796649577"></script>
-<script src="config.js?v=1796649577"></script>
-<script src="store-firebase.js?v=1796649577"></script>
-<script src="store-mock.js?v=1796649577"></script>
-<script src="kin.js?v=1796649577"></script>
+<script src="d3-hierarchy.min.js?v=1796650229"></script>
+<script src="config.js?v=1796650229"></script>
+<script src="store-firebase.js?v=1796650229"></script>
+<script src="store-mock.js?v=1796650229"></script>
+<script src="kin.js?v=1796650229"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -259,7 +258,7 @@ const clean=p=>{const o={};for(const k of['n','p','g','b','d','f','m','s','o'])i
 const snap=()=>{const m={};for(const k in P)m[k]=JSON.stringify(clean(P[k]));return m};
 function status(t){$('#st').textContent=t}
 function save(){try{localStorage.setItem(KEY+'-ego',ego)}catch(e){}}
-function egoFix(){if(firstEgo&&me){ego=me;firstEgo=false;return}if(!P[ego])ego=me&&P[me]?me:Object.keys(P)[0]||''}
+function egoFix(){if(me&&P[me]){ego=me;firstEgo=false;return}if(firstEgo&&me){ego=me;firstEgo=false;return}if(!P[ego])ego=me&&P[me]?me:Object.keys(P)[0]||''}
 function gate(){document.body.classList.toggle('ro',!canWrite)}
 function errMsg(e){const c=e&&e.code||'';if(/permission/.test(c))return'Akses ditolak. Pastikan email Anda terdaftar.';if(/unavailable|network/.test(c))return'Sedang offline. Perubahan dikirim saat tersambung lagi.';return'Gagal menyimpan: '+(c||e&&e.message||'coba lagi')}
 function commit(before){const after=snap();const ch=Object.keys(after).filter(k=>after[k]!==before[k]),rm=Object.keys(before).filter(k=>!(k in after));
@@ -384,7 +383,7 @@ function drawList(){const q=$('#q').value.trim().toLowerCase();G={};const groups
  $('#list').innerHTML=ks.length?ks.map(g=>`<div class="gh">Generasi ke-${g+1}</div>`+groups[g].sort((a,b)=>byAge(a[0],b[0])).map(([p,t])=>`<button class="row" data-id="${esc(p.id)}"><span class="av ${p.g}">${esc(ini(p.n))}</span><span><span class="nm">${esc(addr(t.call,pn(p)))}${p.d?' (alm.)':''}</span><span class="rl">${esc(t.rel)}${p.b?' · '+esc(yrs(p)):''}</span></span></button>`).join('')).join(''):'<p class="empty">Tidak ada yang cocok.</p>'}
 function fillEgo(){G={};$('#ego').innerHTML=Object.values(P).sort((a,b)=>gen(a.id)-gen(b.id)||byAge(a,b)).map(p=>`<option value="${esc(p.id)}"${p.id===ego?' selected':''}>${esc(disp(p))}${p.p&&p.p!==p.n?' — '+esc(p.n):''}${p.b?' ('+p.b+')':''}</option>`).join('')}
 function render(c){rebuildOrg();if(Object.keys(P).length){const bf=snap();if(fixCycles()&&canWrite)commit(bf)}G={};fillEgo();drawStrip();drawTree();drawRad();drawList();if(c)requestAnimationFrame(center)}
-function setEgo(id){ego=id;expanded.clear();bpath=null;save();buildMsg();render(true)}
+function setEgo(id){if(me&&P[me])id=me;ego=id;expanded.clear();bpath=null;save();buildMsg();render(true)}
 function open(h){$('#shb').innerHTML=h;$('#sh').hidden=false;$('.pn .x').focus()}
 function close(){$('#sh').hidden=true;curChat=null}
 function detail(id){if(isOrgP(id)){orgDetail(id);return}const p=P[id],t=term(ego,id),path=id===ego?[]:pathBetween(ego,id);
@@ -396,7 +395,7 @@ function detail(id){if(isOrgP(id)){orgDetail(id);return}const p=P[id],t=term(ego
  <div class="chacts">${chatBtns(id)}</div>
  ${path.length?`<h4>Jalur dari ${esc(pn(P[ego]))}</h4><ol class="path">${path.map(([x,l])=>`<li>${esc(l)}: <b>${esc(disp(P[x]))}</b></li>`).join('')}</ol>`:''}
  <h4>Data keluarga</h4><dl>${rel(p.f,'Bapak')}${rel(p.m,'Ibu')}${rel(p.s,p.g==='L'?'Istri':'Suami')}${exOf(id).map(x=>rel(x,(p.g==='L'?'Istri':'Suami')+' terdahulu')).join('')}${ks.length?`<dt>Anak</dt><dd>${ks.map(k=>esc(pn(k))).join(', ')}</dd>`:''}</dl>
- <div class="acts"><button class="btn" data-ed="${esc(id)}">Ubah data</button>${id!==ego?`<button class="btn" data-be="${esc(id)}">Lihat sebagai ${esc(pn(p))}</button>`:''}${ks.length?'':`<button class="btn del" data-del="${esc(id)}">Hapus</button>`}</div>${ks.length?'<p class="hint" style="font-size:13px;color:var(--mut)">Orang yang punya anak tidak bisa dihapus; pindahkan atau hapus anaknya dulu.</p>':''}`)}
+ <div class="acts"><button class="btn" data-ed="${esc(id)}">Ubah data</button>${ks.length?'':`<button class="btn del" data-del="${esc(id)}">Hapus</button>`}</div>${ks.length?'<p class="hint" style="font-size:13px;color:var(--mut)">Orang yang punya anak tidak bisa dihapus; pindahkan atau hapus anaknya dulu.</p>':''}`)}
 function descOf(id){const s=new Set(),q=[id];while(q.length){const x=q.shift();Object.values(P).forEach(c=>{if((c.f===x||c.m===x)&&!s.has(c.id)){s.add(c.id);q.push(c.id)}})}return s}
 let editing=null;
 function form(id){editing=id||null;const p=id?P[id]:{};const ds=id?descOf(id):new Set();
@@ -760,7 +759,7 @@ const OCOL=['#2d4372','#1f8a8a','#7a5c2e','#8e44ad','#b8336a'];function OC(u){if
 function orgDetail(id){const p=OP[id],R2=orgRel(id),u=HOME[id];
  open(`<div class="dh"><span class="av ${p.g}">${esc(ini(p.n))}</span><div><h3>${esc(p.n)}</h3><p>${esc(roleOf(id))}</p></div></div>
  <div class="big">${esc(R2.short)}</div><p class="rel">${esc(uChain(u).map(x=>ORG[x].name).join(' › '))}</p>
- <div class="chacts">${grpBtn('g:'+u,ORG[u].name)}<button class="btn" data-ovw="${esc(id)}">Lihat struktur dari sudut ${esc(pn(p))}</button>${isAdm()?`<button class="btn" data-oedp="${esc(ODOC[id]||'')}">Ubah data / pindah unit</button>`:''}</div>
+ <div class="chacts">${grpBtn('g:'+u,ORG[u].name)}${isAdm()?`<button class="btn" data-oedp="${esc(ODOC[id]||'')}">Ubah data / pindah unit</button>`:''}</div>
  <p class="mini" style="padding:0">Sebutan dihitung dari struktur organisasi: atasan langsung, rekan satu tim, bawahan, dan seterusnya. Chat pribadi tersedia setelah orangnya bergabung.</p>`)}
 function setView(rad){document.body.classList.toggle('vrad',rad);$('#vRad').setAttribute('aria-pressed',rad);$('#vTree').setAttribute('aria-pressed',!rad);try{localStorage.setItem(KEY+'-view',rad?'rad':'tree')}catch(e){}if(rad)drawRad();else{zoom=null;drawTree();requestAnimationFrame(center)}}
 $('#vRad').onclick=()=>setView(true);$('#vTree').onclick=()=>setView(false);

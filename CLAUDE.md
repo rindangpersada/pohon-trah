@@ -63,6 +63,7 @@ Perlindungan data yang sudah ada di aplikasi:
 - Ketuk kartu orang di **Pohon** sama seperti di Gelembung: langsung chat pribadi kalau orangnya sudah bergabung; kartu sendiri atau orang yang belum bergabung membuka detail. Detail tetap bisa dibuka dari tombol profil di dalam chat dan dari tab Daftar.
 - **Privasi saya** hanya di dalam Pengaturan (tidak ada tombol di beranda).
 - Navigasi gelembung: judul tingkat saat ini + "di <induk>", tombol bulat **kembali**, ketuk **area kosong** untuk keluar satu tingkat, dan tombol kembali HP ikut bekerja (history). Tidak ada lagi deretan tautan "Semua › Trah …".
+- **Tidak ada fitur "Lihat sebagai"** di keluarga: sudut pandang selalu pemilik akun (`egoFix`/`setEgo` memaksa `ego=me`; elemen `#ego` disembunyikan tapi tetap ada untuk uji). Pengecekan sudut pandang hanya tersisa untuk pengurus di **Atur struktur** organisasi.
 
 ## Pekerjaan berikutnya (belum dikerjakan)
 
