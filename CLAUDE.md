@@ -59,7 +59,7 @@ Perlindungan data yang sudah ada di aplikasi:
 - Di pohon **tidak ada label "tiri"**; anak hanya dikelompokkan per ibu (urutan sama dengan urutan pasangan di atasnya). Keterangan lengkap ada di kartu.
 - Pasangan yang punya orang tua di pohon lain tampil sebagai **kartu penghubung bergaris putus-putus**; keluarga sendiri digambar paling kiri; antar-keluarga (besan) tidak diberi garis.
 - Organisasi: kepala unit di atas, staf di bawahnya; satu label jabatan; label hubungan (Atasan langsung, Rekan satu tim, dst.) relatif ke penonton. Tombol **+ Anggota** mengikuti konteks (keluarga vs organisasi).
-- **Mode edit** (`src/edit_mod.js`) menggantikan tombol Atur struktur: tombol **Edit** berupa ikon pensil bulat kecil yang mengambang di pojok kanan atas bagan (tidak memakan baris; pita petunjuk + tombol **Selesai** hanya muncul saat mode edit aktif), atau **tahan lama** kartu/gelembung/nama unit. Saat aktif, kartu & gelembung **bergoyang**; ketuk orang → lembar aksi (Ubah data, + Tambah anak/pasangan/orang tua, Hapus; untuk orang kantor: Ubah/pindah unit, Keluarkan); ketuk nama unit (Pohon) atau tombol di atas gelembung → + Orang, + Sub-unit, Ubah unit. Hak edit: keluarga = anggota yang bisa menulis; organisasi = pengurus. Tombol **+ Buat organisasi** hanya muncul selama belum ada organisasi. `orgMgr()` (daftar struktur) masih ada tetapi hanya dipanggil untuk membuat organisasi dan oleh uji.
+- **Mode edit** (`src/edit_mod.js`): demi keamanan (mis. HP dimainkan anak) **hanya bisa dimasuki lewat Pengaturan** → "✎ Ubah silsilah keluarga" / "✎ Ubah struktur kantor". Tidak ada tombol pensil di bagan dan **tahan lama dimatikan** (`LONGPRESS=false`). Saat aktif: pita petunjuk + tombol **Selesai** di atas bagan, kartu & gelembung **bergoyang**; ketuk orang → lembar aksi (Ubah data, + Tambah anak/pasangan/orang tua, Hapus; untuk orang kantor: Ubah/pindah unit, Keluarkan); ketuk nama unit (Pohon) atau tombol di atas gelembung → + Orang, + Sub-unit, Ubah unit. Hak edit: keluarga = anggota yang bisa menulis; organisasi = pengurus. Tombol **+ Buat organisasi** hanya muncul selama belum ada organisasi. `orgMgr()` (daftar struktur) masih ada tetapi hanya dipanggil untuk membuat organisasi dan oleh uji.
 - Tuas Gelembung/Pohon berupa **ikon** (bukan teks). Tuas **Keluarga | Organisasi** tampil di kedua tampilan: di Gelembung ia melompat ke gelembung keluarga/tim saya; di Pohon ia mengganti bagan.
 - Pilihan Terdekat/Semua tidak ada di beranda; default **Terdekat**, diubah lewat tombol **Pengaturan** (ikon roda gigi), tersimpan di perangkat (`localStorage pt-focus`).
 - Ketuk kartu orang di **Pohon** sama seperti di Gelembung: langsung chat pribadi kalau orangnya sudah bergabung; kartu sendiri atau orang yang belum bergabung membuka detail. Detail tetap bisa dibuka dari tombol profil di dalam chat dan dari tab Daftar.
@@ -71,8 +71,9 @@ Perlindungan data yang sudah ada di aplikasi:
 
 1. **Ruang data terpisah per komunitas** (keluarga vs kantor) supaya rekan kantor tidak bisa melihat data keluarga: koleksi per komunitas (mis. `spaces/{sid}/...`), aturan Firestore per komunitas, satu akun bisa ikut beberapa komunitas.
 2. **Undangan orang kantor lewat email** + tersambung otomatis ke kartunya + validasi atasan langsung & admin; lalu chat pribadi di organisasi.
-3. Opsional, kalau keluarga meminta: pengaturan visibilitas per orang (mis. pasangan terdahulu hanya terlihat oleh keturunannya).
-4. Belum dikonfirmasi Rindang: aturan `firestore.rules` terbaru sudah di-*Publish*, dan origin `https://rindangpersada.github.io` sudah ditambahkan ke OAuth Web client (untuk tombol Google resmi).
+3. Usulan (menunggu keputusan Rindang): **saran edit** — perubahan oleh anggota biasa menjadi usulan yang disetujui pengurus/2 anggota, plus riwayat & urungkan.
+4. Opsional, kalau keluarga meminta: pengaturan visibilitas per orang (mis. pasangan terdahulu hanya terlihat oleh keturunannya).
+5. Belum dikonfirmasi Rindang: aturan `firestore.rules` terbaru sudah di-*Publish*, dan origin `https://rindangpersada.github.io` sudah ditambahkan ke OAuth Web client (untuk tombol Google resmi).
 
 ## Cara kerja yang disukai
 

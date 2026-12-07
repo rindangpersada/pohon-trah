@@ -399,6 +399,8 @@ body.editing .edbar p{display:block}
 body.editing .edbar #editBtn{position:static;width:auto;height:40px;border-radius:999px;padding:6px 14px;box-shadow:none}
 body.editing .edbar #editBtn span{display:inline}
 .more{bord""")
+# ===== Mode edit hanya dari Pengaturan (tidak ada tombol pensil di bagan, tidak ada tahan lama) =====
+rep('<div class="acts"><button class="btn" type="button" id="setPriv">Privasi saya</button>','${(typeof canEditCtx===\'function\'&&canEditCtx())?`<label>Ubah data</label><button class="btn" type="button" id="setEdit" style="width:100%;text-align:left">✎ ${inOrgCtx()?\'Ubah struktur kantor\':\'Ubah silsilah keluarga\'}</button><p class="hint">Kartu akan bergoyang. Ketuk orang untuk mengubah atau menambah keluarganya, lalu ketuk <b>Selesai</b>.</p>`:\'\'}<div class="acts"><button class="btn" type="button" id="setPriv">Privasi saya</button>')
 import time as _t
 a=a.replace('__V__',str(int(_t.time())))
 open(os.path.join(ROOT,'index.html'),'w').write(a)

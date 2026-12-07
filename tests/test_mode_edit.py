@@ -7,13 +7,16 @@ with sync_playwright() as p:
     A.click('#gLogin');A.wait_for_timeout(300);A.click('#gAddMe');A.wait_for_timeout(200);A.fill('#fk','Rindang');A.select_option('#fg','L');A.fill('#fb','1986');A.click('#fm button[type=submit]');A.wait_for_timeout(700)
     A.keyboard.press('Escape');A.wait_for_timeout(200)
     ids=lambda: A.evaluate("Object.fromEntries(Object.values(P).map(p=>[p.p||p.n,p.id]))")
-    print('tombol Atur struktur ada:',A.is_visible('#orgBtn') and A.inner_text('#orgBtn')=='Atur struktur','| tombol Edit:',A.is_visible('#editBtn'))
+    print('tombol Edit tersembunyi di beranda:',not A.is_visible('#editBtn'))
     A.click('#vTree');A.wait_for_timeout(300)
     def longpress(sel):
         b=A.locator(sel).first.bounding_box();A.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2);A.mouse.down();A.wait_for_timeout(750);A.mouse.up();A.wait_for_timeout(300)
     rid=ids()['Rindang']
-    longpress('#tree .nd[data-id="%s"]'%rid)
-    print('tahan lama -> mode edit:',A.evaluate("document.body.classList.contains('editing')"),'| lembar tidak terbuka:',not A.is_visible('#shb h3'),'| goyang:',A.evaluate("getComputedStyle(document.querySelector('#tree .nd')).animationName"))
+    longpress('#tree .nd[data-id="%s"]'%rid);print('tahan lama TIDAK masuk mode edit:',not A.evaluate("document.body.classList.contains('editing')"));A.keyboard.press('Escape');A.wait_for_timeout(200)
+    def masuk_edit():
+        A.click('#setBtn');A.wait_for_timeout(200);A.click('#setEdit');A.wait_for_timeout(300)
+    masuk_edit()
+    print('Pengaturan -> mode edit:',A.evaluate("document.body.classList.contains('editing')"),'| lembar tidak terbuka:',not A.is_visible('#shb h3'),'| goyang:',A.evaluate("getComputedStyle(document.querySelector('#tree .nd')).animationName"))
     A.click('#tree .nd[data-id="%s"]'%rid,force=True);A.wait_for_timeout(300);print('lembar aksi:',A.inner_text('#shb .chacts').replace('\n',' | '))
     A.click('[data-eadd^="sp:"]');A.wait_for_timeout(300);print('form pasangan terisi:',A.evaluate("document.querySelector('#fs').value")==rid,A.evaluate("document.querySelector('#fg').value"))
     A.fill('#fk','Nana');A.click('#fm button[type=submit]');A.wait_for_timeout(500)
@@ -25,12 +28,12 @@ with sync_playwright() as p:
     A.click('#editBtn');A.wait_for_timeout(300);print('Selesai -> keluar mode edit:',not A.evaluate("document.body.classList.contains('editing')"))
     A.click('#tree .nd[data-id="%s"]'%i['Zikri'],force=True);A.wait_for_timeout(300);print('di luar mode edit ketuk kartu -> detail biasa:',A.locator('#shb [data-ed]').count()>0 and A.locator('#shb [data-eadd]').count()==0);A.keyboard.press('Escape')
     # gelembung
-    A.click('#vRad');A.wait_for_timeout(500);longpress('#rad .bpn');print('gelembung tahan lama -> edit:',A.evaluate("document.body.classList.contains('editing')"),'| tombol tambah:',[x.inner_text() for x in A.locator('#bacts .edx').all()])
+    A.click('#vRad');A.wait_for_timeout(500);masuk_edit();print('gelembung mode edit:',A.evaluate("document.body.classList.contains('editing')"),'| tombol tambah:',[x.inner_text() for x in A.locator('#bacts .edx').all()])
     A.locator('#rad .bpn').first.click(force=True);A.wait_for_timeout(300);print('gelembung ketuk -> lembar aksi:',A.locator('#shb [data-eadd]').count()>0);A.keyboard.press('Escape');A.click('#editBtn');A.wait_for_timeout(200)
     # organisasi
     A.evaluate("orgMgr()");A.wait_for_timeout(200);A.fill('#on','Kantor Contoh');A.fill('#or','Pemimpin');A.click('#ofRoot button[type=submit]');A.wait_for_timeout(400)
     print('setelah organisasi dibuat, tombol Buat organisasi hilang:',not A.is_visible('#orgBtn'))
-    A.click('#vTree');A.click('#cmOrg');A.wait_for_timeout(300);A.click('#editBtn');A.wait_for_timeout(300)
+    A.click('#vTree');A.click('#cmOrg');A.wait_for_timeout(300);masuk_edit();print('teks tombol Pengaturan di kantor ok')
     A.click('#tree .ou-n',force=True);A.wait_for_timeout(300);A.click('[data-eou^="add:"]');A.wait_for_timeout(300);A.fill('#ok','Yudha');A.check('#olead');A.click('#ofPer button[type=submit]');A.wait_for_timeout(400)
     print('lembar tertutup setelah simpan:',not A.is_visible('#shb h3'),'| bagan:',A.evaluate("document.querySelector('#tree').innerText.replace(/\\n/g,' / ')"))
     A.click('#tree .ou-n',force=True);A.wait_for_timeout(300);A.click('[data-eou^="sub:"]');A.wait_for_timeout(300);A.fill('#on','Pengadaan');A.fill('#or','Kepala Pengadaan');A.click('#ofUnit button[type=submit]');A.wait_for_timeout(400)

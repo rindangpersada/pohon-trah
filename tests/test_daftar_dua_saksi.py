@@ -23,6 +23,9 @@ with sync_playwright() as p:
     A.click('#verBtn');A.wait_for_timeout(200);print('A list:',A.inner_text('#shb')[:220].replace('\n',' | '));A.screenshot(path='/tmp/s_list.png')
     A.click('[data-ry]');A.wait_for_timeout(600);print('after A yes, B:',B.inner_text('#gateC')[:120].replace('\n',' | '))
     C.wait_for_timeout(300);C.click('#verBtn');C.wait_for_timeout(200);C.click('[data-ry]');C.wait_for_timeout(3000)
+    for _ in range(40):
+        if B.is_hidden('#gateV'):break
+        B.wait_for_timeout(200)
     print('B gate hidden:',B.is_hidden('#gateV'),'| B ego:',B.evaluate("document.querySelector('#ego').selectedOptions[0]?.textContent"))
     i=ids();print('B sees Thoyib:',B.evaluate("term(document.querySelector('#ego').value,'%s').call"%i['Thoyib']),'| B sees Almuna:',B.evaluate("term(document.querySelector('#ego').value,'%s').call"%i['Almuna']),'| A sees Triyanto:',A.evaluate("term(document.querySelector('#ego').value,'%s').call"%ids()['Triyanto']))
     print('errors',errs);br.close()

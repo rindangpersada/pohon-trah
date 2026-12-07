@@ -1,11 +1,11 @@
 // ===== Mode edit: tombol Edit di kanan atas bagan, tahan lama untuk masuk, kartu/gelembung bergoyang =====
-let EDIT=false,lpT=null,lpX=0,lpY=0,lpFired=false;
+let EDIT=false,lpT=null,lpX=0,lpY=0,lpFired=false;const LONGPRESS=false; // dimatikan: masuk mode edit hanya lewat Pengaturan
 const IC_PEN='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
 const IC_OK='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function canEditCtx(){return inOrgCtx()?isAdm():(!!canWrite&&!!(me&&P[me]))}
 function setEdit(on){EDIT=!!on&&canEditCtx();document.body.classList.toggle('editing',EDIT);drawRad();if(!document.body.classList.contains('vrad'))drawTree();edUI()}
 function edUI(){const b=$('#editBtn'),h=$('#edHint');if(!b)return;const ok=canEditCtx();if(!ok&&EDIT){EDIT=false;document.body.classList.remove('editing')}
- b.hidden=!ok;b.setAttribute('aria-pressed',EDIT);b.setAttribute('aria-label',EDIT?'Selesai mengedit':'Edit');b.title=EDIT?'Selesai mengedit':'Edit (atau tahan lama kartu)';b.innerHTML=EDIT?IC_OK+'<span>Selesai</span>':IC_PEN+'<span>Edit</span>';
+ b.hidden=!ok||!EDIT;b.setAttribute('aria-pressed',EDIT);b.setAttribute('aria-label',EDIT?'Selesai mengedit':'Edit');b.title=EDIT?'Selesai mengedit':'Edit (atau tahan lama kartu)';b.innerHTML=EDIT?IC_OK+'<span>Selesai</span>':IC_PEN+'<span>Edit</span>';
  if(h)h.textContent=EDIT?(inOrgCtx()?'Ketuk orang atau nama unit untuk mengubah.':'Ketuk orang untuk mengubah atau menambah keluarganya.'):'';
  const ba=$('#bacts');if(!ba)return;ba.querySelectorAll('.edx').forEach(x=>x.remove());
  if(!EDIT||!document.body.classList.contains('vrad'))return;
@@ -33,7 +33,7 @@ function edPerson(id){
  ${kids?'<p class="hint">Orang yang punya anak tidak bisa dihapus.</p>':''}`)}
 // tahan lama = masuk mode edit
 const LPSEL='.nd,.bpn,.bu,.ou-n';
-document.addEventListener('pointerdown',e=>{const el=e.target.closest(LPSEL);if(!el||EDIT||picking)return;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);
+document.addEventListener('pointerdown',e=>{if(!LONGPRESS)return;const el=e.target.closest(LPSEL);if(!el||EDIT||picking)return;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);
  lpT=setTimeout(()=>{if(!canEditCtx())return;lpFired=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(er){}setEdit(true)},550)});
 ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(lpT);if(lpFired)setTimeout(()=>lpFired=false,80)}));
 document.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-lpX,e.clientY-lpY)>10)clearTimeout(lpT)});
@@ -50,3 +50,5 @@ document.addEventListener('click',e=>{if(lpFired){lpFired=false;e.preventDefault
  const un=t.closest('.ou-n[data-u]');if(un){e.preventDefault();e.stopImmediatePropagation();omFrom=false;const u=un.dataset.u;
   open(`<h3 style="margin:0 40px 4px 0">${esc(ORG[u].name)}</h3><p class="rel">${esc(ORG[u].role)}</p><div class="chacts"><button class="btn pri" data-eou="add:${esc(u)}">+ Orang di unit ini</button><button class="btn" data-eou="sub:${esc(u)}">+ Sub-unit</button><button class="btn" data-eou="ed:${esc(u)}">Ubah unit ini</button></div>`)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&EDIT&&$('#sh').hidden)setEdit(false)});
+
+document.addEventListener('click',e=>{if(e.target.closest('#setEdit')){close();setEdit(true);try{window.scrollTo({top:($('.edbar')?.getBoundingClientRect().top||0)+scrollY-80,behavior:'smooth'})}catch(er){}}});
