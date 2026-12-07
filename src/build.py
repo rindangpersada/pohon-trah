@@ -347,7 +347,7 @@ rep("""<div class="chacts"><button class="btn pri" data-chat="${esc(pairKey(ego,
 rep("else if(UPAR[ou]&&UPAR[ou]===UPAR[eu])s='Rekan di '+ORG[UPAR[ou]].name;","else if(UPAR[ou]&&UPAR[ou]===UPAR[eu])s=(ORG[ou].head===id&&eHead)?'Rekan setingkat':'Rekan lintas unit';")
 rep("$('#addBtn').onclick=()=>form();","$('#addBtn').onclick=()=>{const rad=document.body.classList.contains('vrad'),bl=bpath&&bpath.length?bpath[bpath.length-1]:'';if(ORG.root&&isAdm()&&(rad?bl.startsWith('ou:'):orgView)){personForm(null,rad?bl.slice(3):(HOME[oe()]||'root'));return}form()};")
 rep("function drawRad(){","function drawRad(){if(typeof orgUI==='function')orgUI();")
-rep("if(!par&&!sp&&!ch&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua atau pasangannya, supaya tersambung ke pohon.';return}","if(!par&&!sp&&!ch&&!($('#fx')&&$('#fx').value)&&!document.querySelector('[data-exk]:checked')&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua, pasangan, atau pasangan terdahulunya, supaya tersambung ke pohon.';return}")
+rep("if(!par&&!sp&&!ch&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua atau pasangannya, supaya tersambung ke pohon.';return}","if(!par&&!sp&&!ch&&!($('#fx')&&$('#fx').value)&&!document.querySelector('[data-exk]:checked')&&!(id&&kidsOf(id).length)&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua, pasangan, atau pasangan terdahulunya, supaya tersambung ke pohon.';return}")
 rep("box.innerHTML='<div id=\"gsiBtn\"></div><p class=\"mini\" style=\"padding:0;margin-top:10px\">atau lewat tautan email:</p>';","box.innerHTML='<div id=\"gsiBtn\"></div>'+(navigator.brave?'<p class=\"mini\" style=\"padding:0;margin-top:10px\"><b>Memakai Brave?</b> Tombol Google sering macet di Brave. Buka alamat ini di <b>Chrome</b>, atau pakai tautan email di bawah.</p>':'')+'<p class=\"mini\" style=\"padding:0;margin-top:10px\">atau lewat tautan email:</p>';")
 rep('<button id="vRad" aria-pressed="true">Gelembung</button><button id="vTree" aria-pressed="false">Pohon</button>','<button id="vRad" aria-pressed="true" aria-label="Gelembung" title="Gelembung" class="ico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="5"/><circle cx="17" cy="7" r="3"/><circle cx="16" cy="17" r="4"/></svg></button><button id="vTree" aria-pressed="false" aria-label="Pohon" title="Pohon" class="ico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="5" rx="1.5"/><rect x="2.5" y="16.5" width="6" height="5" rx="1.5"/><rect x="15.5" y="16.5" width="6" height="5" rx="1.5"/><path d="M12 7.5v4.5M5.5 16.5V12h13v4.5"/></svg></button>')
 rep("\n.more{bord","\n.seg .ico{padding:8px 16px;display:inline-flex;align-items:center;justify-content:center;min-width:56px}\nbody.orgv .seg:has(#fNear){display:none}\n.more{bord")
@@ -401,6 +401,25 @@ body.editing .edbar #editBtn span{display:inline}
 .more{bord""")
 # ===== Mode edit hanya dari Pengaturan (tidak ada tombol pensil di bagan, tidak ada tahan lama) =====
 rep('<div class="acts"><button class="btn" type="button" id="setPriv">Privasi saya</button>','${(typeof canEditCtx===\'function\'&&canEditCtx())?`<label>Ubah data</label><button class="btn" type="button" id="setEdit" style="width:100%;text-align:left">✎ ${inOrgCtx()?\'Ubah struktur kantor\':\'Ubah silsilah keluarga\'}</button><p class="hint">Kartu akan bergoyang. Ketuk orang untuk mengubah atau menambah keluarganya, lalu ketuk <b>Selesai</b>.</p>`:\'\'}<div class="acts"><button class="btn" type="button" id="setPriv">Privasi saya</button>')
+# ===== Saran edit (usulan) + riwayat & urungkan =====
+USULMOD=open(os.path.join(SRC,'usul_mod.js')).read()
+rep("render(false);setTimeout(connect,0);",USULMOD+"\nrender(false);setTimeout(connect,0);")
+rep("""function commit(before){const after=snap();const ch=Object.keys(after).filter(k=>after[k]!==before[k]),rm=Object.keys(before).filter(k=>!(k in after));
+ if(!S)return;status('Menyimpan…');
+ busy=busy.then(async()=>{try{for(const k of ch)await S.set('people',k,JSON.parse(after[k]));for(const k of rm)await S.del('people',k);status('Tersimpan · terlihat juga di HP keluarga')}catch(e){status(errMsg(e))}})}""",
+"""function commit(before,opt){opt=opt||{};const after=snap();const ch=Object.keys(after).filter(k=>after[k]!==before[k]),rm=Object.keys(before).filter(k=>!(k in after));
+ if(!S||(!ch.length&&!rm.length))return;
+ if(!opt.direct&&me&&typeof isAdm==='function'&&!isAdm()){propose(before,after,ch,rm);return}
+ status('Menyimpan…');const prev={},next={};ch.forEach(k=>{prev[k]=before[k]?JSON.parse(before[k]):null;next[k]=JSON.parse(after[k])});rm.forEach(k=>{prev[k]=JSON.parse(before[k]);next[k]=null});
+ busy=busy.then(async()=>{try{for(const k of ch)await S.set('people',k,JSON.parse(after[k]));for(const k of rm)await S.del('people',k);histAdd(prev,next,opt.via||'langsung');status('Tersimpan · terlihat juga di HP keluarga')}catch(e){status(errMsg(e))}})}""")
+rep("if(fixCycles()&&canWrite)commit(bf)","if(fixCycles()&&canWrite&&isAdm())commit(bf,{via:'perbaikan otomatis'})")
+rep("P[pid]=p;commit(before)}","P[pid]=p;commit(before,{direct:true,via:'pendaftaran'})}")
+rep("commit(before);close();const wasClaim=cl","commit(before,{direct:claimAfterAdd});close();const wasClaim=cl")
+rep("setTimeout(()=>detail(p.id),50)}","setTimeout(()=>P[p.id]&&detail(p.id),50)}")
+rep("S.sub('requests',list=>{","S.sub('proposals',list=>{PROPS=list;if(!me)return;drawStrip();if(!$('#sh').hidden&&$('#shb h3')&&$('#shb h3').textContent==='Usulan perubahan')propList()},()=>{});\n S.sub('history',list=>{HIST=list},()=>{});\n S.sub('requests',list=>{")
+rep('+(pv?`<button class="ch" id="verBtn">','+(propTodo().length?`<button class="ch" id="propBtn"><em class="bdg">${propTodo().length}</em><span class="av" style="background:#6b4fa0">✎</span><span class="lb">Usulan</span></button>`:\'\')+(pv?`<button class="ch" id="verBtn">')
+rep('<div class="acts"><button class="btn" type="button" id="setPriv">','<label>Perubahan silsilah</label><div class="acts" style="margin-top:0"><button class="btn" type="button" id="setProp">Usulan perubahan${propTodo().length?` (${propTodo().length})`:\'\'}</button><button class="btn" type="button" id="setHist">Riwayat perubahan</button></div><div class="acts"><button class="btn" type="button" id="setPriv">')
+rep("\n.more{bord","\n.pc{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card)}.pl{margin:6px 0 4px;padding-left:18px;font-size:14px;line-height:1.4}.pc .acts{margin-top:6px}\n.more{bord")
 import time as _t
 a=a.replace('__V__',str(int(_t.time())))
 open(os.path.join(ROOT,'index.html'),'w').write(a)

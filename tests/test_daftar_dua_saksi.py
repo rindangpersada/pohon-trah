@@ -22,7 +22,17 @@ with sync_playwright() as p:
     A.wait_for_timeout(300);print('A strip:',[x.inner_text().replace('\n',' ') for x in A.locator('#strip .ch').all()])
     A.click('#verBtn');A.wait_for_timeout(200);print('A list:',A.inner_text('#shb')[:220].replace('\n',' | '));A.screenshot(path='/tmp/s_list.png')
     A.click('[data-ry]');A.wait_for_timeout(600);print('after A yes, B:',B.inner_text('#gateC')[:120].replace('\n',' | '))
-    C.wait_for_timeout(300);C.click('#verBtn');C.wait_for_timeout(200);C.click('[data-ry]');C.wait_for_timeout(3000)
+    for _ in range(30):
+        if C.locator('#verBtn').count():break
+        C.wait_for_timeout(200)
+    C.click('#verBtn');C.wait_for_timeout(300)
+    for _ in range(20):
+        if C.locator('[data-ry]').count():break
+        C.wait_for_timeout(200)
+    for _ in range(4):
+        if not C.locator('[data-ry]:not([disabled])').count():break
+        C.locator('[data-ry]:not([disabled])').first.click();C.wait_for_timeout(1500)
+    C.wait_for_timeout(1500)
     for _ in range(40):
         if B.is_hidden('#gateV'):break
         B.wait_for_timeout(200)

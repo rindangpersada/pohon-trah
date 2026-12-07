@@ -6,7 +6,7 @@ function canEditCtx(){return inOrgCtx()?isAdm():(!!canWrite&&!!(me&&P[me]))}
 function setEdit(on){EDIT=!!on&&canEditCtx();document.body.classList.toggle('editing',EDIT);drawRad();if(!document.body.classList.contains('vrad'))drawTree();edUI()}
 function edUI(){const b=$('#editBtn'),h=$('#edHint');if(!b)return;const ok=canEditCtx();if(!ok&&EDIT){EDIT=false;document.body.classList.remove('editing')}
  b.hidden=!ok||!EDIT;b.setAttribute('aria-pressed',EDIT);b.setAttribute('aria-label',EDIT?'Selesai mengedit':'Edit');b.title=EDIT?'Selesai mengedit':'Edit (atau tahan lama kartu)';b.innerHTML=EDIT?IC_OK+'<span>Selesai</span>':IC_PEN+'<span>Edit</span>';
- if(h)h.textContent=EDIT?(inOrgCtx()?'Ketuk orang atau nama unit untuk mengubah.':'Ketuk orang untuk mengubah atau menambah keluarganya.'):'';
+ if(h)h.textContent=EDIT?(inOrgCtx()?'Ketuk orang atau nama unit untuk mengubah.':(isAdm()?'Ketuk orang untuk mengubah atau menambah keluarganya.':'Ketuk orang untuk mengubah. Perubahan Anda dikirim sebagai usulan.')):'';
  const ba=$('#bacts');if(!ba)return;ba.querySelectorAll('.edx').forEach(x=>x.remove());
  if(!EDIT||!document.body.classList.contains('vrad'))return;
  const cur=bpath&&bpath.length?bpath[bpath.length-1]:null;let h2='';

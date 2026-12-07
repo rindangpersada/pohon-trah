@@ -168,6 +168,7 @@ body.editing .edbar{position:sticky;top:0;height:auto;display:flex;align-items:c
 body.editing .edbar p{display:block}
 body.editing .edbar #editBtn{position:static;width:auto;height:40px;border-radius:999px;padding:6px 14px;box-shadow:none}
 body.editing .edbar #editBtn span{display:inline}
+.pc{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card)}.pl{margin:6px 0 4px;padding-left:18px;font-size:14px;line-height:1.4}.pc .acts{margin-top:6px}
 .more{border:2px dashed var(--line);background:var(--card);border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer;min-height:44px;max-width:130px;font-size:13px;line-height:1.25}
 .cht{display:flex;flex-direction:column;height:min(78vh,700px)}
 .mem{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
@@ -252,11 +253,11 @@ body.editing .edbar #editBtn span{display:inline}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796652923"></script>
-<script src="config.js?v=1796652923"></script>
-<script src="store-firebase.js?v=1796652923"></script>
-<script src="store-mock.js?v=1796652923"></script>
-<script src="kin.js?v=1796652923"></script>
+<script src="d3-hierarchy.min.js?v=1796654044"></script>
+<script src="config.js?v=1796654044"></script>
+<script src="store-firebase.js?v=1796654044"></script>
+<script src="store-mock.js?v=1796654044"></script>
+<script src="kin.js?v=1796654044"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -277,9 +278,11 @@ function save(){try{localStorage.setItem(KEY+'-ego',ego)}catch(e){}}
 function egoFix(){if(me&&P[me]){ego=me;firstEgo=false;return}if(firstEgo&&me){ego=me;firstEgo=false;return}if(!P[ego])ego=me&&P[me]?me:Object.keys(P)[0]||''}
 function gate(){document.body.classList.toggle('ro',!canWrite)}
 function errMsg(e){const c=e&&e.code||'';if(/permission/.test(c))return'Akses ditolak. Pastikan email Anda terdaftar.';if(/unavailable|network/.test(c))return'Sedang offline. Perubahan dikirim saat tersambung lagi.';return'Gagal menyimpan: '+(c||e&&e.message||'coba lagi')}
-function commit(before){const after=snap();const ch=Object.keys(after).filter(k=>after[k]!==before[k]),rm=Object.keys(before).filter(k=>!(k in after));
- if(!S)return;status('Menyimpan…');
- busy=busy.then(async()=>{try{for(const k of ch)await S.set('people',k,JSON.parse(after[k]));for(const k of rm)await S.del('people',k);status('Tersimpan · terlihat juga di HP keluarga')}catch(e){status(errMsg(e))}})}
+function commit(before,opt){opt=opt||{};const after=snap();const ch=Object.keys(after).filter(k=>after[k]!==before[k]),rm=Object.keys(before).filter(k=>!(k in after));
+ if(!S||(!ch.length&&!rm.length))return;
+ if(!opt.direct&&me&&typeof isAdm==='function'&&!isAdm()){propose(before,after,ch,rm);return}
+ status('Menyimpan…');const prev={},next={};ch.forEach(k=>{prev[k]=before[k]?JSON.parse(before[k]):null;next[k]=JSON.parse(after[k])});rm.forEach(k=>{prev[k]=JSON.parse(before[k]);next[k]=null});
+ busy=busy.then(async()=>{try{for(const k of ch)await S.set('people',k,JSON.parse(after[k]));for(const k of rm)await S.del('people',k);histAdd(prev,next,opt.via||'langsung');status('Tersimpan · terlihat juga di HP keluarga')}catch(e){status(errMsg(e))}})}
 function gateShow(html){$('#gateC').innerHTML=html;$('#gateV').hidden=false}
 function gateHide(){$('#gateV').hidden=true}
 function showSetup(){gateShow(`<h2>Belum tersambung ke Firebase</h2><p>Isi berkas <b>config.js</b> dengan firebaseConfig dari proyek Firebase Anda, lalu muat ulang halaman ini.</p>`)}
@@ -320,6 +323,8 @@ function startData(){if(started)return;started=true;status('Memuat data…');let
  S.sub('msgs',list=>{MSGS=list;if(!me)return;buildMsg();drawStrip();drawTree();drawRad();refreshChat();if(curChat&&!$('#sh').hidden)markRead(curChat)},err);
  S.sub('groups',list=>{CG=list;if(!me)return;buildMsg();drawStrip()},err);
  if(user&&isAdminEmail(user.email))S.sub('org',list=>{ORGL=list;if(me)render(false)},()=>{});
+ S.sub('proposals',list=>{PROPS=list;if(!me)return;drawStrip();if(!$('#sh').hidden&&$('#shb h3')&&$('#shb h3').textContent==='Usulan perubahan')propList()},()=>{});
+ S.sub('history',list=>{HIST=list},()=>{});
  S.sub('requests',list=>{REQS=list;if(!me)return;drawStrip();if(!$('#sh').hidden&&$('#shb h3')&&$('#shb h3').textContent.startsWith('Perlu konfirmasi'))verList()},()=>{})}
 let lastDir='';function syncDir(){const d={list:Object.values(P).filter(p=>!p.d).map(p=>({id:p.id,nm:pn(p),full:p.n!==pn(p)?p.n:'',cl:ACC.some(a=>a.pid===p.id)}))};const j=JSON.stringify(d);if(j!==lastDir){lastDir=j;S.set('directory','names',d).catch(()=>{})}}
 function connect(){if(!S){showSetup();return}
@@ -398,7 +403,7 @@ function drawList(){const q=$('#q').value.trim().toLowerCase();G={};const groups
  const ks=Object.keys(groups).map(Number).sort((a,b)=>a-b);
  $('#list').innerHTML=ks.length?ks.map(g=>`<div class="gh">Generasi ke-${g+1}</div>`+groups[g].sort((a,b)=>byAge(a[0],b[0])).map(([p,t])=>`<button class="row" data-id="${esc(p.id)}"><span class="av ${p.g}">${esc(ini(p.n))}</span><span><span class="nm">${esc(addr(t.call,pn(p)))}${p.d?' (alm.)':''}</span><span class="rl">${esc(t.rel)}${p.b?' · '+esc(yrs(p)):''}</span></span></button>`).join('')).join(''):'<p class="empty">Tidak ada yang cocok.</p>'}
 function fillEgo(){G={};$('#ego').innerHTML=Object.values(P).sort((a,b)=>gen(a.id)-gen(b.id)||byAge(a,b)).map(p=>`<option value="${esc(p.id)}"${p.id===ego?' selected':''}>${esc(disp(p))}${p.p&&p.p!==p.n?' — '+esc(p.n):''}${p.b?' ('+p.b+')':''}</option>`).join('')}
-function render(c){rebuildOrg();if(Object.keys(P).length){const bf=snap();if(fixCycles()&&canWrite)commit(bf)}G={};fillEgo();drawStrip();drawTree();drawRad();drawList();if(c)requestAnimationFrame(center)}
+function render(c){rebuildOrg();if(Object.keys(P).length){const bf=snap();if(fixCycles()&&canWrite&&isAdm())commit(bf,{via:'perbaikan otomatis'})}G={};fillEgo();drawStrip();drawTree();drawRad();drawList();if(c)requestAnimationFrame(center)}
 function setEgo(id){if(me&&P[me])id=me;ego=id;expanded.clear();bpath=null;save();buildMsg();render(true)}
 function open(h){$('#shb').innerHTML=h;$('#sh').hidden=false;$('.pn .x').focus()}
 function close(){$('#sh').hidden=true;curChat=null}
@@ -447,7 +452,7 @@ function submit(e){e.preventDefault();const before=snap(),id=editing,n=$('#fn').
  if(!n&&!nick){er.textContent='Isi nama lengkap atau nama panggilan.';return}
  if(d&&b&&d<b){er.textContent='Tahun wafat lebih awal dari tahun lahir.';return}
  if(ch){const C=P[ch],slot=g==='L'?'f':'m';if(C[slot]&&P[C[slot]]&&C[slot]!==id){er.textContent=`${pn(C)} sudah tercatat punya ${g==='L'?'bapak':'ibu'}: ${pn(P[C[slot]])}. Kalau itu keliru (misalnya ${pn(P[C[slot]])} sebenarnya ${g==='L'?'bapak':'ibu'} sambung), tambahkan dulu orang ini tanpa mengisi kolom ini, lalu buka data ${pn(C)} dan ganti pilihan "${g==='L'?'Bapaknya':'Ibunya'} yang mana".`;return}}
- if(!par&&!sp&&!ch&&!($('#fx')&&$('#fx').value)&&!document.querySelector('[data-exk]:checked')&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua, pasangan, atau pasangan terdahulunya, supaya tersambung ke pohon.';return}
+ if(!par&&!sp&&!ch&&!($('#fx')&&$('#fx').value)&&!document.querySelector('[data-exk]:checked')&&!(id&&kidsOf(id).length)&&Object.keys(P).length>(id?1:0)){er.textContent='Pilih orang tua, pasangan, atau pasangan terdahulunya, supaya tersambung ke pohon.';return}
  if(ch&&par&&(par===ch||descOf(ch).has(par))){er.textContent=`"Anak dari" tidak boleh diisi ${pn(P[par])}, karena orang ini justru orang tua ${pn(P[ch])}. Kosongkan "Anak dari".`;return}
  if(sp&&P[sp].g===g){er.textContent='Jenis kelamin pasangan harus berbeda.';return}
  const fx=$('#fx')?$('#fx').value:'',keepEx=[...document.querySelectorAll('[data-exk]')].filter(c=>c.checked).map(c=>c.value),autoK=$('#fa')?$('#fa').checked:true;
@@ -463,7 +468,7 @@ function submit(e){e.preventDefault();const before=snap(),id=editing,n=$('#fn').
  if(sp){if(P[sp].s&&P[P[sp].s])delete P[P[sp].s].s;p.s=sp;P[sp].s=p.id;const sl=g==='L'?'f':'m';if(autoK)Object.values(P).forEach(c=>{if((c.f===sp||c.m===sp)&&!c[sl])c[sl]=p.id})}else delete p.s;
  {const oldEx=exOf(p.id),nx=[...new Set([...keepEx,...(fx?[fx]:[])])].filter(x=>P[x]&&x!==p.s&&x!==p.id);oldEx.filter(x=>!nx.includes(x)).forEach(x=>{const X=P[x];X.ex=(X.ex||[]).filter(y=>y!==p.id);if(!X.ex.length)delete X.ex});nx.forEach(x=>{const X=P[x];X.ex=X.ex||[];if(!X.ex.includes(p.id))X.ex.push(p.id)});if(nx.length)p.ex=nx;else delete p.ex}
  if(ch){const C=P[ch],sl=g==='L'?'f':'m',ot=g==='L'?'m':'f';C[sl]=p.id;const O=C[ot]&&P[C[ot]];if(O&&!p.s&&(!O.s||!P[O.s])){p.s=O.id;O.s=p.id}else if(O&&O.s!==p.id&&!exOf(p.id).includes(O.id)){p.ex=[...(p.ex||[]),O.id];O.ex=[...(O.ex||[]),p.id]}}
- P[p.id]=p;if(!P[ego])ego=p.id;commit(before);close();const wasClaim=claimAfterAdd;if(claimAfterAdd){claimAfterAdd=false;busy.then(()=>claim(p.id))}zoom=null;render(true);if(!id&&!wasClaim&&!(typeof EDIT!=='undefined'&&EDIT))setTimeout(()=>detail(p.id),50)}
+ P[p.id]=p;if(!P[ego])ego=p.id;commit(before,{direct:claimAfterAdd});close();const wasClaim=claimAfterAdd;if(claimAfterAdd){claimAfterAdd=false;busy.then(()=>claim(p.id))}zoom=null;render(true);if(!id&&!wasClaim&&!(typeof EDIT!=='undefined'&&EDIT))setTimeout(()=>P[p.id]&&detail(p.id),50)}
 function del(id){if(kidsOf(id).length)return;const before=snap();Object.values(P).forEach(p=>{if(p.s===id)delete p.s;if(p.ex){p.ex=p.ex.filter(x=>x!==id);if(!p.ex.length)delete p.ex}});delete P[id];if(ego===id)ego=Object.keys(P)[0];commit(before);save();close();render(false)}
 function tab(which){const t=which==='tree';$('#tb-tree').setAttribute('aria-selected',t);$('#tb-list').setAttribute('aria-selected',!t);$('#v-tree').hidden=!t;$('#v-list').hidden=t;if(t)requestAnimationFrame(center)}
 
@@ -586,7 +591,7 @@ async function finalize(r,wit){const before=snap();let pid=r.claim;
   if(r.rel==='anak'){if(X.g==='L'){p.f=X.id;if(X.s&&P[X.s])p.m=X.s}else{p.m=X.id;if(X.s&&P[X.s])p.f=X.s}}
   if(r.rel==='pasangan'){if(X.s&&P[X.s]){status(pn(X)+' sudah tercatat punya pasangan; tinjau dulu.');S.merge('requests',r.uid,{status:'hold',wit}).catch(()=>{});return}p.s=X.id;X.s=pid;const sl=p.g==='L'?'f':'m';Object.values(P).forEach(c=>{if((c.f===X.id||c.m===X.id)&&!c[sl])c[sl]=pid})}
   if(r.rel==='ortu'){const sl=p.g==='L'?'f':'m',ot=p.g==='L'?'m':'f';if(X[sl]&&P[X[sl]]){status(pn(X)+' sudah tercatat punya '+(p.g==='L'?'bapak':'ibu')+'; tinjau dulu.');S.merge('requests',r.uid,{status:'hold',wit}).catch(()=>{});return}X[sl]=pid;const O=X[ot]&&P[X[ot]];if(O&&(!O.s||!P[O.s])){p.s=O.id;O.s=pid}}
-  P[pid]=p;commit(before)}
+  P[pid]=p;commit(before,{direct:true,via:'pendaftaran'})}
  busy=busy.then(async()=>{try{await S.set('accounts',r.uid,{email:r.email,pid,read:{}});await S.set('members',r.email,{uid:r.uid,pid,wit,at:Date.now()});await S.merge('requests',r.uid,{status:'ok',wit,pid});status(pn(P[pid])+' resmi bergabung.')}catch(e){status(errMsg(e))}})}
 async function witnessReq(uid,yes){const r=REQS.find(x=>x.uid===uid||x.id===uid);if(!r)return;
  if(yes){const wit=[...new Set([...(r.wit||[]),me])];if(wit.length>=2&&wit.some(w=>anchorClose(r).has(w)))await finalize(r,wit);else await S.merge('requests',r.id,{wit}).catch(er=>status(errMsg(er)))}
@@ -651,7 +656,7 @@ function chatBtns(id){if(!P[id])return'';const b=[],c=canon(id),p=P[id];
  return b.join('')}
 function drawStrip(){const ks=Object.keys(MSG).filter(k=>isMem(k)&&(MSG[k].m.length||MSG[k].u||k.startsWith('c:'))).sort((a,b)=>MSG[b].u-MSG[a].u||(MSG[b].t||0)-(MSG[a].t||0));
  const pr=pendingFor().length,pv=verifTodo().length;
- $('#strip').innerHTML=`<button class="ch new" id="stripNew"><span class="av">+</span><span class="lb">Grup baru</span></button>`+(pv?`<button class="ch" id="verBtn"><em class="bdg">${pv}</em><span class="av" style="background:#2e8b57">✓</span><span class="lb">Perlu konfirmasi</span></button>`:'')+(pr?`<button class="ch" id="inboxBtn"><em class="bdg">${pr}</em><span class="av" style="background:var(--acc);color:#2a1a0e">?</span><span class="lb">Permintaan</span></button>`:'')+ks.map(k=>{const i=info(k),u=MSG[k].u;
+ $('#strip').innerHTML=`<button class="ch new" id="stripNew"><span class="av">+</span><span class="lb">Grup baru</span></button>`+(propTodo().length?`<button class="ch" id="propBtn"><em class="bdg">${propTodo().length}</em><span class="av" style="background:#6b4fa0">✎</span><span class="lb">Usulan</span></button>`:'')+(pv?`<button class="ch" id="verBtn"><em class="bdg">${pv}</em><span class="av" style="background:#2e8b57">✓</span><span class="lb">Perlu konfirmasi</span></button>`:'')+(pr?`<button class="ch" id="inboxBtn"><em class="bdg">${pr}</em><span class="av" style="background:var(--acc);color:#2a1a0e">?</span><span class="lb">Permintaan</span></button>`:'')+ks.map(k=>{const i=info(k),u=MSG[k].u;
  return `<button class="ch${i.grp?' grp':''}" data-chat="${esc(k)}">${u?`<em class="bdg">${u}</em>`:''}<span class="av ${i.g||''}">${esc(i.av)}</span><span class="lb">${esc(i.name)}</span></button>`}).join('')}
 function who(s){if(s===ego)return'Saya';return PX(s)?callOf(s):'Anggota'}
 function inbox(){const ks=pendingFor();
@@ -689,7 +694,7 @@ function settings(){open(`<h3 style="margin:0 40px 4px 0">Pengaturan</h3><form c
  <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="radio" name="sfoc" value="near" ${focus?'checked':''} style="width:22px;height:22px;flex:none;margin:0"> Keluarga terdekat saja (disarankan)</label>
  <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="radio" name="sfoc" value="all" ${focus?'':'checked'} style="width:22px;height:22px;flex:none;margin:0"> Semua anggota trah</label>
  <p class="hint">Keluarga yang jauh tetap bisa dibuka dengan mengetuk kotak bergaris di pohon.</p>
- ${(typeof canEditCtx==='function'&&canEditCtx())?`<label>Ubah data</label><button class="btn" type="button" id="setEdit" style="width:100%;text-align:left">✎ ${inOrgCtx()?'Ubah struktur kantor':'Ubah silsilah keluarga'}</button><p class="hint">Kartu akan bergoyang. Ketuk orang untuk mengubah atau menambah keluarganya, lalu ketuk <b>Selesai</b>.</p>`:''}<div class="acts"><button class="btn" type="button" id="setPriv">Privasi saya</button><button class="btn pri" type="button" data-x>Selesai</button></div></form>`)}
+ ${(typeof canEditCtx==='function'&&canEditCtx())?`<label>Ubah data</label><button class="btn" type="button" id="setEdit" style="width:100%;text-align:left">✎ ${inOrgCtx()?'Ubah struktur kantor':'Ubah silsilah keluarga'}</button><p class="hint">Kartu akan bergoyang. Ketuk orang untuk mengubah atau menambah keluarganya, lalu ketuk <b>Selesai</b>.</p>`:''}<label>Perubahan silsilah</label><div class="acts" style="margin-top:0"><button class="btn" type="button" id="setProp">Usulan perubahan${propTodo().length?` (${propTodo().length})`:''}</button><button class="btn" type="button" id="setHist">Riwayat perubahan</button></div><div class="acts"><button class="btn" type="button" id="setPriv">Privasi saya</button><button class="btn pri" type="button" data-x>Selesai</button></div></form>`)}
 addEventListener('change',e=>{if(e.target.name==='sfoc'){const f=e.target.value==='near';try{localStorage.setItem('pt-focus',f?'near':'all')}catch(er){}setFocus(f)}});
 document.addEventListener('click',e=>{if(e.target.closest('#setBtn')){settings();return}if(e.target.closest('#setPriv')){privacy()}});
 function setFocus(f){focus=f;expanded.clear();$('#fNear').setAttribute('aria-pressed',f);$('#fAll').setAttribute('aria-pressed',!f);zoom=null;drawTree();requestAnimationFrame(center)}
@@ -788,7 +793,7 @@ function canEditCtx(){return inOrgCtx()?isAdm():(!!canWrite&&!!(me&&P[me]))}
 function setEdit(on){EDIT=!!on&&canEditCtx();document.body.classList.toggle('editing',EDIT);drawRad();if(!document.body.classList.contains('vrad'))drawTree();edUI()}
 function edUI(){const b=$('#editBtn'),h=$('#edHint');if(!b)return;const ok=canEditCtx();if(!ok&&EDIT){EDIT=false;document.body.classList.remove('editing')}
  b.hidden=!ok||!EDIT;b.setAttribute('aria-pressed',EDIT);b.setAttribute('aria-label',EDIT?'Selesai mengedit':'Edit');b.title=EDIT?'Selesai mengedit':'Edit (atau tahan lama kartu)';b.innerHTML=EDIT?IC_OK+'<span>Selesai</span>':IC_PEN+'<span>Edit</span>';
- if(h)h.textContent=EDIT?(inOrgCtx()?'Ketuk orang atau nama unit untuk mengubah.':'Ketuk orang untuk mengubah atau menambah keluarganya.'):'';
+ if(h)h.textContent=EDIT?(inOrgCtx()?'Ketuk orang atau nama unit untuk mengubah.':(isAdm()?'Ketuk orang untuk mengubah atau menambah keluarganya.':'Ketuk orang untuk mengubah. Perubahan Anda dikirim sebagai usulan.')):'';
  const ba=$('#bacts');if(!ba)return;ba.querySelectorAll('.edx').forEach(x=>x.remove());
  if(!EDIT||!document.body.classList.contains('vrad'))return;
  const cur=bpath&&bpath.length?bpath[bpath.length-1]:null;let h2='';
@@ -834,6 +839,61 @@ document.addEventListener('click',e=>{if(lpFired){lpFired=false;e.preventDefault
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&EDIT&&$('#sh').hidden)setEdit(false)});
 
 document.addEventListener('click',e=>{if(e.target.closest('#setEdit')){close();setEdit(true);try{window.scrollTo({top:($('.edbar')?.getBoundingClientRect().top||0)+scrollY-80,behavior:'smooth'})}catch(er){}}});
+
+// ===== Saran edit (usulan) + riwayat & urungkan =====
+// Anggota biasa: perubahan silsilah menjadi USULAN, berlaku setelah disetujui 1 pengurus atau 2 anggota lain.
+// Pengurus: perubahan langsung berlaku. Semua perubahan yang berlaku dicatat di RIWAYAT; pengurus bisa mengurungkan.
+let PROPS=[],HIST=[];
+const FLB={n:'Nama lengkap',p:'Panggilan',g:'Jenis kelamin',b:'Tahun lahir',o:'Anak ke-',d:'Tahun wafat',f:'Bapak',m:'Ibu',s:'Suami/istri',ex:'Pasangan terdahulu'};
+function nmOf(id,alt){const x=P[id]||(alt&&alt[id]);return x?pn(x):'(orang terhapus)'}
+function fv(k,v,alt){if(v==null||v===''||(Array.isArray(v)&&!v.length))return'(kosong)';if(k==='g')return v==='L'?'Laki-laki':'Perempuan';if(k==='f'||k==='m'||k==='s')return nmOf(v,alt);if(k==='ex')return v.map(x=>nmOf(x,alt)).join(', ');return String(v)}
+function chgLines(prev,next){const alt={};for(const k in next||{})if(next[k])alt[k]=next[k];for(const k in prev||{})if(prev[k]&&!alt[k])alt[k]=prev[k];const L=[];
+ for(const id of new Set([...Object.keys(prev||{}),...Object.keys(next||{})])){const a=prev&&prev[id],b=next&&next[id];
+  if(!a&&b){const r=[];if(b.f)r.push('anak dari '+nmOf(b.f,alt));else if(b.m)r.push('anak dari '+nmOf(b.m,alt));if(b.s)r.push((b.g==='L'?'suami ':'istri ')+nmOf(b.s,alt));L.push(`<b>Tambah</b> ${esc(pn(b))}${r.length?' · '+esc(r.join(', ')):''}`);continue}
+  if(a&&!b){L.push(`<b>Hapus</b> ${esc(pn(a))}`);continue}
+  const ks=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])&&FLB[k]);
+  // perubahan pasangan yang otomatis di sisi lain tidak perlu diulang
+  if(!ks.length)continue;L.push(`<b>${esc(pn(b))}</b>: `+ks.map(k=>`${FLB[k]} ${esc(fv(k,a[k],alt))} → ${esc(fv(k,b[k],alt))}`).join('; '))}
+ return L.length?L:['(tidak ada perubahan berarti)']}
+function tAgo(t){const d=(Date.now()-(t||0))/1000;if(d<60)return'baru saja';if(d<3600)return Math.floor(d/60)+' menit lalu';if(d<86400)return Math.floor(d/3600)+' jam lalu';const D=new Date(t);return D.getDate()+'/'+(D.getMonth()+1)+'/'+D.getFullYear()}
+function whoN(pid){return pid===me?'Saya':P[pid]?pn(P[pid]):'Anggota'}
+function restoreSnap(before){load(Object.entries(before).map(([k,v])=>({id:k,...JSON.parse(v)})))}
+function propose(before,after,ch,rm){const changes={},prev={};
+ ch.forEach(k=>{changes[k]=JSON.parse(after[k]);prev[k]=before[k]?JSON.parse(before[k]):null});rm.forEach(k=>{changes[k]=null;prev[k]=JSON.parse(before[k])});
+ restoreSnap(before);const id='pr'+Date.now();const doc={t:Date.now(),by:me,changes,prev,st:'wait',ok:[],no:[]};
+ PROPS=PROPS.filter(x=>x.id!==id).concat([{...doc,id}]);
+ S.set('proposals',id,doc).then(()=>status('Usulan terkirim · menunggu persetujuan')).catch(e=>status(errMsg(e)));
+ setTimeout(()=>{render(false);open(`<h3 style="margin:0 40px 4px 0">Usulan terkirim</h3><p class="rel">Perubahan ini akan berlaku setelah disetujui <b>pengurus</b> atau <b>2 anggota keluarga</b> lain.</p><ul class="pl">${chgLines(prev,changes).map(x=>`<li>${x}</li>`).join('')}</ul><div class="acts"><button class="btn pri" data-x>Mengerti</button></div>`)},120)}
+function histAdd(prev,next,via,extra){const id='h'+Date.now()+Math.floor(Math.random()*1000);S.set('history',id,{t:Date.now(),by:me||null,prev,changes:next,via:via||'langsung',...(extra||{})}).catch(()=>{})}
+function propTodo(){if(!me)return[];return PROPS.filter(r=>r.st==='wait'&&r.by!==me&&!(r.ok||[]).includes(me)&&!(r.no||[]).includes(me))}
+function propMine(){return PROPS.filter(r=>r.st==='wait'&&r.by===me)}
+function conflictOf(r){return Object.keys(r.prev||{}).some(k=>{const cur=P[k]?JSON.stringify(clean(P[k])):null,pv=r.prev[k]?JSON.stringify(clean({...r.prev[k]})):null;return cur!==pv})}
+async function applyProp(r,okList){for(const k in r.changes){const v=r.changes[k];if(v)await S.set('people',k,v);else await S.del('people',k)}
+ histAdd(r.prev,r.changes,'usulan',{prop:r.id,proposer:r.by,ok:okList});await S.merge('proposals',r.id,{st:'ok',ok:okList,done:Date.now()})}
+async function voteProp(id,yes){const r=PROPS.find(x=>x.id===id);if(!r||r.st!=='wait')return;const adm=isAdm();
+ const ok=[...new Set([...(r.ok||[]),...(yes?[me]:[])])],no=[...new Set([...(r.no||[]),...(yes?[]:[me])])];
+ try{if(yes&&(adm||ok.length>=2)){await applyProp(r,ok);status('Usulan disetujui dan diterapkan')}
+  else if(!yes&&(adm||no.length>=2)){await S.merge('proposals',id,{st:'no',no,done:Date.now()});status('Usulan ditolak')}
+  else{await S.merge('proposals',id,{ok,no});status(yes?'Persetujuan Anda tercatat · butuh 1 lagi':'Penolakan Anda tercatat')}}catch(e){status(errMsg(e))}}
+function propList(){const todo=propTodo(),mine=propMine(),done=PROPS.filter(r=>r.st!=='wait').sort((a,b)=>(b.done||b.t)-(a.done||a.t)).slice(0,10);
+ const card=(r,act)=>`<div class="pc"><p class="mini" style="padding:0">${esc(whoN(r.by))} · ${tAgo(r.t)}${r.st==='wait'?` · disetujui ${(r.ok||[]).length}${isAdm()?'':' dari 2'}`:r.st==='ok'?' · <b>diterapkan</b>':' · <b>ditolak</b>'}</p><ul class="pl">${chgLines(r.prev,r.changes).map(x=>`<li>${x}</li>`).join('')}</ul>${r.st==='wait'&&conflictOf(r)?'<p class="hint" style="color:var(--warn,#b45309)">Data sudah berubah sejak usulan ini dibuat. Periksa dulu sebelum menyetujui.</p>':''}${act||''}</div>`;
+ open(`<h3 style="margin:0 40px 4px 0">Usulan perubahan</h3><p class="rel">${isAdm()?'Sebagai pengurus, satu persetujuan Anda langsung menerapkan usulan.':'Usulan berlaku setelah disetujui pengurus atau 2 anggota.'}</p>
+ ${todo.length?'<h4>Perlu tanggapan Anda</h4>'+todo.map(r=>card(r,`<div class="acts"><button class="btn pri" data-pv="${esc(r.id)}:1">Setujui</button><button class="btn" data-pv="${esc(r.id)}:0">Tolak</button></div>`)).join(''):''}
+ ${mine.length?'<h4>Usulan saya</h4>'+mine.map(r=>card(r,`<div class="acts"><button class="btn" data-pc="${esc(r.id)}">Batalkan usulan</button></div>`)).join(''):''}
+ ${done.length?'<h4>Sudah selesai</h4>'+done.map(r=>card(r)).join(''):''}
+ ${!todo.length&&!mine.length&&!done.length?'<p class="mini" style="padding:0">Belum ada usulan.</p>':''}`)}
+function histList(){const H=[...HIST].sort((a,b)=>b.t-a.t).slice(0,40);
+ open(`<h3 style="margin:0 40px 4px 0">Riwayat perubahan</h3><p class="rel">Perubahan silsilah terbaru.${isAdm()?' Sebagai pengurus, Anda bisa mengurungkan perubahan.':''}</p>
+ ${H.length?H.map(h=>`<div class="pc"><p class="mini" style="padding:0">${esc(whoN(h.by))}${h.via==='usulan'?` (usulan ${esc(whoN(h.proposer))})`:h.via==='urungkan'?' · mengurungkan':h.via==='pendaftaran'?' · pendaftaran anggota':''} · ${tAgo(h.t)}</p><ul class="pl">${chgLines(h.prev,h.changes).map(x=>`<li>${x}</li>`).join('')}</ul>${isAdm()&&!h.undone?`<div class="acts"><button class="btn" data-hu="${esc(h.id)}">Urungkan</button></div>`:h.undone?'<p class="mini" style="padding:0">Sudah diurungkan</p>':''}</div>`).join(''):'<p class="mini" style="padding:0">Belum ada riwayat.</p>'}`)}
+function undoHist(id){const h=HIST.find(x=>x.id===id);if(!h||!isAdm())return;const before=snap();
+ for(const k in h.prev){const v=h.prev[k];if(v)P[k]={...v,id:k};else delete P[k]}
+ load(Object.values(P));commit(before,{direct:true,via:'urungkan'});S.merge('history',id,{undone:Date.now()}).catch(()=>{});render(false);setTimeout(histList,200)}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('#propBtn')||t.closest('#setProp')){propList();return}
+ if(t.closest('#setHist')){histList();return}
+ const pv=t.closest('[data-pv]');if(pv){pv.disabled=true;const[id,y]=pv.dataset.pv.split(':');voteProp(id,y==='1').then(()=>setTimeout(propList,250));return}
+ const pc=t.closest('[data-pc]');if(pc){S.del('proposals',pc.dataset.pc).then(()=>setTimeout(propList,250)).catch(er=>status(errMsg(er)));return}
+ const hu=t.closest('[data-hu]');if(hu){hu.disabled=true;undoHist(hu.dataset.hu)}});
 
 render(false);setTimeout(connect,0);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
