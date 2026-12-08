@@ -253,11 +253,11 @@ body.editing .edbar #editBtn span{display:inline}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796654044"></script>
-<script src="config.js?v=1796654044"></script>
-<script src="store-firebase.js?v=1796654044"></script>
-<script src="store-mock.js?v=1796654044"></script>
-<script src="kin.js?v=1796654044"></script>
+<script src="d3-hierarchy.min.js?v=1796691170"></script>
+<script src="config.js?v=1796691170"></script>
+<script src="store-firebase.js?v=1796691170"></script>
+<script src="store-mock.js?v=1796691170"></script>
+<script src="kin.js?v=1796691170"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -685,6 +685,7 @@ function openChat(key){const i=info(key);if(!i)return;curChat=key;
  open(`<div class="cht"><div style="display:flex;gap:10px;align-items:center;margin-right:40px">${i.dm?`<span class="av ${PX(i.other).g}" style="width:44px;height:44px;font-size:15px">${esc(ini(PX(i.other).n))}</span>`:''}<h3 style="margin:0;font-size:21px;line-height:1.2;flex:1">${esc(i.name)}</h3>${i.dm?`<button class="btn" data-prof="${esc(i.other)}" style="min-height:38px;padding:0 12px;font-size:14px">Profil</button>`:''}</div>
  ${i.dm?`<p class="mini" style="padding:0;margin-top:4px">${esc(relOf(i.other))}</p>`:''}
  ${first?`<p class="mini" style="padding:0">${esc(pn(PX(i.other)))} hanya menerima chat langsung dari keluarga dekatnya. Pesan pertama Anda akan masuk ke kotak Permintaan miliknya.</p>`:''}
+ ${i.dm&&!ACC.some(a=>a.pid===i.other)?`<p class="mini" style="padding:6px 10px;margin:6px 0;border-radius:10px;background:color-mix(in srgb,var(--acc) 16%,var(--card))">${esc(pn(PX(i.other)))} belum punya akun di aplikasi ini. Pesan tetap tersimpan dan bisa dibaca setelah ${PX(i.other).g==='P'?'ia':'ia'} bergabung.</p>`:''}
  ${i.dm?'':`<div class="mem">${chips}</div>`}
  ${note}
  <div class="msgs" id="msgs">${ms.map(([s,t])=>`<div class="msg${s===ego?' me':''}">${s===ego?'':`<span class="who">${esc(who(s))}</span>`}${esc(t)}</div>`).join('')||`<p class="mini" style="padding:0">${i.dm?'Belum ada pesan. Sapa '+esc(i.name)+' duluan.':i.room?'Room ini baru terbentuk saat pesan pertama dikirim.':'Belum ada pesan.'}</p>`}</div>
@@ -908,9 +909,9 @@ $('#zc').onclick=center;
 document.addEventListener('click',e=>{const pk=e.target.closest('.nd,.rn,.bpn');if(pk&&picking&&pk.dataset.id){const id=pk.dataset.id;if(id!==ego){picking.has(id)?picking.delete(id):picking.add(id);pk.classList.toggle('sel')}$('#pickN').textContent=`${picking.size} orang dipilih (Anda ikut otomatis)`;return}
  const bu=e.target.closest('.bu');if(bu){bubIn(bu.dataset.u,bu);return}
  const bk=e.target.closest('[data-bk]');if(bk){bubTo(+bk.dataset.bk);return}
- const bp=e.target.closest('.bpn');if(bp){const id=bp.dataset.id;id===ego||vs(id)!=='ok'?detail(id):openChat(pairKey(ego,id));return}
+ const bp=e.target.closest('.bpn');if(bp){const id=bp.dataset.id;id!==ego&&(vs(id)==='ok'||isOrgP(id)||inOrgCtx())?openChat(pairKey(ego,id)):detail(id);return}
  const pf=e.target.closest('[data-prof]');if(pf){detail(pf.dataset.prof);return}
- const nd=e.target.closest('.nd');if(nd&&nd.dataset.id){const id=nd.dataset.id;P[id]&&id!==ego&&vs(id)==='ok'?openChat(pairKey(ego,id)):detail(id);return}
+ const nd=e.target.closest('.nd');if(nd&&nd.dataset.id){const id=nd.dataset.id;id!==ego&&((P[id]&&vs(id)==='ok')||isOrgP(id)||inOrgCtx())?openChat(pairKey(ego,id)):detail(id);return}
  const n=e.target.closest('.row,.rn');if(n&&n.dataset.id){detail(n.dataset.id);return}
  if(e.target.closest('.rmore')){setView(false);setFocus(false);return}
  const ct=e.target.closest('[data-chat]');if(ct){openChat(ct.dataset.chat);return}
