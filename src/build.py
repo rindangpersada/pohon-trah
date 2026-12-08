@@ -424,6 +424,14 @@ rep("\n.more{bord","\n.pc{border:1px solid var(--bd);border-radius:12px;padding:
 rep("const bp=e.target.closest('.bpn');if(bp){const id=bp.dataset.id;id===ego||vs(id)!=='ok'?detail(id):openChat(pairKey(ego,id));return}","const bp=e.target.closest('.bpn');if(bp){const id=bp.dataset.id;id!==ego&&(vs(id)==='ok'||isOrgP(id)||inOrgCtx())?openChat(pairKey(ego,id)):detail(id);return}")
 rep("const nd=e.target.closest('.nd');if(nd&&nd.dataset.id){const id=nd.dataset.id;P[id]&&id!==ego&&vs(id)==='ok'?openChat(pairKey(ego,id)):detail(id);return}","const nd=e.target.closest('.nd');if(nd&&nd.dataset.id){const id=nd.dataset.id;id!==ego&&((P[id]&&vs(id)==='ok')||isOrgP(id)||inOrgCtx())?openChat(pairKey(ego,id)):detail(id);return}")
 rep(" ${i.dm?'':`<div class=\"mem\">${chips}</div>`}\n ${note}"," ${i.dm&&!ACC.some(a=>a.pid===i.other)?`<p class=\"mini\" style=\"padding:6px 10px;margin:6px 0;border-radius:10px;background:color-mix(in srgb,var(--acc) 16%,var(--card))\">${esc(pn(PX(i.other)))} belum punya akun di aplikasi ini. Pesan tetap tersimpan dan bisa dibaca setelah ${PX(i.other).g==='P'?'ia':'ia'} bergabung.</p>`:''}\n ${i.dm?'':`<div class=\"mem\">${chips}</div>`}\n ${note}")
+# ===== Pengaturan: pilihan Terdekat/Semua dihapus (selalu Terdekat); tombol "Ubah struktur" =====
+rep("""<label>Pohon keluarga menampilkan</label>
+ <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="radio" name="sfoc" value="near" ${focus?'checked':''} style="width:22px;height:22px;flex:none;margin:0"> Keluarga terdekat saja (disarankan)</label>
+ <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="radio" name="sfoc" value="all" ${focus?'':'checked'} style="width:22px;height:22px;flex:none;margin:0"> Semua anggota trah</label>
+ <p class="hint">Keluarga yang jauh tetap bisa dibuka dengan mengetuk kotak bergaris di pohon.</p>
+ ""","")
+rep("✎ ${inOrgCtx()?'Ubah struktur kantor':'Ubah silsilah keluarga'}","✎ Ubah struktur")
+rep("let focus=(()=>{try{return localStorage.getItem('pt-focus')!=='all'}catch(e){return true}})(),","let focus=true,")
 import time as _t
 a=a.replace('__V__',str(int(_t.time())))
 open(os.path.join(ROOT,'index.html'),'w').write(a)

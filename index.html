@@ -253,11 +253,11 @@ body.editing .edbar #editBtn span{display:inline}
 </style>
 <div class="sh" id="sh" hidden><div class="bk" data-x></div><div class="pn" role="dialog" aria-modal="true"><button class="x" data-x aria-label="Tutup">×</button><div id="shb"></div></div></div>
 
-<script src="d3-hierarchy.min.js?v=1796691170"></script>
-<script src="config.js?v=1796691170"></script>
-<script src="store-firebase.js?v=1796691170"></script>
-<script src="store-mock.js?v=1796691170"></script>
-<script src="kin.js?v=1796691170"></script>
+<script src="d3-hierarchy.min.js?v=1796692003"></script>
+<script src="config.js?v=1796692003"></script>
+<script src="store-firebase.js?v=1796692003"></script>
+<script src="store-mock.js?v=1796692003"></script>
+<script src="kin.js?v=1796692003"></script>
 <script>
 {
 const KEY='trah-proto-v1';
@@ -378,7 +378,7 @@ function closeSet(){return closeOf(ego)}
 function closeOf(me){const C=new Set();if(!P[me])return C;const base=[me];const E=P[me];if(E.s&&P[E.s]){C.add(E.s);if(!(E.f||E.m))base.push(E.s)}
  base.forEach(b=>{C.add(b);const U=ups(b);Object.keys(U.dist).forEach(k=>{C.add(k);if(U.dist[k]>=1&&U.dist[k]<=2)kidsOf(k,...(U.dist[k]===1?spsOf(k):[])).forEach(c=>{C.add(c.id);if(U.dist[k]===1)kidsOf(c.id).forEach(g=>C.add(g.id))})});subtree(b).forEach(x=>C.add(x))});
  Object.keys(P).forEach(k=>{const s=P[k].s;if(C.has(k)&&s)C.add(s)});return C}
-let focus=(()=>{try{return localStorage.getItem('pt-focus')!=='all'}catch(e){return true}})(),expanded=new Set(),CLOSE=new Set();
+let focus=true,expanded=new Set(),CLOSE=new Set();
 function unit(id,seen){const p=P[id];if(focus&&!expanded.has(id)&&![...subtree(id)].some(x=>CLOSE.has(x))){const n=subtree(id).size;subtree(id).forEach(x=>seen.add(x));return `<li><button class="more" data-exp="${esc(id)}">Keluarga ${esc(pn(p))} · ${n} orang</button></li>`}
  seen.add(id);const sp=p.s&&P[p.s]&&!seen.has(p.s)&&!(P[p.s].f||P[p.s].m)?P[p.s]:null;if(sp)seen.add(sp.id);
  const exs=exOf(id).filter(y=>!seen.has(y)&&inMar(y)).map(y=>P[y]),sxs=sp?exOf(sp.id).filter(y=>y!==id&&!seen.has(y)&&inMar(y)).map(y=>P[y]):[];exs.concat(sxs).forEach(y=>seen.add(y.id));
@@ -691,11 +691,7 @@ function openChat(key){const i=info(key);if(!i)return;curChat=key;
  <div class="msgs" id="msgs">${ms.map(([s,t])=>`<div class="msg${s===ego?' me':''}">${s===ego?'':`<span class="who">${esc(who(s))}</span>`}${esc(t)}</div>`).join('')||`<p class="mini" style="padding:0">${i.dm?'Belum ada pesan. Sapa '+esc(i.name)+' duluan.':i.room?'Room ini baru terbentuk saat pesan pertama dikirim.':'Belum ada pesan.'}</p>`}</div>
  ${wait}${ego!==me?`<p class="mini" style="padding:0">Anda sedang melihat sebagai ${esc(pn(P[ego]))}. Kembali ke diri sendiri untuk mengirim pesan.</p>`:''}${canSend?`<form class="send" id="sendF" data-k="${esc(key)}"><input id="sendI" placeholder="Tulis pesan…" autocomplete="off" aria-label="Tulis pesan"><button class="btn pri" type="submit">Kirim</button></form>`:(W?'':`<p class="mini" style="padding:0">Room ini hanya untuk pengumuman dari ${esc(pn(PX(i.sid)))}.</p>`)}</div>`);
  const m=$('#msgs');m.scrollTop=m.scrollHeight}
-function settings(){open(`<h3 style="margin:0 40px 4px 0">Pengaturan</h3><form class="fm" onsubmit="return false"><label>Pohon keluarga menampilkan</label>
- <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="radio" name="sfoc" value="near" ${focus?'checked':''} style="width:22px;height:22px;flex:none;margin:0"> Keluarga terdekat saja (disarankan)</label>
- <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="radio" name="sfoc" value="all" ${focus?'':'checked'} style="width:22px;height:22px;flex:none;margin:0"> Semua anggota trah</label>
- <p class="hint">Keluarga yang jauh tetap bisa dibuka dengan mengetuk kotak bergaris di pohon.</p>
- ${(typeof canEditCtx==='function'&&canEditCtx())?`<label>Ubah data</label><button class="btn" type="button" id="setEdit" style="width:100%;text-align:left">✎ ${inOrgCtx()?'Ubah struktur kantor':'Ubah silsilah keluarga'}</button><p class="hint">Kartu akan bergoyang. Ketuk orang untuk mengubah atau menambah keluarganya, lalu ketuk <b>Selesai</b>.</p>`:''}<label>Perubahan silsilah</label><div class="acts" style="margin-top:0"><button class="btn" type="button" id="setProp">Usulan perubahan${propTodo().length?` (${propTodo().length})`:''}</button><button class="btn" type="button" id="setHist">Riwayat perubahan</button></div><div class="acts"><button class="btn" type="button" id="setPriv">Privasi saya</button><button class="btn pri" type="button" data-x>Selesai</button></div></form>`)}
+function settings(){open(`<h3 style="margin:0 40px 4px 0">Pengaturan</h3><form class="fm" onsubmit="return false">${(typeof canEditCtx==='function'&&canEditCtx())?`<label>Ubah data</label><button class="btn" type="button" id="setEdit" style="width:100%;text-align:left">✎ Ubah struktur</button><p class="hint">Kartu akan bergoyang. Ketuk orang untuk mengubah atau menambah keluarganya, lalu ketuk <b>Selesai</b>.</p>`:''}<label>Perubahan silsilah</label><div class="acts" style="margin-top:0"><button class="btn" type="button" id="setProp">Usulan perubahan${propTodo().length?` (${propTodo().length})`:''}</button><button class="btn" type="button" id="setHist">Riwayat perubahan</button></div><div class="acts"><button class="btn" type="button" id="setPriv">Privasi saya</button><button class="btn pri" type="button" data-x>Selesai</button></div></form>`)}
 addEventListener('change',e=>{if(e.target.name==='sfoc'){const f=e.target.value==='near';try{localStorage.setItem('pt-focus',f?'near':'all')}catch(er){}setFocus(f)}});
 document.addEventListener('click',e=>{if(e.target.closest('#setBtn')){settings();return}if(e.target.closest('#setPriv')){privacy()}});
 function setFocus(f){focus=f;expanded.clear();$('#fNear').setAttribute('aria-pressed',f);$('#fAll').setAttribute('aria-pressed',!f);zoom=null;drawTree();requestAnimationFrame(center)}
